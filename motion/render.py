@@ -312,8 +312,28 @@ def intro():
 
 
 # ---------------------------------------------------------------- OUTRO
-def outro():
-    dur = 6.0
+def heart(d, hx, hy, hs, color):
+    d.ellipse((hx - hs * 1.9, hy - hs * 1.2, hx - hs * 0.1, hy + hs * 0.5), fill=color)
+    d.ellipse((hx - hs * 0.1, hy - hs * 1.2, hx + hs * 1.7, hy + hs * 0.5), fill=color)
+    d.polygon([(hx - hs * 1.85, hy), (hx + hs * 1.65, hy), (hx - hs * 0.1, hy + hs * 1.8)], fill=color)
+
+
+def pill_button(text, filled=True, size=60, icon=True):
+    t = text_img(text, font("Tajawal-ExtraBold.ttf", size), (255, 255, 255) if filled else GREEN)
+    bw, bh = t.width + (150 if icon else 100), t.height + 36
+    if filled:
+        b = rounded(bw, bh, bh // 2, gradient(bw, bh, GREEN, DEEP, 0))
+    else:
+        b = rounded(bw, bh, bh // 2, (255, 255, 255, 255))
+        ImageDraw.Draw(b).rounded_rectangle((2, 2, bw - 3, bh - 3), bh // 2, outline=GREEN, width=5)
+    if icon:
+        heart(ImageDraw.Draw(b), bw - 62, bh / 2, 15, GOLD)
+    b.alpha_composite(t, ((bw - t.width) // 2 - (25 if icon else 0), (bh - t.height) // 2))
+    return b
+
+
+def outro_builder():
+    dur = 5.5
     bg = Image.new("RGBA", (W, H), LIGHT + (255,))
     bg.alpha_composite(radial_glow(W, H, W, 0, 1100, 900, GREEN, 0.14))
     bg.alpha_composite(radial_glow(W, H, 0, H * 0.35, 900, 800, GOLD, 0.12))
@@ -328,64 +348,62 @@ def outro():
     ImageDraw.Draw(url_pill).rounded_rectangle((0, 0, url_pill.width - 1, url_pill.height - 1),
                                                url_pill.height // 2, outline=(42, 127, 98, 90), width=3)
     url_pill.alpha_composite(url, (30, 5))
-    don = text_img(DONATE, font("Tajawal-ExtraBold.ttf", 64), (255, 255, 255))
-    btn_w, btn_h = don.width + 160, don.height + 40
-    btn = rounded(btn_w, btn_h, btn_h // 2, gradient(btn_w, btn_h, GREEN, DEEP, 0))
-    # heart icon on button
-    hd = ImageDraw.Draw(btn)
-    hx, hy, hs = btn_w - 70, btn_h / 2, 18
-    hd.ellipse((hx - hs * 1.9, hy - hs * 1.2, hx - hs * 0.1, hy + hs * 0.5), fill=GOLD)
-    hd.ellipse((hx - hs * 0.1, hy - hs * 1.2, hx + hs * 1.7, hy + hs * 0.5), fill=GOLD)
-    hd.polygon([(hx - hs * 1.85, hy), (hx + hs * 1.65, hy), (hx - hs * 0.1, hy + hs * 1.8)], fill=GOLD)
-    btn.alpha_composite(don, ((btn_w - don.width) // 2 - 30, (btn_h - don.height) // 2))
+    btn = pill_button("انخرط معنا", True)
+    btn2 = pill_button("تطوع معنا", False, icon=False)
+    btn2 = btn2.resize((btn.width, btn.height)) if btn2.width < btn.width else btn2
     btn_sh, _ = shadow(btn, 30, 0.35, DEEP)
-    logo_y = 640
+    logo_y = 600
 
     def frame(t):
         c = bg.copy()
         bokeh.draw(c, t)
-        # fade in from white
-        draw_logo(c, layers, W / 2, logo_y, t, 0.25, 1.0, text_from=1.0)
-        p = prog(t, 1.5, 0.8)
+        draw_logo(c, layers, W / 2, logo_y, t, 0.2, 1.0, text_from=0.9)
+        p = prog(t, 1.3, 0.8)
         if p > 0:
             paste_center(c, wipe(slogan, ease_out_cubic(p)), W / 2, logo_y + 360)
-        p = prog(t, 2.0, 0.6)
+        p = prog(t, 1.8, 0.6)
         if p > 0:
             lw_ = int(160 * ease_out_cubic(p))
             ImageDraw.Draw(c).rounded_rectangle((W / 2 + 80 - lw_, logo_y + 425, W / 2 + 80, logo_y + 437), 6, fill=GOLD)
-        p = prog(t, 2.2, 0.6)
+        p = prog(t, 2.0, 0.6)
         paste_center(c, closing, W / 2, logo_y + 500 + (1 - ease_out_cubic(p)) * 20, 1, p)
-        # donate button: elastic pop + pulse
-        p = prog(t, 2.8, 0.9)
+        by = logo_y + 700
+        p = prog(t, 2.5, 0.9)
         if p > 0:
             s = ease_out_elastic(p)
-            pulse = 1 + 0.035 * math.sin(max(0, t - 3.7) * 2 * math.pi * 1.1) * (t > 3.7)
-            by = logo_y + 720
-            # glow ring
-            if t > 3.7:
-                q = ((t - 3.7) * 1.1) % 1
-                ring = rounded(btn_w, btn_h, btn_h // 2, GREEN + (int(110 * (1 - q)),))
-                paste_center(c, ring, W / 2, by, 1 + q * 0.25)
+            pulse = 1 + 0.03 * math.sin(max(0, t - 3.4) * 2 * math.pi * 1.1) * (t > 3.4)
+            if t > 3.4:
+                q = ((t - 3.4) * 1.1) % 1
+                ring = rounded(btn.width, btn.height, btn.height // 2, GREEN + (int(110 * (1 - q)),))
+                paste_center(c, ring, W / 2, by, 1 + q * 0.22)
             paste_center(c, btn_sh, W / 2, by + 16, s * pulse, clamp(p * 2))
             paste_center(c, btn, W / 2, by, s * pulse)
-        p = prog(t, 3.3, 0.6)
-        paste_center(c, url_pill, W / 2, logo_y + 900 + (1 - ease_out_cubic(p)) * 30, 1, p)
-        # final fade to white
-        p = prog(t, 5.4, 0.6)
+        p = prog(t, 2.8, 0.9)
+        if p > 0:
+            paste_center(c, btn2, W / 2, by + btn.height + 40, ease_out_elastic(p))
+        p = prog(t, 3.2, 0.6)
+        paste_center(c, url_pill, W / 2, by + 2 * btn.height + 120 + (1 - ease_out_cubic(p)) * 30, 1, p)
+        p = prog(t, dur - 0.5, 0.5)
         if p > 0:
             c.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(255 * p))))
-        return np.array(c)
+        return c
 
+    events = [("swoosh_short.wav", 0.05, 0.5), ("pop_low.wav", 0.23, 0.6), ("pop.wav", 0.39, 0.6),
+              ("pop.wav", 0.55, 0.6), ("pop_high.wav", 0.71, 0.6), ("shimmer.wav", 0.9, 0.3),
+              ("chime.wav", 1.3, 0.45), ("pop_high.wav", 2.55, 0.8), ("pop.wav", 2.85, 0.6),
+              ("ding.wav", 2.6, 0.45), ("swoosh_short.wav", 3.2, 0.35)]
+    return frame, dur, events
+
+
+def outro():
+    frame, dur, events = outro_builder()
     wav = os.path.join(OUT, "outro.wav")
-    mix([("swoosh_short.wav", 0.1, 0.5), ("pop_low.wav", 0.28, 0.6), ("pop.wav", 0.44, 0.6),
-         ("pop.wav", 0.60, 0.6), ("pop_high.wav", 0.76, 0.6), ("shimmer.wav", 1.0, 0.3),
-         ("chime.wav", 1.5, 0.5), ("pop_high.wav", 2.85, 0.8), ("ding.wav", 2.9, 0.5),
-         ("swoosh_short.wav", 3.3, 0.4)], dur, wav)
-    encode(frame, int(dur * FPS), os.path.join(OUT, "outro.mp4"), wav)
+    mix(events, dur, wav)
+    encode(lambda t: np.array(frame(t)), int(dur * FPS), os.path.join(OUT, "outro.mp4"), wav)
 
 
 # ---------------------------------------------------------------- LOWER THIRD
-def lower_third(name, role, path, dur=5.0, y=1430):
+def lower_builder(name, role, dur=5.0, y=1430):
     """Transparent name label. Slides in from the right (RTL), slides out at the end."""
     n_im = text_img(name, font("Tajawal-ExtraBold.ttf", 60), (255, 255, 255))
     r_im = text_img(role, font("Tajawal-Bold.ttf", 38), DEEP)
@@ -416,7 +434,7 @@ def lower_third(name, role, path, dur=5.0, y=1430):
         pout = ease_in_out(prog(t, dur - 0.5, 0.5))
         off = (1 - pin) * (bw + 200) + pout * (bw + 200)
         if pin <= 0:
-            return np.array(c)
+            return c
         # bar grows from the right
         grow = ease_out_cubic(prog(t, 0.1, 0.5))
         cur_w = max(bh, int(bw * grow))
@@ -442,9 +460,14 @@ def lower_third(name, role, path, dur=5.0, y=1430):
         # logo disc on the right edge, spins in
         p = prog(t, 0.05, 0.6)
         paste_center(c, disc, right - 40 + off, y + bh / 2, ease_out_back(p), clamp(p * 2), (1 - ease_out_cubic(p)) * -180)
-        return np.array(c)
+        return c
 
-    encode(frame, int(dur * FPS), path, alpha=True)
+    return frame
+
+
+def lower_third(name, role, path, dur=5.0, y=1430):
+    f = lower_builder(name, role, dur, y)
+    encode(lambda t: np.array(f(t)), int(dur * FPS), path, alpha=True)
 
 
 def preview_lower():

@@ -135,7 +135,7 @@ def shimmer(d=1.0, name="shimmer.wav"):
 shimmer()
 
 # --- soft background music bed (ambient, hopeful, loops) ------------------
-def music(d=32.0, name="music_bed.wav"):
+def music(d=56.0, name="music_bed.wav"):
     tt = t(d)
     # I - V - vi - IV in C major, 4s per chord
     chords = [[261.63, 329.63, 392.0], [196.0, 246.94, 392.0], [220.0, 261.63, 329.63], [174.61, 261.63, 349.23]]
