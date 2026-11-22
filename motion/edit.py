@@ -327,14 +327,6 @@ class Particles:
 def build():
     items = []
     sfx = []
-    # opening title over the walking shot
-    tag = chip("جمعية صناع الأمل", None, "white", font("Tajawal-Bold.ttf", 42))
-    items.append(Pop(tag, 0.25, 2.25, W / 2, 330))
-    items.append(kinetic(["خطوة", "صغيرة…"], {1}, 0.45, 2.25, 520, F_BIG))
-    items.append(kinetic(["تصنع", "الفرق"], {1}, 0.85, 2.25, 680, F_BIG))
-    sfx += [("swoosh_short.wav", 0.2, 0.45), ("pop.wav", 0.5, 0.5), ("pop_high.wav", 0.95, 0.5),
-            ("whoosh.wav", 2.0, 0.55)]
-
     # "I don't know where to start" -> question mark near her head
     q = text_img("؟", font("ElMessiri-Bold.ttf", 190), GOLD, stroke=6, stroke_fill=WHITE)
     items.append(Pop(q, 7.05, 8.25, 860, 520, rot=-25))
@@ -344,7 +336,7 @@ def build():
     sfx += [("ding.wav", 9.62, 0.4), ("pop_high.wav", 9.62, 0.5)]
     # material means?  -> coin chip, then struck through
     coin = chip("إمكانيات مادية", "coin", "white")
-    items.append(Pop(coin, 13.3, 16.4, W / 2, 1010))
+    items.append(Pop(coin, 13.3, 16.4, W / 2, 1250))
     sfx.append(("pop.wav", 13.3, 0.5))
 
     def strike(c, t):
@@ -354,18 +346,18 @@ def build():
         cw = coin.width - 110
         x1 = W / 2 + cw / 2
         x0 = x1 - cw * ease_out_cubic(p)
-        ImageDraw.Draw(c).rounded_rectangle((x0, 1002 + math.sin((t - 13.3) * 3.2) * 6, x1,
-                                             1016 + math.sin((t - 13.3) * 3.2) * 6), 7, fill=(220, 50, 50))
+        ImageDraw.Draw(c).rounded_rectangle((x0, 1242 + math.sin((t - 13.3) * 3.2) * 6, x1,
+                                             1256 + math.sin((t - 13.3) * 3.2) * 6), 7, fill=(220, 50, 50))
     items.append(strike)
     sfx.append(("swoosh_short.wav", 14.6, 0.35))
     # time + effort = enough
-    items.append(Pop(chip("وقتك", "clock"), 18.15, 20.85, W / 2 + 220, 1010))
-    items.append(Pop(chip("+", None, "white"), 18.45, 20.85, W / 2, 1010))
-    items.append(Pop(chip("جهدك", "heart"), 18.68, 20.85, W / 2 - 220, 1010))
-    items.append(Pop(chip("هادشي كافي", "check", "white"), 19.75, 20.85, W / 2, 870))
+    items.append(Pop(chip("وقتك", "clock"), 18.15, 20.85, W / 2 + 220, 1270))
+    items.append(Pop(chip("+", None, "white"), 18.45, 20.85, W / 2, 1270))
+    items.append(Pop(chip("جهدك", "heart"), 18.68, 20.85, W / 2 - 220, 1270))
+    items.append(Pop(chip("هادشي كافي", "check", "white"), 19.75, 20.85, W / 2, 1410))
     sfx += [("pop_low.wav", 18.15, 0.5), ("pop.wav", 18.68, 0.5), ("ding.wav", 19.75, 0.35)]
     # small step -> big change
-    items.append(Pop(chip("خطوة صغيرة", "steps", "white", font("Tajawal-ExtraBold.ttf", 46)), 20.95, 23.4, W / 2, 1100))
+    items.append(Pop(chip("خطوة صغيرة", "steps", "white", font("Tajawal-ExtraBold.ttf", 46)), 20.95, 23.4, W / 2, 1150))
     items.append(Pop(chip("تغيير كبير", None, "green", font("Tajawal-ExtraBold.ttf", 72)), 21.9, 23.4, W / 2, 1250))
     sfx += [("pop.wav", 20.95, 0.5), ("riser.wav", 20.6, 0.18), ("pop_high.wav", 21.9, 0.55)]
 
@@ -443,10 +435,7 @@ def build():
             ("pop.wav", 41.96, 0.4), ("pop_high.wav", 42.08, 0.4)]
 
     # name labels
-    lab_a = lower_builder("أمينة اليعقوبي", "عضوة بجمعية صناع الأمل", 4.2, 1200)
-    lab_i = lower_builder("عائشة حماد", "عضوة بجمعية صناع الأمل", 3.6, 1200)
-    labels = [(lab_a, 2.45), (lab_i, 14.35)]
-    sfx += [("whoosh.wav", 2.4, 0.35), ("whoosh.wav", 14.3, 0.35)]
+    labels = []
     return items, labels, sfx
 
 
@@ -491,8 +480,14 @@ BOTTOM = Image.fromarray(_g)
 WM = load_logo_parts(0.5)
 WM_IMG = Image.open(os.path.join(REPO, "brand", "assets", "logo.png"))
 WM_IMG = WM_IMG.resize((int(WM_IMG.width * 0.55), int(WM_IMG.height * 0.55)), Image.LANCZOS)
-WM_CARD = rounded(WM_IMG.width + 36, WM_IMG.height + 24, 28, (255, 255, 255, 235))
-WM_CARD.alpha_composite(WM_IMG, (18, 12))
+_wsh, _wpad = shadow(WM_IMG, 10, 0.35)
+_wglow, _ = shadow(WM_IMG, 10, 1.0, (255, 255, 255))
+_wglow2, _ = shadow(WM_IMG, 4, 0.9, (255, 255, 255))
+WM_CARD = Image.new("RGBA", _wsh.size, (0, 0, 0, 0))
+WM_CARD.alpha_composite(_wsh, (0, 6))
+WM_CARD.alpha_composite(_wglow)
+WM_CARD.alpha_composite(_wglow2)
+WM_CARD.alpha_composite(WM_IMG, (_wpad, _wpad))
 
 
 def compose(frame, t):
@@ -509,10 +504,10 @@ def compose(frame, t):
             c = Image.fromarray(arr.astype(np.uint8))
     c.alpha_composite(BOTTOM)
     # watermark
-    p = prog(t, 2.6, 0.5)
+    p = prog(t, 0.4, 0.5)
     q = prog(t, 41.2, 0.3)
     if p > 0 and q < 1:
-        paste_center(c, WM_CARD, W - 60 - WM_CARD.width / 2, 70 + WM_CARD.height / 2, ease_out_back(p), 0.95 * (1 - q))
+        paste_center(c, WM_CARD, W - 30 - WM_CARD.width / 2, 40 + WM_CARD.height / 2, ease_out_back(p), 0.95 * (1 - q))
     for lab, t0 in LABELS:
         if t0 <= t < t0 + 5:
             c.alpha_composite(lab(t - t0))
@@ -565,7 +560,8 @@ def main():
     t_a, t_b = (PREVIEW if PREVIEW else (0, total))
     wav = os.path.join(OUT, "final_audio.wav")
     build_audio(total, outro_events, wav, t_a)
-    grade = ("fps=30,eq=contrast=1.06:saturation=1.14:gamma=0.98,"
+    grade = ("fps=30,eq=contrast=1.10:saturation=1.22:gamma=0.97:brightness=0.01,vibrance=intensity=0.18,"
+             "curves=all='0/0 0.22/0.19 0.5/0.5 0.78/0.82 1/1',"
              "colorbalance=rs=-0.02:bs=0.03:rm=0.01:rh=0.035:gh=0.015:bh=-0.03,"
              "vignette=angle=PI/5.5,unsharp=5:5:0.4")
     dec = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-ss", str(min(t_a, VID_DUR)), "-i", SRC, "-vf", grade,
