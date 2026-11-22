@@ -480,13 +480,9 @@ BOTTOM = Image.fromarray(_g)
 WM = load_logo_parts(0.5)
 WM_IMG = Image.open(os.path.join(REPO, "brand", "assets", "logo.png"))
 WM_IMG = WM_IMG.resize((int(WM_IMG.width * 0.55), int(WM_IMG.height * 0.55)), Image.LANCZOS)
-_wsh, _wpad = shadow(WM_IMG, 10, 0.35)
-_wglow, _ = shadow(WM_IMG, 10, 1.0, (255, 255, 255))
-_wglow2, _ = shadow(WM_IMG, 4, 0.9, (255, 255, 255))
+_wsh, _wpad = shadow(WM_IMG, 12, 0.22)
 WM_CARD = Image.new("RGBA", _wsh.size, (0, 0, 0, 0))
-WM_CARD.alpha_composite(_wsh, (0, 6))
-WM_CARD.alpha_composite(_wglow)
-WM_CARD.alpha_composite(_wglow2)
+WM_CARD.alpha_composite(_wsh, (0, 3))
 WM_CARD.alpha_composite(WM_IMG, (_wpad, _wpad))
 
 
@@ -521,9 +517,11 @@ def compose(frame, t):
 def build_audio(total, outro_events, path, t_from=0.0):
     voice = os.path.join(OUT, "voice.wav")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", SRC, "-vn", "-af",
-                    "highpass=f=90,lowpass=f=12000,afftdn=nf=-28,"
-                    "acompressor=threshold=-22dB:ratio=3:attack=8:release=180:makeup=2,"
-                    "loudnorm=I=-16:TP=-2:LRA=7", "-ar", str(SR), "-ac", "2", voice], check=True)
+                    "highpass=f=85,lowpass=f=13000,afftdn=nr=14:nf=-32:tn=1,"
+                    "equalizer=f=220:t=q:w=1.2:g=-2.5,equalizer=f=3200:t=q:w=1.4:g=3,"
+                    "equalizer=f=9000:t=h:w=2000:g=1.5,deesser=i=0.3,"
+                    "acompressor=threshold=-24dB:ratio=3.5:attack=6:release=160:makeup=3,"
+                    "loudnorm=I=-15:TP=-2:LRA=6", "-ar", str(SR), "-ac", "2", voice], check=True)
     sr, v = wavfile.read(voice)
     v = v.astype(np.float32) / 32768
     out = np.zeros((int(total * SR), 2), np.float32)
@@ -536,7 +534,7 @@ def build_audio(total, outro_events, path, t_from=0.0):
     m = m[: len(out)] if len(m) >= len(out) else np.pad(m, ((0, len(out) - len(m)), (0, 0)))
     tt = np.arange(len(out)) / SR
     env = np.interp(tt, [0, 1.6, 2.0, 41.2, 42.0, VID_DUR, total - 1.2, total],
-                    [0.0, 0.42, 0.11, 0.11, 0.38, 0.38, 0.38, 0.0])
+                    [0.0, 0.26, 0.045, 0.045, 0.22, 0.24, 0.26, 0.0])
     env[: int(0.3 * SR)] *= np.linspace(0, 1, int(0.3 * SR))
     out += m * env[:, None] * 0.9
     for name, at, gain in SFX_EVENTS + [(nm, VID_DUR + a, g) for nm, a, g in outro_events]:
@@ -560,10 +558,7 @@ def main():
     t_a, t_b = (PREVIEW if PREVIEW else (0, total))
     wav = os.path.join(OUT, "final_audio.wav")
     build_audio(total, outro_events, wav, t_a)
-    grade = ("fps=30,eq=contrast=1.10:saturation=1.22:gamma=0.97:brightness=0.01,vibrance=intensity=0.18,"
-             "curves=all='0/0 0.22/0.19 0.5/0.5 0.78/0.82 1/1',"
-             "colorbalance=rs=-0.02:bs=0.03:rm=0.01:rh=0.035:gh=0.015:bh=-0.03,"
-             "vignette=angle=PI/5.5,unsharp=5:5:0.4")
+    grade = "fps=30"  # original colors, no grading
     dec = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-ss", str(min(t_a, VID_DUR)), "-i", SRC, "-vf", grade,
                             "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}",
