@@ -132,7 +132,7 @@ def main():
     R.gold_line(c, "نجمةٌ تنقصنا", f2, cx=W / 2, baseline=int(900 * K))
 
     # message + button
-    T.soft_shadow_line(c, "سماؤنا تتلألأ بنا… ونورها يكتمل بك", T.font("Tajawal-Bold.ttf", int(104 * K)), cx=W / 2, baseline=int(3480 * K), opacity=0.5)
+    T.soft_shadow_line(c, "سماؤنا تتلألأ بنا… ونورها يكتمل بك", T.font("Tajawal-Bold.ttf", int(104 * K)), cx=W / 2, baseline=int(3750 * K), opacity=0.5)
     ft = T.font("Tajawal-ExtraBold.ttf", int(118 * K))
     label = "انخرط الآن"
     tw = R.text_w(label, ft)
@@ -147,7 +147,7 @@ def main():
     ax, ay = bx0 + 95 * K, by0 + bh / 2
     d.line([(ax + 60 * K, ay), (ax, ay)], fill=(12, 22, 52, 255), width=int(16 * K))
     d.line([(ax + 26 * K, ay - 30 * K), (ax, ay), (ax + 26 * K, ay + 30 * K)], fill=(12, 22, 52, 255), width=int(16 * K), joint="curve")
-    T.draw_line(c, "جمعية صناع الأمل", T.font("Tajawal-Regular.ttf", int(84 * K)), cx=W / 2, baseline=int(4010 * K), fill=(170, 185, 215, 255))
+    T.draw_line(c, "جمعية صناع الأمل", T.font("Tajawal-Regular.ttf", int(84 * K)), cx=W / 2, baseline=int(4280 * K), fill=(170, 185, 215, 255))
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     c = c.convert("RGB")
