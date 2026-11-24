@@ -21,7 +21,7 @@ BAR_BLUE = (30, 132, 196)
 LINE1 = sys.argv[1] if len(sys.argv) > 1 else "دعـــوة للتطـــوع"
 LINE2 = sys.argv[2] if len(sys.argv) > 2 else "معًا نصنع الأمل"
 TAG = sys.argv[3] if len(sys.argv) > 3 else LINE1
-FRAME_T = float(sys.argv[4]) if len(sys.argv) > 4 else 42.7
+FRAME_T = float(sys.argv[4]) if len(sys.argv) > 4 else 42.78
 OUTP = sys.argv[5] if len(sys.argv) > 5 else os.path.join(ROOT, "thumbnail", "thumbnail_aicha_amina.png")
 
 
@@ -92,12 +92,13 @@ def extract_mark():
 
 
 def background(t):
-    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(t), "-i", os.path.join(ROOT, "input", "source.mp4"),
-                          "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
-    fr = Image.frombytes("RGB", (1080, 1920), raw)
-    s = 3.0 * 1.0938 * 1125 / 1080 / 1.0417  # = 3 * 1.0938  -> slight zoom-in on the girls
-    fw, fh = int(1080 * s), int(1920 * s)
-    big = fr.resize((fw, fh), Image.LANCZOS).filter(ImageFilter.UnsharpMask(3, 60, 2))
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from enhance import enhanced_frame, upscale
+    enh, _ = enhanced_frame(os.path.join(ROOT, "input", "source.mp4"), t)  # multi-frame stack + deconvolution
+    fr = Image.fromarray(enh)
+    s = 3.0 * 1.0938
+    big = Image.fromarray(upscale(enh, s))
+    fw, fh = big.size
     ox, oy = int((CW - fw) / 2 + 30 * 3), 45 * 3  # lower the photo so heads sit under the title
     canvas = fr.resize((CW, CH), Image.LANCZOS).filter(ImageFilter.GaussianBlur(60))  # soft extension
     canvas.paste(big, (ox, oy))
