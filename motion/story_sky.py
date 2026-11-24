@@ -136,15 +136,15 @@ def main():
     ft = T.font("Tajawal-ExtraBold.ttf", int(94 * K))
     label = "انخرط الآن"
     tw = R.text_w(label, ft)
-    bw, bh = tw + int(250 * K), int(180 * K)
+    bw, bh = tw + int(300 * K), int(180 * K)
     bx0, by0 = (W - bw) / 2, int(2830 * K)
     glow = Image.new("RGBA", c.size, (0, 0, 0, 0))
     ImageDraw.Draw(glow).rounded_rectangle((bx0, by0, bx0 + bw, by0 + bh), bh // 2, fill=GOLD + (160,))
     c.alpha_composite(glow.filter(ImageFilter.GaussianBlur(40 * K)))
     d = ImageDraw.Draw(c)
     d.rounded_rectangle((bx0, by0, bx0 + bw, by0 + bh), bh // 2, fill=(224, 168, 40, 255))
-    T.draw_line(c, label, ft, cx=W / 2 + 50 * K, baseline=int(by0 + bh / 2 + 34 * K), fill=(12, 22, 52, 255))
-    ax, ay = bx0 + 100 * K, by0 + bh / 2
+    T.draw_line(c, label, ft, cx=W / 2 + 45 * K, baseline=int(by0 + bh / 2 + 34 * K), fill=(12, 22, 52, 255))
+    ax, ay = bx0 + 80 * K, by0 + bh / 2
     d.line([(ax + 60 * K, ay), (ax, ay)], fill=(12, 22, 52, 255), width=int(16 * K))
     d.line([(ax + 26 * K, ay - 30 * K), (ax, ay), (ax + 26 * K, ay + 30 * K)], fill=(12, 22, 52, 255), width=int(16 * K), joint="curve")
     T.draw_line(c, "جمعية صناع الأمل", T.font("Tajawal-Regular.ttf", int(68 * K)), cx=W / 2, baseline=int(3110 * K), fill=(170, 185, 215, 255))
