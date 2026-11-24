@@ -43,6 +43,17 @@ def draw_line(canvas, text, f, cx=None, right=None, baseline=0, fill=(255, 255, 
     return (x0, baseline - (900 - b[1]), x0 + w, baseline + (b[3] - 900))
 
 
+def soft_shadow_line(canvas, text, f, opacity=0.38, blur=16, **kw):
+    """Very soft dark halo under white text: invisible on dark photos, keeps text readable on light ones."""
+    layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    box = draw_line(layer, text, f, fill=(0, 0, 0, 255), **kw)
+    a = layer.split()[3].filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(blur))
+    sh = Image.new("RGBA", canvas.size, (10, 20, 35, 0))
+    sh.putalpha(a.point(lambda v: int(v * opacity)))
+    canvas.alpha_composite(sh)
+    return draw_line(canvas, text, f, **kw)
+
+
 def brush_bar(w, h, seed=4):
     """Marker-style bar: tapered brush tip on the left, slightly angled square end on the right."""
     ss = 2
@@ -148,14 +159,14 @@ def main():
     bar_top, bar_bot = int(base2 - 0.27 * size2), int(base2 + 0.09 * size2)
     bar = brush_bar(int(x1 - x0) + 50 + 55, bar_bot - bar_top)
     c.alpha_composite(bar, (int(x0 - 50), bar_top - 20))
-    draw_line(c, LINE2, f2, cx=CW / 2, baseline=base2)
-    draw_line(c, LINE1, font("Tajawal-Regular.ttf", 300), cx=CW / 2, baseline=1938)
+    soft_shadow_line(c, LINE2, f2, opacity=0.25, cx=CW / 2, baseline=base2)
+    soft_shadow_line(c, LINE1, font("Tajawal-Regular.ttf", 300), cx=CW / 2, baseline=1938)
     # tag
     ft = font("Tajawal-Regular.ttf", 143)
     tmp = Image.new("L", (CW, 800))
     ImageDraw.Draw(tmp).text((200, 500), TAG, font=ft, fill=255, direction="rtl", language="ar", anchor="ls")
     desc = tmp.getbbox()[3] - 500
-    draw_line(c, TAG, ft, right=3195, baseline=5420 - desc)
+    soft_shadow_line(c, TAG, ft, opacity=0.6, blur=12, right=3195, baseline=5420 - desc)
     ImageDraw.Draw(c).rectangle((3242, 5283, 3253, 5420), fill=(255, 255, 255, 255))
     os.makedirs(os.path.dirname(OUTP), exist_ok=True)
     c = c.convert("RGB")
