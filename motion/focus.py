@@ -40,7 +40,17 @@ def sign_mask(img):
 def background(_t=None):
     src = np.array(Image.open(SRC).convert("RGB"))
     src = cv2.fastNlMeansDenoisingColored(src, None, 3, 3, 7, 21)
-    mask = person_mask(src) if KIND == "person" else sign_mask(src)
+    if KIND == "group":  # wide group shot: soft spotlight on the group instead of a hard cut-out
+        pm = person_mask(src)
+        ys, xs = np.nonzero(pm > 0.5)
+        cy, cx = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2
+        ry, rx = (ys.max() - ys.min()) * 0.62, (xs.max() - xs.min()) * 0.62
+        yy0, xx0 = np.mgrid[0:src.shape[0], 0:src.shape[1]].astype(np.float32)
+        d = np.sqrt(((xx0 - cx) / rx) ** 2 + ((yy0 - cy) / ry) ** 2)
+        mask = np.clip(1.25 - d, 0, 1) ** 1.2
+        mask = np.maximum(mask, cv2.GaussianBlur(pm, (0, 0), 12))
+    else:
+        mask = person_mask(src) if KIND == "person" else sign_mask(src)
     s = CW / src.shape[1]
     big = upscale(src, s)[:CH].astype(np.float32)
     bm = cv2.resize(mask, (big.shape[1], big.shape[0]), interpolation=cv2.INTER_LINEAR)[:CH]
@@ -63,10 +73,10 @@ def background(_t=None):
     yy, xx = np.mgrid[0:CH, 0:CW].astype(np.float32)
     vig = 1 - 0.45 * np.clip(np.sqrt(((xx - CW / 2) / (CW * 0.75)) ** 2 + ((yy - CH * 0.6) / (CH * 0.65)) ** 2), 0, 1)
     bg *= vig[..., None]
-    Ms = cv2.GaussianBlur(M, (0, 0), 3)[..., None]
+    Ms = cv2.GaussianBlur(M, (0, 0), 3 if KIND != "group" else 40)[..., None]
     # soft light falling around the subject (keeps it from looking cut out)
     halo = cv2.GaussianBlur(M, (0, 0), 90)[..., None]
-    bg = bg * (1 + 0.6 * halo)
+    bg = bg * (1 + (0.6 if KIND != "group" else 0.0) * halo)
     out = canvas * Ms + bg * (1 - Ms)
     out += np.random.default_rng(3).normal(0, 2.6, (CH, CW))[..., None]
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGBA")
