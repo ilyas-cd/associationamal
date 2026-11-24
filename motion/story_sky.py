@@ -137,7 +137,7 @@ def main():
     label = "انخرط الآن"
     tw = R.text_w(label, ft)
     bw, bh = tw + int(320 * K), int(232 * K)
-    bx0, by0 = (W - bw) / 2, int(3600 * K)
+    bx0, by0 = (W - bw) / 2, int(3870 * K)
     glow = Image.new("RGBA", c.size, (0, 0, 0, 0))
     ImageDraw.Draw(glow).rounded_rectangle((bx0, by0, bx0 + bw, by0 + bh), bh // 2, fill=GOLD + (160,))
     c.alpha_composite(glow.filter(ImageFilter.GaussianBlur(40 * K)))
