@@ -99,9 +99,26 @@ def load_cutout(path):
         solid = np.isin(lab, [k for k in range(1, n) if st[k, cv2.CC_STAT_AREA] > 20000]).astype(np.uint8)
         n2, lab2, _, _ = cv2.connectedComponentsWithStats((1 - solid).astype(np.uint8))
         border = set(np.unique(np.concatenate([lab2[0], lab2[-1], lab2[:, 0], lab2[:, -1]])))
-        holes = ~np.isin(lab2, list(border)) & (solid == 0)
-        solid = solid | holes.astype(np.uint8)  # fill only enclosed holes (jacket, sneakers)
-        a = cv2.GaussianBlur(cv2.erode(solid, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.6)
+        # enclosed holes: keep them open if they are the white studio wall (inside chair frame, glasses, hair gaps)
+        mnf = mn.astype(np.float32)
+        for k in range(1, n2):
+            if k in border:
+                continue
+            hk = lab2 == k
+            if (mnf[hk] >= 253).mean() < 0.6:  # mostly non-white -> real subject part (light fabric)
+                solid[hk] = 1
+        solid = cv2.erode(solid, np.ones((5, 5), np.uint8))  # drop the white halo ring
+        # colour decontamination: replace the outer edge band with colours pulled from inside
+        inner = cv2.erode(solid, np.ones((9, 9), np.uint8))
+        band = (solid & (1 - inner)).astype(np.uint8)
+        src = rgb.copy(); src[inner == 0] = 0
+        sc = 2
+        fix = cv2.inpaint(cv2.resize(src, (CW // sc, CH // sc), interpolation=cv2.INTER_AREA),
+                          cv2.resize(((1 - inner) * 255).astype(np.uint8), (CW // sc, CH // sc),
+                                     interpolation=cv2.INTER_NEAREST), 6, cv2.INPAINT_TELEA)
+        fix = cv2.resize(fix, (CW, CH), interpolation=cv2.INTER_LINEAR)
+        rgb = np.where(band[..., None] > 0, np.minimum(rgb, fix), rgb).astype(np.uint8)
+        a = cv2.GaussianBlur(solid.astype(np.float32), (0, 0), 1.3)
     # remove the cyan out-of-focus blob: rebuild that area from the surrounding trousers
     hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
     blob = ((hsv[..., 0] > 78) & (hsv[..., 0] < 112) & (hsv[..., 1] > 55) & (hsv[..., 2] > 60)).astype(np.uint8)
