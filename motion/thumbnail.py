@@ -130,6 +130,9 @@ def background(t):
     return Image.fromarray(arr.clip(0, 255).astype(np.uint8)).convert("RGBA")
 
 
+TAG_ICON = None
+
+
 def main():
     c = background(FRAME_T)
     mark = extract_mark().resize((541 - 212 + 1, 1339 - 902 + 1), Image.LANCZOS)
@@ -161,13 +164,19 @@ def main():
     c.alpha_composite(bar, (int(x0 - 50), bar_top - 20))
     soft_shadow_line(c, LINE2, f2, opacity=0.25, cx=CW / 2, baseline=base2)
     soft_shadow_line(c, LINE1, font("Tajawal-Regular.ttf", 300), cx=CW / 2, baseline=1938)
-    # tag
+    # tag (or a custom icon in its place)
+    if TAG_ICON is not None:
+        TAG_ICON(c)
+        TAG_SKIP = True
+    else:
+        TAG_SKIP = False
     ft = font("Tajawal-Regular.ttf", 143)
     tmp = Image.new("L", (CW, 800))
     ImageDraw.Draw(tmp).text((200, 500), TAG, font=ft, fill=255, direction="rtl", language="ar", anchor="ls")
     desc = tmp.getbbox()[3] - 500
-    soft_shadow_line(c, TAG, ft, opacity=0.6, blur=12, right=3195, baseline=5420 - desc)
-    ImageDraw.Draw(c).rectangle((3242, 5283, 3253, 5420), fill=(255, 255, 255, 255))
+    if not TAG_SKIP:
+        soft_shadow_line(c, TAG, ft, opacity=0.6, blur=12, right=3195, baseline=5420 - desc)
+        ImageDraw.Draw(c).rectangle((3242, 5283, 3253, 5420), fill=(255, 255, 255, 255))
     os.makedirs(os.path.dirname(OUTP), exist_ok=True)
     c = c.convert("RGB")
     c.save(OUTP, optimize=True)
