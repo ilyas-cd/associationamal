@@ -19,9 +19,48 @@ for cx, cy, rx, ry in spots:
     d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
     sp = np.clip((1.3 - d) / 0.6, 0, 1)
     spot = np.maximum(spot, sp * sp * (3 - 2 * sp))
-keep = np.zeros((H, W), np.float32); keep[5250:5450, 1850:3290] = 1  # tag strip: leave exactly as designed
-keep = cv2.GaussianBlur(keep, (0, 0), 30)
-M = cv2.GaussianBlur(np.maximum(pm * spot, spot * 0.8), (0, 0), 25)[..., None]
+# precise cut-out (no spotlight/circle): GrabCut seeded by the person model, limited to the chosen regions
+sc = 3
+sm = cv2.resize(im.astype(np.uint8), (W // sc, H // sc), interpolation=cv2.INTER_AREA)
+sp_s = cv2.resize(spot, (W // sc, H // sc))
+pm_s = cv2.resize(pm, (W // sc, H // sc))
+gc = np.full(sp_s.shape, cv2.GC_BGD, np.uint8)
+roi = sp_s > 0.02
+# only near the people (or listed objects) may anything become foreground
+near_p = cv2.dilate((pm_s > 0.5).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+gc[roi & near_p] = cv2.GC_PR_BGD
+gc[roi & (pm_s > 0.6)] = cv2.GC_PR_FGD
+gc[cv2.erode((roi & (pm_s > 0.9)).astype(np.uint8), np.ones((7, 7), np.uint8)) > 0] = cv2.GC_FGD
+for r in [r for r in os.environ.get("OBJ", "").split(";") if r]:  # object boxes x0,y0,x1,y1 (full-res px)
+    x0, y0, x1, y1 = [int(float(v)) // sc for v in r.split(",")]
+    gc[y0:y1, x0:x1] = np.where(gc[y0:y1, x0:x1] == cv2.GC_FGD, cv2.GC_FGD, cv2.GC_PR_FGD)
+    cx0, cy0 = (x0 + x1) // 2, (y0 + y1) // 2
+    hw, hh = max(2, (x1 - x0) // 5), max(2, (y1 - y0) // 5)
+    gc[cy0 - hh:cy0 + hh, cx0 - hw:cx0 + hw] = cv2.GC_FGD
+    ring = np.zeros_like(gc, bool); pad = 12
+    ring[max(0, y0 - pad):y1 + pad, max(0, x0 - pad):x1 + pad] = True
+    ring[y0:y1, x0:x1] = False
+    gc[ring & (gc == cv2.GC_BGD)] = cv2.GC_PR_BGD
+for r in [r for r in os.environ.get("EXCL", "").split(";") if r]:  # forced background boxes
+    x0, y0, x1, y1 = [int(float(v)) // sc for v in r.split(",")]
+    sub = gc[y0:y1, x0:x1]
+    sub[pm_s[y0:y1, x0:x1] < 0.85] = cv2.GC_BGD  # keep the person, drop everything else in the box
+for r in [r for r in os.environ.get("EXCLH", "").split(";") if r]:  # hard background boxes
+    x0, y0, x1, y1 = [int(float(v)) // sc for v in r.split(",")]
+    gc[y0:y1, x0:x1] = cv2.GC_BGD
+bgm, fgm = np.zeros((1, 65)), np.zeros((1, 65))
+cv2.grabCut(cv2.cvtColor(sm, cv2.COLOR_RGB2BGR), gc, None, bgm, fgm, 6, cv2.GC_INIT_WITH_MASK)
+cut = ((gc == cv2.GC_FGD) | (gc == cv2.GC_PR_FGD)).astype(np.uint8)
+cut = cv2.morphologyEx(cut, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+cut = cv2.morphologyEx(cut, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+n, lab, st, _ = cv2.connectedComponentsWithStats(cut)
+if n > 1:
+    big = [k for k in range(1, n) if st[k, cv2.CC_STAT_AREA] > 0.004 * cut.size]
+    cut = np.isin(lab, big).astype(np.uint8)
+cut = cv2.erode(cut, np.ones((3, 3), np.uint8))  # pull the edge inside: no light fringe
+cutf = cv2.resize(cut.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
+M = cv2.GaussianBlur(cutf, (0, 0), 2.5)[..., None]
+pm, spot = cutf, np.ones_like(cutf)
 # quality: gentle denoise + detail sharpening on the lit subject (not on the dark background)
 den = cv2.fastNlMeansDenoisingColored(im.astype(np.uint8), None, 3, 3, 7, 21).astype(np.float32)
 blur = cv2.GaussianBlur(den, (0, 0), 2.0)
@@ -43,7 +82,7 @@ out = im * M + bg * (1 - M)
 # protect the design elements: overlay text/mark are exact pure white (255,255,255); photo highlights rarely are
 zone = np.zeros((H, W), bool)
 zone[880:1360, 150:600] = True          # mark
-zone[1650:2470, 150:3250] = True        # titles + bar
+zone[1650:2560, 150:3250] = True        # titles + bar (incl. hamza/descenders)
 zone[5240:5460, 1500:3290] = True       # tag
 mn0, sat0 = im_orig.min(2), im_orig.max(2) - im_orig.min(2)
 pure = (im_orig >= 254.5).all(2) & zone
@@ -62,9 +101,9 @@ n, lab, st, _ = cv2.connectedComponentsWithStats(pure)
 keepc = np.zeros(n, bool); keepc[1:] = st[1:, cv2.CC_STAT_AREA] > 60
 text = cv2.dilate((keepc[lab]).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
 bar_col = np.array([19, 116, 172], np.float32)
-bar = (np.abs(im_orig - bar_col).max(2) < 38) & zone
-bar[:2280] = False
-bar[2470:] = False
+bar = (np.abs(im_orig - bar_col).max(2) < 55) & (im_orig[..., 2] - im_orig[..., 0] > 90) & zone
+bar[:2200] = False
+bar[2560:] = False
 # solid bar: close gaps under the letters, keep only the main (widest) piece
 barc = cv2.morphologyEx(bar.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((45, 121), np.uint8))
 n, lab, st, _ = cv2.connectedComponentsWithStats(barc)
