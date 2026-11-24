@@ -7,15 +7,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from segment import person_mask
 
 SRC, OUT = sys.argv[1], sys.argv[2]
-cx, cy, rx, ry = [float(v) for v in sys.argv[3:7]]  # spotlight centre/radii (full-res px)
+vals = [float(v) for v in sys.argv[3:]]  # one or more spotlights: cx cy rx ry ...
+spots = [vals[i:i + 4] for i in range(0, len(vals), 4)]
 im = np.array(Image.open(SRC).convert("RGB")).astype(np.float32)
 H, W = im.shape[:2]
 small = cv2.resize(im.astype(np.uint8), (W // 4, H // 4), interpolation=cv2.INTER_AREA)
 pm = cv2.resize(person_mask(small), (W, H), interpolation=cv2.INTER_LINEAR)
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
-spot = np.clip((1.3 - d) / 0.6, 0, 1); spot = spot * spot * (3 - 2 * spot)
-M = cv2.GaussianBlur(np.maximum(pm * spot, spot * 0.55), (0, 0), 25)[..., None]
+spot = np.zeros((H, W), np.float32)
+for cx, cy, rx, ry in spots:
+    d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
+    sp = np.clip((1.3 - d) / 0.6, 0, 1)
+    spot = np.maximum(spot, sp * sp * (3 - 2 * sp))
+M = cv2.GaussianBlur(np.maximum(pm * spot, spot * 0.8), (0, 0), 25)[..., None]
 gray = im.mean(2, keepdims=True)
 bg = (im * 0.35 + gray * 0.65) * 0.32
 bg = cv2.GaussianBlur(bg, (0, 0), 6)
