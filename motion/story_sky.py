@@ -116,7 +116,7 @@ def main():
     img += cv2.GaussianBlur(dl, (0, 0), 1.2)[..., None] * np.array(GOLD, np.float32) * 0.8
     glow_star(img, gx, gy, 24, GOLD, 1.5, flare=7)
     c = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert("RGBA")
-    R.gold_line(c, "أنت", T.font("Tajawal-ExtraBold.ttf", 150), cx=gx, baseline=int(gy + 380))
+    R.gold_line(c, "أنت", T.font("Tajawal-ExtraBold.ttf", 150), cx=gx, baseline=int(gy - 190))
 
     # titles + mark
     mk = T.extract_mark()
