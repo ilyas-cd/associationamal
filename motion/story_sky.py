@@ -13,7 +13,8 @@ sys.path.insert(0, HERE)
 import thumbnail as T  # noqa: E402
 import ramadan_white as R  # noqa: E402
 
-S = 2
+S = 3
+K = S / 2  # layout was designed at S=2
 W, H = 1080 * S, 1920 * S
 GOLD = (236, 184, 60)
 OUT = os.path.join(os.path.dirname(HERE), "thumbnail", "story_sky.png")
@@ -61,12 +62,12 @@ def glow_star(img, x, y, r, col, strength=1.0, flare=9):
         L = r * flare
         a = math.radians(ang)
         fl = np.zeros((H, W), np.float32)
-        cv2.line(fl, (int(x - L * math.cos(a)), int(y - L * math.sin(a))), (int(x + L * math.cos(a)), int(y + L * math.sin(a))), 1.0, 3)
+        cv2.line(fl, (int(x - L * math.cos(a)), int(y - L * math.sin(a))), (int(x + L * math.cos(a)), int(y + L * math.sin(a))), 1.0, max(3, int(r / 8)))
         img += (cv2.GaussianBlur(fl, (0, 0), 2.5) * 1.4 * strength)[..., None] * np.array(col, np.float32)
 
 
 def constellations(img):
-    sc = 5.2
+    sc = 5.2 * K
     lw, lh = 302 * sc, 235 * sc
     ox, oy = W * 0.41 - lw / 2, H * 0.36
     lines = np.zeros((H, W), np.float32)
@@ -81,11 +82,11 @@ def constellations(img):
         idx = [int(np.searchsorted(cum, cum[-1] * i / n)) for i in range(n)]
         pts = [(ox + cnt[i, 0] * sc, oy + cnt[i, 1] * sc) for i in idx]
         for p, q in zip(pts, pts[1:] + pts[:1]):
-            cv2.line(lines, (int(p[0]), int(p[1])), (int(q[0]), int(q[1])), 1.0, 3, cv2.LINE_AA)
+            cv2.line(lines, (int(p[0]), int(p[1])), (int(q[0]), int(q[1])), 1.0, int(3 * K), cv2.LINE_AA)
         pts_all += pts
     img += (cv2.GaussianBlur(lines, (0, 0), 1.0) * 0.35 + cv2.GaussianBlur(lines, (0, 0), 8) * 0.12)[..., None] * np.array([150, 195, 255], np.float32)
     for x, y in pts_all:
-        glow_star(img, x, y, 4 + rng.random() * 3, (210, 228, 255), 0.75, flare=4 if rng.random() < 0.3 else 0)
+        glow_star(img, x, y, (4 + rng.random() * 3) * K, (210, 228, 255), 0.75, flare=4 if rng.random() < 0.3 else 0)
     return pts_all, (ox + lw, oy)
 
 
@@ -109,44 +110,44 @@ def main():
     near = sorted(pts, key=lambda p: (p[0] - gx) ** 2 + (p[1] - gy) ** 2)[:2]
     for p in near:
         L = math.hypot(gx - p[0], gy - p[1])
-        for s in np.arange(0, L, 34):
+        for s in np.arange(0, L, 34 * K):
             a = (int(p[0] + (gx - p[0]) * s / L), int(p[1] + (gy - p[1]) * s / L))
-            b = (int(p[0] + (gx - p[0]) * min(L, s + 16) / L), int(p[1] + (gy - p[1]) * min(L, s + 16) / L))
-            cv2.line(dl, a, b, 1.0, 4, cv2.LINE_AA)
+            b = (int(p[0] + (gx - p[0]) * min(L, s + 16 * K) / L), int(p[1] + (gy - p[1]) * min(L, s + 16 * K) / L))
+            cv2.line(dl, a, b, 1.0, int(4 * K), cv2.LINE_AA)
     img += cv2.GaussianBlur(dl, (0, 0), 1.2)[..., None] * np.array(GOLD, np.float32) * 0.8
-    glow_star(img, gx, gy, 24, GOLD, 1.5, flare=7)
+    glow_star(img, gx, gy, 24 * K, GOLD, 1.5, flare=7)
     c = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert("RGBA")
-    R.gold_line(c, "أنت", T.font("Tajawal-ExtraBold.ttf", 150), cx=gx, baseline=int(gy - 190))
+    R.gold_line(c, "أنت", T.font("Tajawal-ExtraBold.ttf", int(150 * K)), cx=gx, baseline=int(gy - 190 * K))
 
     # titles + mark
     mk = T.extract_mark()
-    mk = mk.resize((int(mk.width * 0.62), int(mk.height * 0.62)), Image.LANCZOS)
+    mk = mk.resize((int(mk.width * 0.62 * K), int(mk.height * 0.62 * K)), Image.LANCZOS)
     a = np.asarray(mk.split()[3], np.float32) / 255
     mk.putalpha(Image.fromarray((np.clip((a - .25) / .55, 0, 1) * 255).astype(np.uint8)))
-    c.alpha_composite(mk, (140, 150))
-    T.draw_line(c, "في سمـــاء الأمـــل", T.font("Tajawal-Regular.ttf", 170), cx=W / 2, baseline=640, fill=(225, 233, 250, 255))
-    f2 = T.font("Tajawal-Bold.ttf", 210)
-    x0, _, x1, _ = T.draw_line(Image.new("RGBA", c.size), "نجمةٌ تنقصنا", f2, cx=W / 2, baseline=900)
-    c.alpha_composite(T.brush_bar(int(x1 - x0) + 70, int(0.13 * 210)), (int(x0 - 35), int(900 + 0.10 * 210) - 20))
-    R.gold_line(c, "نجمةٌ تنقصنا", f2, cx=W / 2, baseline=900)
+    c.alpha_composite(mk, (int(140 * K), int(150 * K)))
+    T.draw_line(c, "في سمـــاء الأمـــل", T.font("Tajawal-Regular.ttf", int(170 * K)), cx=W / 2, baseline=int(640 * K), fill=(225, 233, 250, 255))
+    f2 = T.font("Tajawal-Bold.ttf", int(210 * K))
+    x0, _, x1, _ = T.draw_line(Image.new("RGBA", c.size), "نجمةٌ تنقصنا", f2, cx=W / 2, baseline=int(900 * K))
+    c.alpha_composite(T.brush_bar(int(x1 - x0) + int(70 * K), int(0.13 * 210 * K)), (int(x0 - 35 * K), int((900 + 0.10 * 210) * K) - 20))
+    R.gold_line(c, "نجمةٌ تنقصنا", f2, cx=W / 2, baseline=int(900 * K))
 
     # message + button
-    T.soft_shadow_line(c, "سماؤنا تتلألأ بنا… ونورها يكتمل بك", T.font("Tajawal-Bold.ttf", 96), cx=W / 2, baseline=3170, opacity=0.5)
-    ft = T.font("Tajawal-ExtraBold.ttf", 110)
+    T.soft_shadow_line(c, "سماؤنا تتلألأ بنا… ونورها يكتمل بك", T.font("Tajawal-Bold.ttf", int(108 * K)), cx=W / 2, baseline=int(3240 * K), opacity=0.5)
+    ft = T.font("Tajawal-ExtraBold.ttf", int(110 * K))
     label = "انخرط الآن"
     tw = R.text_w(label, ft)
-    bw, bh = tw + 280, 220
-    bx0, by0 = (W - bw) / 2, 3300
+    bw, bh = tw + int(280 * K), int(220 * K)
+    bx0, by0 = (W - bw) / 2, int(3360 * K)
     glow = Image.new("RGBA", c.size, (0, 0, 0, 0))
     ImageDraw.Draw(glow).rounded_rectangle((bx0, by0, bx0 + bw, by0 + bh), bh // 2, fill=GOLD + (160,))
-    c.alpha_composite(glow.filter(ImageFilter.GaussianBlur(40)))
+    c.alpha_composite(glow.filter(ImageFilter.GaussianBlur(40 * K)))
     d = ImageDraw.Draw(c)
     d.rounded_rectangle((bx0, by0, bx0 + bw, by0 + bh), bh // 2, fill=(224, 168, 40, 255))
-    T.draw_line(c, label, ft, cx=W / 2 + 50, baseline=int(by0 + bh / 2 + 40), fill=(12, 22, 52, 255))
-    ax, ay = bx0 + 100, by0 + bh / 2
-    d.line([(ax + 60, ay), (ax, ay)], fill=(12, 22, 52, 255), width=16)
-    d.line([(ax + 26, ay - 30), (ax, ay), (ax + 26, ay + 30)], fill=(12, 22, 52, 255), width=16, joint="curve")
-    T.draw_line(c, "جمعية صناع الأمل", T.font("Tajawal-Regular.ttf", 78), cx=W / 2, baseline=3700, fill=(170, 185, 215, 255))
+    T.draw_line(c, label, ft, cx=W / 2 + 50 * K, baseline=int(by0 + bh / 2 + 40 * K), fill=(12, 22, 52, 255))
+    ax, ay = bx0 + 100 * K, by0 + bh / 2
+    d.line([(ax + 60 * K, ay), (ax, ay)], fill=(12, 22, 52, 255), width=int(16 * K))
+    d.line([(ax + 26 * K, ay - 30 * K), (ax, ay), (ax + 26 * K, ay + 30 * K)], fill=(12, 22, 52, 255), width=int(16 * K), joint="curve")
+    T.draw_line(c, "جمعية صناع الأمل", T.font("Tajawal-Regular.ttf", int(78 * K)), cx=W / 2, baseline=int(3740 * K), fill=(170, 185, 215, 255))
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     c = c.convert("RGB")
