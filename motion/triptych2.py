@@ -24,17 +24,21 @@ OUTD = os.path.join(ROOT, "thumbnail", "triptych")
 
 
 def background():
+    """One bright studio across the three posts: paper wall, a very light continuous floor, soft halo on the chair."""
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     paper = np.dstack([np.full((H, W), v, np.float32) for v in (246, 249, 252)])
     paper -= (R.noise(H, W, 400, 1) * 6)[..., None]
-    dark = np.asarray(P.studio().convert("RGB"), np.float32)
-    xs = np.arange(W, dtype=np.float32)
-    # 1 in the middle of the centre post, smooth fade to 0 at its outer edges (and a breath beyond)
-    d = np.abs(xs - 1.5 * PW) / (0.5 * PW)
-    a = np.clip((1.08 - d) / 0.62, 0, 1)
-    a = a * a * (3 - 2 * a)
-    # also fade the dark slightly toward the top so the title zone breathes
-    out = dark * a[None, :, None] + paper * (1 - a[None, :, None])
-    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGBA"), a
+    # continuous floor: slightly cooler/darker below the horizon, softly blended
+    f = np.clip((yy - FLOOR + 40) / 80, 0, 1) * (0.55 + 0.45 * np.clip((yy - FLOOR) / 500, 0, 1))
+    paper -= (f * 14)[..., None] * np.array([1.0, 0.85, 0.6], np.float32)
+    # thin horizon line across all three
+    hz = np.exp(-((yy - FLOOR) / 4) ** 2) * 10
+    paper -= hz[..., None]
+    # very soft cool halo behind the chair only
+    d = np.sqrt(((xx - 1.5 * PW) / 900) ** 2 + ((yy - 1700) / 1100) ** 2)
+    halo = np.clip(1 - d, 0, 1) ** 2
+    paper -= (halo * 16)[..., None] * np.array([1.0, 0.75, 0.45], np.float32)
+    return Image.fromarray(np.clip(paper, 0, 255).astype(np.uint8)).convert("RGBA"), None
 
 
 def hourglass(c, cx, cy=1700):
@@ -151,19 +155,19 @@ def main():
     # gold path across all three
     P.gold_path(c)
     panel_titles(c, 0, "ساعـــة واحدة", "تصنع الفرق", False)
-    panel_titles(c, 1, "مقعـــد محجـــوز", "هذا الكرسي ينتظرك", True)
+    panel_titles(c, 1, "مقعـــد محجـــوز", "هذا الكرسي ينتظرك", False)
     panel_titles(c, 2, "العهـــد الجديـــد", "بطاقتك تنتظرك", False)
     bottom(c, 0, "ساعة من وقتك قد تغيّر حياة", False)
-    bottom(c, 1, "مكانك بيننا… ينتظر أن تجلس عليه", True)
+    bottom(c, 1, "مكانك بيننا… ينتظر أن تجلس عليه", False)
     bottom(c, 2, "بطاقة المنخرط الإلكترونية برمز QR", False)
     full = c.convert("RGB")
     S = P.S
-    full.resize((W // S, H // S), Image.LANCZOS).save(os.path.join(OUTD, "panorama_v2_3240x1440.jpg"), quality=93)
+    full.resize((W // S, H // S), Image.LANCZOS).save(os.path.join(OUTD, "panorama_v3_3240x1440.jpg"), quality=93)
     names = {0: "1_right_hourglass", 1: "2_middle_chair", 2: "3_left_card"}
     for i in range(3):
         px = PW * (2 - i)
         full.crop((px, 0, px + PW, PH)).resize((1080, 1440), Image.LANCZOS).save(
-            os.path.join(OUTD, f"v2_{names[i]}_1080x1440.jpg"), quality=95)
+            os.path.join(OUTD, f"v3_{names[i]}_1080x1440.jpg"), quality=95)
     print("ok")
 
 
