@@ -14,7 +14,25 @@ import thumbnail as T  # noqa: E402  (shared helpers: font, draw_line, brush_bar
 CW, CH = 3375, 6000
 BLUE = (30, 132, 196)
 BLUE_D = (24, 96, 150)
-BLACK = (17, 17, 17, 255)
+BLACK = (176, 128, 10, 255)  # association gold (deep enough to read on white)
+GOLD_TOP, GOLD_BOT = (226, 170, 40), (160, 112, 6)
+
+
+def gold_line(c, text, f, outline=0, **kw):
+    """Draw text with a soft vertical gold gradient (for the big titles)."""
+    layer = Image.new("RGBA", c.size, (0, 0, 0, 0))
+    x0, y0, x1, y1 = T.draw_line(layer, text, f, fill=(255, 255, 255, 255), **kw)
+    t = np.clip((np.arange(c.size[1]) - y0) / max(1, (y1 - y0)), 0, 1)[:, None]
+    grad = np.zeros((c.size[1], c.size[0], 4), np.uint8)
+    for k in range(3):
+        grad[..., k] = (GOLD_TOP[k] * (1 - t) + GOLD_BOT[k] * t).astype(np.uint8)
+    grad[..., 3] = np.asarray(layer.split()[3])
+    if outline:
+        ring = layer.split()[3].filter(ImageFilter.MaxFilter(outline))
+        w = Image.new("RGBA", c.size, (255, 255, 255, 0))
+        w.putalpha(ring)
+        c.alpha_composite(w)
+    c.alpha_composite(Image.fromarray(grad))
 GRAY = (107, 114, 128, 255)
 OUT = os.path.join(os.path.dirname(HERE), "thumbnail", "ramadan_program_white.png")
 
@@ -144,18 +162,18 @@ def main():
     keep = np.isin(lab, [k + 1 for k, sz in enumerate(sizes) if sz > 300])
     keep = nd.binary_dilation(keep, iterations=3)
     a = np.clip((a - 0.2) / 0.6, 0, 1) * keep
-    blk = Image.new("RGBA", mk.size, (17, 17, 17, 0))
+    blk = Image.new("RGBA", mk.size, (176, 128, 10, 0))
     blk.putalpha(Image.fromarray((a * 255).astype(np.uint8)))
     c.alpha_composite(blk, (212, 902))
 
     # titles: same system as the photo thumbnails
-    T.draw_line(c, "شهـــر فبرايـــر", T.font("Tajawal-Regular.ttf", 300), cx=CW / 2, baseline=1938, fill=BLACK)
+    gold_line(c, "شهـــر فبرايـــر", T.font("Tajawal-Regular.ttf", 300), cx=CW / 2, baseline=1938)
     f2 = T.font("Tajawal-Bold.ttf", 300)
     probe = Image.new("RGBA", c.size)
     x0, _, x1, _ = T.draw_line(probe, "البرنامج الرمضاني", f2, cx=CW / 2, baseline=2355)
     bt, bb = int(2355 - 0.27 * 300), int(2355 + 0.09 * 300)
     c.alpha_composite(T.brush_bar(int(x1 - x0) + 105, bb - bt), (int(x0 - 50), bt - 20))
-    T.draw_line(c, "البرنامج الرمضاني", f2, cx=CW / 2, baseline=2355, fill=BLACK)
+    gold_line(c, "البرنامج الرمضاني", f2, outline=11, cx=CW / 2, baseline=2355)
     T.draw_line(c, "Ramadan Programme", T.font("Tajawal-Regular.ttf", 105), cx=CW / 2, baseline=2590, fill=GRAY)
 
     # watercolor illustration
