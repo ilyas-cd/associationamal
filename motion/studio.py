@@ -107,6 +107,14 @@ def load_cutout(path):
             hk = lab2 == k
             if (mnf[hk] >= 253).mean() < 0.6:  # mostly non-white -> real subject part (light fabric)
                 solid[hk] = 1
+        # hair: only truly dark pixels belong to it (light grey = hair blended with the white wall)
+        ys_, xs_ = np.nonzero(solid)
+        top = ys_.min(); hh = int((ys_.max() - top) * 0.16)
+        head = np.zeros_like(solid); head[top:top + hh] = 1
+        solid[(head > 0) & (mn > 175)] = 0
+        solid = cv2.morphologyEx(solid, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+        solid[top + int(hh * 0.35):top + hh] |= ((mn < 250).astype(np.uint8))[top + int(hh * 0.35):top + hh] & \
+            cv2.erode(solid, np.ones((1, 1), np.uint8))[top + int(hh * 0.35):top + hh]
         solid = cv2.erode(solid, np.ones((5, 5), np.uint8))  # drop the white halo ring
         # colour decontamination: replace the outer edge band with colours pulled from inside
         inner = cv2.erode(solid, np.ones((9, 9), np.uint8))
@@ -168,6 +176,20 @@ def background(_t=None):
         sh = np.zeros((CH, CW), np.float32)
         cv2.ellipse(sh, (int(CW / 2 + 120), FEET_Y - 10), (1050, 120), 0, 0, 360, 1.0, -1)
         bg *= (1 - 0.55 * cv2.GaussianBlur(sh, (0, 0), 70))[..., None]
+        # face quality: denoise, then restore detail and local contrast on the head/upper body only
+        hy0 = max(0, ys.min() + dy - 40); hy1 = hy0 + int((ys.max() - ys.min()) * 0.5)
+        reg = np.clip(sub[hy0:hy1], 0, 255).astype(np.uint8)
+        den = cv2.fastNlMeansDenoisingColored(reg, None, 2, 2, 5, 15).astype(np.float32)
+        b1 = cv2.GaussianBlur(den, (0, 0), 1.6)
+        b1 = cv2.GaussianBlur(den, (0, 0), 1.0)
+        sh1 = den + 0.7 * (den - b1)
+        b2 = cv2.GaussianBlur(sh1, (0, 0), 14)
+        sh2 = sh1 + 0.2 * (sh1 - b2)
+        lab = cv2.cvtColor(np.clip(sh2, 0, 255).astype(np.uint8), cv2.COLOR_RGB2LAB)
+        lab[..., 0] = cv2.createCLAHE(clipLimit=1.15, tileGridSize=(8, 8)).apply(lab[..., 0])
+        enh = cv2.cvtColor(lab, cv2.COLOR_LAB2RGB).astype(np.float32)
+        ramp = np.clip((hy1 - np.arange(hy0, hy1)) / 300, 0, 1)[:, None, None]
+        sub[hy0:hy1] = enh * ramp + sub[hy0:hy1] * (1 - ramp)
         sub = sub * np.array([0.93, 0.96, 0.95]) * 0.92
         out = sub * M[..., None] + bg * (1 - M[..., None])
         out += np.random.default_rng(4).normal(0, 2.2, (CH, CW))[..., None]
