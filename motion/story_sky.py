@@ -13,8 +13,8 @@ sys.path.insert(0, HERE)
 import thumbnail as T  # noqa: E402
 import ramadan_white as R  # noqa: E402
 
-S = 3
-K = S / 2  # layout was designed at S=2
+S = 4
+K = S / 3  # layout values are in S=3 pixels
 W, H = 1080 * S, 1920 * S
 GOLD = (236, 184, 60)
 OUT = os.path.join(os.path.dirname(HERE), "thumbnail", "story_sky.png")
@@ -132,22 +132,22 @@ def main():
     R.gold_line(c, "نجمةٌ تنقصنا", f2, cx=W / 2, baseline=int(900 * K))
 
     # message + button
-    T.soft_shadow_line(c, "سماؤنا تتلألأ بنا… ونورها يكتمل بك", T.font("Tajawal-Bold.ttf", int(86 * K)), cx=W / 2, baseline=int(2760 * K), opacity=0.5)
-    ft = T.font("Tajawal-ExtraBold.ttf", int(94 * K))
+    T.soft_shadow_line(c, "سماؤنا تتلألأ بنا… ونورها يكتمل بك", T.font("Tajawal-Bold.ttf", int(104 * K)), cx=W / 2, baseline=int(3480 * K), opacity=0.5)
+    ft = T.font("Tajawal-ExtraBold.ttf", int(118 * K))
     label = "انخرط الآن"
     tw = R.text_w(label, ft)
-    bw, bh = tw + int(300 * K), int(180 * K)
-    bx0, by0 = (W - bw) / 2, int(2830 * K)
+    bw, bh = tw + int(320 * K), int(232 * K)
+    bx0, by0 = (W - bw) / 2, int(3600 * K)
     glow = Image.new("RGBA", c.size, (0, 0, 0, 0))
     ImageDraw.Draw(glow).rounded_rectangle((bx0, by0, bx0 + bw, by0 + bh), bh // 2, fill=GOLD + (160,))
     c.alpha_composite(glow.filter(ImageFilter.GaussianBlur(40 * K)))
     d = ImageDraw.Draw(c)
     d.rounded_rectangle((bx0, by0, bx0 + bw, by0 + bh), bh // 2, fill=(224, 168, 40, 255))
-    T.draw_line(c, label, ft, cx=W / 2 + 45 * K, baseline=int(by0 + bh / 2 + 34 * K), fill=(12, 22, 52, 255))
-    ax, ay = bx0 + 80 * K, by0 + bh / 2
+    T.draw_line(c, label, ft, cx=W / 2 + 45 * K, baseline=int(by0 + bh / 2 + 42 * K), fill=(12, 22, 52, 255))
+    ax, ay = bx0 + 95 * K, by0 + bh / 2
     d.line([(ax + 60 * K, ay), (ax, ay)], fill=(12, 22, 52, 255), width=int(16 * K))
     d.line([(ax + 26 * K, ay - 30 * K), (ax, ay), (ax + 26 * K, ay + 30 * K)], fill=(12, 22, 52, 255), width=int(16 * K), joint="curve")
-    T.draw_line(c, "جمعية صناع الأمل", T.font("Tajawal-Regular.ttf", int(68 * K)), cx=W / 2, baseline=int(3110 * K), fill=(170, 185, 215, 255))
+    T.draw_line(c, "جمعية صناع الأمل", T.font("Tajawal-Regular.ttf", int(84 * K)), cx=W / 2, baseline=int(4010 * K), fill=(170, 185, 215, 255))
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     c = c.convert("RGB")
