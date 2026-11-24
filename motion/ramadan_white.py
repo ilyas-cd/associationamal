@@ -178,44 +178,65 @@ def main():
 
     # watercolor illustration
     ill = illustration()
-    ill = ill.resize((int(ill.width * 0.86), int(ill.height * 0.86)), Image.LANCZOS)
+    ill = ill.resize((int(ill.width * 0.72), int(ill.height * 0.72)), Image.LANCZOS)
     c.alpha_composite(ill, ((CW - ill.width) // 2, 2700))
 
-    # schedule
+    # calendar grid, same structure as the association's original agenda
     d = ImageDraw.Draw(c)
-    top, row_h = 3920, 240
-    fx0, fx1 = 330, 3045
-    corner_frame(d, fx0, top - 70, fx1, top + row_h * len(EVENTS) + 120)
-    fnum, fday = T.font("Tajawal-Bold.ttf", 170), T.font("Tajawal-Regular.ttf", 72)
-    ft, fs = T.font("Tajawal-Bold.ttf", 112), T.font("Tajawal-Regular.ttf", 84)
-    for i, (num, day, title, sub) in enumerate(EVENTS):
-        y = top + i * row_h
-        mid = y + row_h / 2
-        T.draw_line(c, num, fnum, cx=2770, baseline=int(mid + 30), fill=BLUE + (255,))
-        T.draw_line(c, f"{day} · فبراير", fday, cx=2770, baseline=int(mid + 100), fill=GRAY)
-        d.line([(2540, y + 45), (2540, y + row_h - 45)], fill=BLUE + (255,), width=6)
-        if sub:
-            T.draw_line(c, title, ft, right=2440, baseline=int(mid - 12), fill=BLACK)
-            T.draw_line(c, sub, fs, right=2440, baseline=int(mid + 85), fill=GRAY)
-        else:
-            T.draw_line(c, title, ft, right=2440, baseline=int(mid + 40), fill=BLACK)
-        if i < len(EVENTS) - 1:
-            d.line([(520, y + row_h), (2855, y + row_h)], fill=(225, 229, 234, 255), width=4)
+    gx0, gx1 = 300, 3075
+    cw = (gx1 - gx0) / 7
+    top, head_h, row_h = 3640, 140, 305
+    days = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]  # right -> left
+    col_x = lambda k: gx1 - (k + 0.5) * cw  # centre x of weekday column k (Sunday = 0, on the right)
+    corner_frame(d, gx0 - 40, top - 60, gx1 + 40, top + head_h + row_h * 4 + 60)
+    fh = T.font("Tajawal-Bold.ttf", 66)
+    for k, dn in enumerate(days):
+        T.draw_line(c, dn, fh, cx=col_x(k), baseline=top + 95, fill=BLACK)
+    d.rectangle((gx0, top + head_h - 8, gx1, top + head_h - 2), fill=BLUE + (255,))
+    rows = [[None] * 6 + [7], list(range(8, 15)), list(range(15, 22)), list(range(22, 29))]
+    circled = {15, 18, 19, 21, 22, 28}
+    fnum, fnum_b = T.font("Tajawal-Regular.ttf", 92), T.font("Tajawal-Bold.ttf", 92)
+    for r, week in enumerate(rows):
+        y0 = top + head_h + r * row_h
+        if r:
+            d.line((gx0, y0, gx1, y0), fill=(226, 230, 235, 255), width=3)
+        for k in range(1, 7):
+            x = gx1 - k * cw
+            d.line((x, y0 + 25, x, y0 + row_h - 25), fill=(236, 239, 243, 255), width=3)
+        for k, n in enumerate(week):
+            if n is None:
+                continue
+            cx, cy = gx1 - k * cw - 70, y0 + 78
+            if n in circled:
+                d.ellipse((cx - 62, cy - 62, cx + 62, cy + 62), outline=BLUE + (255,), width=7)
+                T.draw_line(c, str(n), fnum_b, cx=cx, baseline=cy + 33, fill=BLUE + (255,))
+            else:
+                T.draw_line(c, str(n), fnum, cx=cx, baseline=cy + 33, fill=GRAY)
 
-    # Ramadan start note
-    note_y = top + row_h * len(EVENTS) + 255
-    fn = T.font("Tajawal-Bold.ttf", 92)
-    note = "بداية رمضان: 18 أو 19 فبراير"
-    nw = text_w(note, fn)
-    pill_w, pill_h = nw + 260, 170
-    px0 = (CW - pill_w) // 2
-    d.rounded_rectangle((px0, note_y - pill_h // 2, px0 + pill_w, note_y + pill_h // 2), pill_h // 2,
-                        fill=(232, 243, 251, 255), outline=BLUE + (255,), width=5)
-    # tiny crescent icon
-    ix, iy, ir = px0 + pill_w - 95, note_y, 38
-    d.ellipse((ix - ir, iy - ir, ix + ir, iy + ir), fill=BLUE + (255,))
-    d.ellipse((ix - ir + 22, iy - ir - 8, ix + ir + 22, iy + ir - 8), fill=(232, 243, 251, 255))
-    T.draw_line(c, note, fn, right=px0 + pill_w - 170, baseline=note_y + 33, fill=BLACK)
+    def chip(week_row, k0, span, lines, style="blue"):
+        y0 = top + head_h + week_row * row_h
+        xr = gx1 - k0 * cw - 18
+        xl = gx1 - (k0 + span) * cw + 18
+        yt, yb = y0 + 148, y0 + row_h - 14
+        if style == "blue":
+            d.rounded_rectangle((xl, yt, xr, yb), 26, fill=BLUE + (255,))
+            col = (255, 255, 255, 255)
+        else:
+            d.rounded_rectangle((xl, yt, xr, yb), 26, fill=(253, 246, 228, 255), outline=BLACK, width=5)
+            col = BLACK
+        fc = T.font("Tajawal-Bold.ttf", 50 if len(lines) > 1 else 58)
+        mid = (yt + yb) / 2
+        if len(lines) == 1:
+            T.draw_line(c, lines[0], fc, cx=(xl + xr) / 2, baseline=int(mid + 18), fill=col)
+        else:
+            T.draw_line(c, lines[0], fc, cx=(xl + xr) / 2, baseline=int(mid - 8), fill=col)
+            T.draw_line(c, lines[1], fc, cx=(xl + xr) / 2, baseline=int(mid + 52), fill=col)
+
+    chip(2, 0, 2, ["تنظيف وتجهيز مسجد", "ومسابقة حفظ القرآن"])
+    chip(2, 3, 2, ["بداية رمضان ☾" if False else "بداية رمضان", "18 أو 19"], style="gold")
+    chip(2, 6, 1, ["إفطار صائم"])
+    chip(3, 0, 2, ["محاضرة", "دينية وصحية"])
+    chip(3, 6, 1, ["إفطار صائم"])
 
     # footer: tag + phone + blue rule (Ghaith white-post signature)
     ftag = T.font("Tajawal-Regular.ttf", 143)
