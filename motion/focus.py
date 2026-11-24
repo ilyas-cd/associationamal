@@ -47,8 +47,8 @@ def background(_t=None):
         ry, rx = (ys.max() - ys.min()) * 0.62, (xs.max() - xs.min()) * 0.62
         yy0, xx0 = np.mgrid[0:src.shape[0], 0:src.shape[1]].astype(np.float32)
         d = np.sqrt(((xx0 - cx) / rx) ** 2 + ((yy0 - cy) / ry) ** 2)
-        mask = np.clip(1.25 - d, 0, 1) ** 1.2
-        mask = np.maximum(mask, cv2.GaussianBlur(pm, (0, 0), 12))
+        mask = np.clip((1.35 - d) / 0.7, 0, 1)
+        mask = mask * mask * (3 - 2 * mask)  # smooth spotlight only (no halo following the outlines)
     else:
         mask = person_mask(src) if KIND == "person" else sign_mask(src)
     s = CW / src.shape[1]
