@@ -99,6 +99,10 @@ if tv.size > 500:
 pure = pure.astype(np.uint8)
 n, lab, st, _ = cv2.connectedComponentsWithStats(pure)
 keepc = np.zeros(n, bool); keepc[1:] = st[1:, cv2.CC_STAT_AREA] > 60
+for k in range(1, n):  # below the title line only compact marks (hamza/dots) are text; thin flat dashes are photo
+    x, y, w, h, a_ = st[k]
+    if y > 2440 and (h < 18 or w > 3 * h):
+        keepc[k] = False
 text = cv2.dilate((keepc[lab]).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
 bar_col = np.array([19, 116, 172], np.float32)
 bar = (np.abs(im_orig - bar_col).max(2) < 55) & (im_orig[..., 2] - im_orig[..., 0] > 90) & zone
