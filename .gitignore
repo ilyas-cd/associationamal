@@ -2,3 +2,4 @@ input/*.mp4
 input/*.wav
 motion/out/
 __pycache__/
+thumbnail/*.png
