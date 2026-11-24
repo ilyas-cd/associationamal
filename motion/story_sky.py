@@ -132,7 +132,7 @@ def main():
     R.gold_line(c, "نجمةٌ تنقصنا", f2, cx=W / 2, baseline=int(900 * K))
 
     # message + button
-    T.soft_shadow_line(c, "سماؤنا تتلألأ بنا… ونورها يكتمل بك", T.font("Tajawal-Bold.ttf", int(108 * K)), cx=W / 2, baseline=int(3240 * K), opacity=0.5)
+    T.soft_shadow_line(c, "سماؤنا تتلألأ بنا… ونورها يكتمل بك", T.font("Tajawal-Bold.ttf", int(86 * K)), cx=W / 2, baseline=int(3060 * K), opacity=0.5)
     ft = T.font("Tajawal-ExtraBold.ttf", int(110 * K))
     label = "انخرط الآن"
     tw = R.text_w(label, ft)
