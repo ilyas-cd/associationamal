@@ -78,6 +78,47 @@ if TINT:
     tc = np.array([float(v) for v in TINT.split(",")], np.float32)
     lum = cv2.GaussianBlur(gray, (0, 0), 6)[..., None] if gray.ndim == 2 else cv2.GaussianBlur(gray[..., 0], (0, 0), 6)[..., None]
     bg = bg * 0.55 + tc * (0.25 + 0.55 * lum / 255)
+for r in [r for r in os.environ.get("KILLBRIGHT", "").split(";") if r]:  # x0,y0,x1,y1,thr: drop non-dark pixels
+    x0, y0, x1, y1, thr = [int(float(v)) for v in r.split(",")]
+    keep_face = np.zeros((H, W), bool)
+    for e in [e for e in os.environ.get("SAVE", "").split(";") if e]:
+        ex, ey, erx, ery = [float(v) for v in e.split(",")]
+        keep_face |= ((xx - ex) / erx) ** 2 + ((yy - ey) / ery) ** 2 < 1
+    kill = np.zeros((H, W), bool); kill[y0:y1, x0:x1] = True
+    kill &= (im_orig.mean(2) > thr) & ~keep_face
+    kill = cv2.dilate(kill.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & ~keep_face
+    M = M * (1 - cv2.GaussianBlur(kill.astype(np.float32), (0, 0), 2))[..., None]
+if os.environ.get("HEADMASK"):  # cx,cy,rx,ry,x0,y0,x1,y1: arch-shaped head (hijab) replaces the cut inside box
+    cx_, cy_, rx_, ry_, bx0, by0, bx1, by1 = [float(v) for v in os.environ["HEADMASK"].split(",")]
+    hm = ((((xx - cx_) / rx_) ** 2 + ((yy - cy_) / ry_) ** 2) < 1) | ((yy >= cy_) & (xx >= cx_ - rx_ * 0.9) & (xx <= cx_ + rx_ * 0.9))
+    hm = cv2.GaussianBlur(hm.astype(np.float32), (0, 0), 3)
+    box = np.zeros((H, W), np.float32); box[int(by0):int(by1), int(bx0):int(bx1)] = 1
+    box = cv2.GaussianBlur(box, (0, 0), 6)
+    M = (M[..., 0] * (1 - box) + hm * box)[..., None]
+if os.environ.get("SKY"):
+    # Ghaith 'new harbour' sky: deep blue at the top, lighter towards the horizon, soft white clouds
+    rng = np.random.default_rng(int(os.environ.get("SKY_SEED", "7")))
+    t = (yy / H)[..., None]
+    top, mid, hor = np.array([18, 62, 140], np.float32), np.array([52, 118, 196], np.float32), np.array([168, 206, 236], np.float32)
+    k = np.clip(t / 0.62, 0, 1)
+    sky = top * (1 - k) + mid * k
+    k2 = np.clip((t - 0.62) / 0.38, 0, 1)
+    sky = sky * (1 - k2) + hor * k2
+    def octave(scale, amp):
+        n = rng.random((max(2, H // scale), max(2, W // scale))).astype(np.float32)
+        return cv2.resize(n, (W, H), interpolation=cv2.INTER_CUBIC) * amp
+    nz = octave(900, 0.5) + octave(420, 0.25) + octave(180, 0.15) + octave(70, 0.10)
+    nz = (nz - nz.min()) / (nz.max() - nz.min())
+    band = np.exp(-((yy / H - 0.32) / 0.22) ** 2) * 0.75 + np.exp(-((yy / H - 0.72) / 0.12) ** 2) * 0.9
+    cloud = np.clip((nz - 0.52) / 0.25, 0, 1) ** 1.4 * band
+    cloud = cv2.GaussianBlur(cloud.astype(np.float32), (0, 0), 18)[..., None]
+    shade = cv2.GaussianBlur(cloud[..., 0], (0, 0), 40)[..., None]
+    white = np.array([246, 249, 252], np.float32) * (1 - 0.18 * shade)
+    sky = sky * (1 - cloud * 0.92) + white * cloud * 0.92
+    vig = 1 - 0.18 * np.clip(np.sqrt(((xx - W / 2) / (W * 0.8)) ** 2 + ((yy - H * 0.55) / (H * 0.8)) ** 2), 0, 1)
+    bg = sky * vig[..., None]
+    # subject: tiny cool grade so they sit in the blue light
+    im = im * np.array([0.97, 0.99, 1.03], np.float32)
 out = im * M + bg * (1 - M)
 # protect the design elements: overlay text/mark are exact pure white (255,255,255); photo highlights rarely are
 zone = np.zeros((H, W), bool)
