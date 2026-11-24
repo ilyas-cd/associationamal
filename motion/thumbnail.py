@@ -122,6 +122,13 @@ def background(t):
 def main():
     c = background(FRAME_T)
     mark = extract_mark().resize((541 - 212 + 1, 1339 - 902 + 1), Image.LANCZOS)
+    from scipy import ndimage as nd
+    al = np.asarray(mark.split()[3], np.float32) / 255
+    lab, n = nd.label(al > 0.5)
+    sizes = nd.sum(al > 0.5, lab, range(1, n + 1))
+    keep = nd.binary_dilation(np.isin(lab, [k + 1 for k, sz in enumerate(sizes) if sz > 300]), iterations=3)
+    al = np.clip((al - 0.2) / 0.6, 0, 1) * keep  # drop the faint halo left from the cut-out
+    mark.putalpha(Image.fromarray((al * 255).astype(np.uint8)))
     c.alpha_composite(mark, (212, 902))
     # line 2 size: fit to 2700px width, between 225 and 300
     size2 = 300
