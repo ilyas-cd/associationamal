@@ -131,6 +131,7 @@ def background(t):
 
 
 TAG_ICON = None
+MARK_COLOR = None
 
 
 def main():
@@ -143,6 +144,10 @@ def main():
     keep = nd.binary_dilation(np.isin(lab, [k + 1 for k, sz in enumerate(sizes) if sz > 300]), iterations=3)
     al = np.clip((al - 0.2) / 0.6, 0, 1) * keep  # drop the faint halo left from the cut-out
     mark.putalpha(Image.fromarray((al * 255).astype(np.uint8)))
+    if MARK_COLOR is not None:
+        mk2 = Image.new("RGBA", mark.size, MARK_COLOR + (0,))
+        mk2.putalpha(mark.split()[3])
+        mark = mk2
     c.alpha_composite(mark, (212, 902))
     # line 2 size: fit to 2700px width, between 225 and 300
     size2 = 300

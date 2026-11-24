@@ -81,7 +81,84 @@ def studio_bg(cx, floor_y):
     return bg
 
 
+CUTOUT_PNG = os.environ.get("CUTOUT")  # user-supplied cut-out (subject on pure white, full 3375x6000 frame)
+
+
+def load_cutout(path):
+    rgb = np.array(Image.open(path).convert("RGB"))
+    if rgb.shape[:2] != (CH, CW):
+        rgb = cv2.resize(rgb, (CW, CH), interpolation=cv2.INTER_LANCZOS4)
+    src_a = np.array(Image.open(path).convert("RGBA"))[..., 3]
+    if src_a.min() < 250:  # real transparency survived
+        a = cv2.resize(src_a, (CW, CH)).astype(np.float32) / 255
+    else:  # flattened on white: rebuild alpha
+        mn = rgb.min(2)
+        solid = (mn < 250).astype(np.uint8)
+        solid = cv2.morphologyEx(solid, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+        n, lab, st, _ = cv2.connectedComponentsWithStats(solid)
+        solid = np.isin(lab, [k for k in range(1, n) if st[k, cv2.CC_STAT_AREA] > 20000]).astype(np.uint8)
+        n2, lab2, _, _ = cv2.connectedComponentsWithStats((1 - solid).astype(np.uint8))
+        border = set(np.unique(np.concatenate([lab2[0], lab2[-1], lab2[:, 0], lab2[:, -1]])))
+        holes = ~np.isin(lab2, list(border)) & (solid == 0)
+        solid = solid | holes.astype(np.uint8)  # fill only enclosed holes (jacket, sneakers)
+        a = cv2.GaussianBlur(cv2.erode(solid, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.6)
+    # remove the cyan out-of-focus blob: rebuild that area from the surrounding trousers
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+    blob = ((hsv[..., 0] > 78) & (hsv[..., 0] < 112) & (hsv[..., 1] > 55) & (hsv[..., 2] > 60)).astype(np.uint8)
+    blob = cv2.morphologyEx(blob, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(blob)
+    blob = np.isin(lab, [k for k in range(1, n) if st[k, cv2.CC_STAT_AREA] > 30000]).astype(np.uint8)
+    blob = cv2.dilate(blob, np.ones((91, 91), np.uint8))
+    if blob.any():
+        sc = 4
+        small = cv2.resize(rgb, (CW // sc, CH // sc), interpolation=cv2.INTER_AREA)
+        sa = cv2.resize(a, (CW // sc, CH // sc))
+        sb = cv2.resize(blob, (CW // sc, CH // sc), interpolation=cv2.INTER_NEAREST)
+        small[sa < 0.5] = 0  # inpaint from the subject only, never from the white
+        fill = cv2.inpaint(small, sb, 25, cv2.INPAINT_TELEA)
+        fa = cv2.inpaint((sa * 255).astype(np.uint8), sb, 25, cv2.INPAINT_TELEA)
+        fill = cv2.resize(fill, (CW, CH), interpolation=cv2.INTER_CUBIC)
+        fa = cv2.resize(fa, (CW, CH), interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255
+        fa = (fa > 0.5).astype(np.float32)
+        bm = cv2.GaussianBlur(blob.astype(np.float32), (0, 0), 8)[..., None]
+        rgb = (fill * bm + rgb * (1 - bm)).astype(np.uint8)
+        a = fa * bm[..., 0] + a * (1 - bm[..., 0])
+    return rgb.astype(np.float32), a
+
+
 def background(_t=None):
+    if CUTOUT_PNG:
+        sub, M = load_cutout(CUTOUT_PNG)
+        k = float(os.environ.get("CUT_SCALE", "0.78"))
+        sub = cv2.resize(sub, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+        M = cv2.resize(M, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+        pad = np.zeros((CH, CW, 3), np.float32); pm_ = np.zeros((CH, CW), np.float32)
+        pad[:sub.shape[0], :sub.shape[1]] = sub; pm_[:M.shape[0], :M.shape[1]] = M
+        sub, M = pad, pm_
+        ys, xs = np.nonzero(M > 0.5)
+        feet = ys.max()
+        dy = FEET_Y - feet
+        sub = np.roll(sub, dy, 0); M = np.roll(M, dy, 0)
+        if dy > 0:
+            M[:dy] = 0
+        cx = (xs.min() + xs.max()) / 2
+        dx = int(CW / 2 - cx)
+        sub = np.roll(sub, dx, 1); M = np.roll(M, dx, 1)
+        # the subject is cut at the left video edge: fade that side softly into the dark
+        left = xs.min() + dx
+        M *= np.clip((np.arange(CW) - left) / 260, 0, 1)[None, :] ** 1.5
+        bg = studio_bg(CW / 2 + 150, FEET_Y - 40)
+        sh = np.zeros((CH, CW), np.float32)
+        cv2.ellipse(sh, (int(CW / 2 + 120), FEET_Y - 10), (1050, 120), 0, 0, 360, 1.0, -1)
+        bg *= (1 - 0.55 * cv2.GaussianBlur(sh, (0, 0), 70))[..., None]
+        sub = sub * np.array([0.93, 0.96, 0.95]) * 0.92
+        out = sub * M[..., None] + bg * (1 - M[..., None])
+        out += np.random.default_rng(4).normal(0, 2.2, (CH, CW))[..., None]
+        return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGBA")
+    return background_auto()
+
+
+def background_auto(_t=None):
     shot = np.array(Image.open(SRC).convert("RGB"))[VY0:VY1]
     shot = cv2.fastNlMeansDenoisingColored(shot, None, 3, 3, 7, 21)
     m = cutout(shot)
@@ -133,9 +210,13 @@ def meeting_icon(c):
     c.alpha_composite(shadow)
     layer.putalpha(a)
     c.alpha_composite(layer)
-    ImageDraw.Draw(c).rectangle((3242, 5283, 3253, 5420), fill=(255, 255, 255, 255))
+    ImageDraw.Draw(c).rectangle((3242, 5283, 3253, 5420), fill=(T.MARK_COLOR or (255, 255, 255)) + (255,))
 
 
+GOLD = (226, 170, 40)
+if os.environ.get("GOLD"):
+    T.BAR_BLUE = GOLD
+    T.MARK_COLOR = GOLD
 T.background = background
 T.TAG_ICON = meeting_icon
 T.LINE1, T.LINE2, T.TAG, T.OUTP = L1, L2, "x", OUTP
