@@ -34,18 +34,33 @@ im = sharp * subj + im * (1 - subj)
 gray = im.mean(2, keepdims=True)
 bg = (im * 0.35 + gray * 0.65) * 0.32
 bg = cv2.GaussianBlur(bg, (0, 0), 6)
+TINT = os.environ.get("TINT")  # e.g. "10,48,34" deep green-black, "10,30,62" deep blue-black
+if TINT:
+    tc = np.array([float(v) for v in TINT.split(",")], np.float32)
+    lum = cv2.GaussianBlur(gray, (0, 0), 6)[..., None] if gray.ndim == 2 else cv2.GaussianBlur(gray[..., 0], (0, 0), 6)[..., None]
+    bg = bg * 0.55 + tc * (0.25 + 0.55 * lum / 255)
 out = im * M + bg * (1 - M)
-# protect the design elements: thin bright strokes (text/mark) via top-hat, and the bar by its exact colour
-g = im_orig.mean(2).astype(np.uint8)
+# protect the design elements: overlay text/mark are exact pure white (255,255,255); photo highlights rarely are
 zone = np.zeros((H, W), bool)
-zone[880:1360, 180:580] = True          # mark
-zone[1650:2470, 250:3150] = True        # titles + bar
-th = cv2.morphologyEx(g, cv2.MORPH_TOPHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
-text = (th > 22) & (g > 185)
-# fill the inside of thick strokes (bold title) from the white core
-fillzone = zone.copy(); fillzone[5000:] = False  # thin tag strokes need no filling (avoids grabbing white clothes)
-text |= fillzone & (im_orig.min(2) > 215) & cv2.dilate(text.astype(np.uint8), np.ones((71, 71), np.uint8)).astype(bool)
-text = cv2.morphologyEx(text.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)).astype(bool) & (fillzone | (zone & (th > 22) & (g > 185)))
+zone[880:1360, 150:600] = True          # mark
+zone[1650:2470, 150:3250] = True        # titles + bar
+zone[5240:5460, 1500:3290] = True       # tag
+mn0, sat0 = im_orig.min(2), im_orig.max(2) - im_orig.min(2)
+pure = (im_orig >= 254.5).all(2) & zone
+markz = np.zeros((H, W), bool); markz[880:1360, 150:600] = True
+pure |= markz & (mn0 >= 249) & (sat0 < 14)
+# tag: semi-transparent white (value varies per design) -> adaptive level + must stand out locally
+tagz = np.zeros((H, W), bool); tagz[5265:5435, 1500:3290] = True
+tv = mn0[tagz]; tv = tv[tv >= 236]
+if tv.size > 500:
+    lvl = np.bincount(tv.astype(int)).argmax()
+    g0 = im_orig.mean(2).astype(np.uint8)
+    th0 = cv2.morphologyEx(g0, cv2.MORPH_TOPHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
+    pure |= tagz & (mn0 >= lvl - 6) & (sat0 < 14) & (th0 > 12)
+pure = pure.astype(np.uint8)
+n, lab, st, _ = cv2.connectedComponentsWithStats(pure)
+keepc = np.zeros(n, bool); keepc[1:] = st[1:, cv2.CC_STAT_AREA] > 60
+text = cv2.dilate((keepc[lab]).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
 bar_col = np.array([19, 116, 172], np.float32)
 bar = (np.abs(im_orig - bar_col).max(2) < 38) & zone
 bar[:2280] = False
@@ -64,11 +79,6 @@ if n > 1:
     near = cv2.dilate(box.astype(np.uint8), np.ones((1, 1), np.uint8)).astype(bool)
 prot = (text | bar).astype(np.uint8)
 prot = cv2.GaussianBlur(cv2.dilate(prot, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.2)[..., None]
-# tag: restore only its white text, strictly inside the tag rows (white clothes above stay untouched)
-tagp = np.zeros((H, W), np.float32)
-strip = im_orig[5270:5428, 1880:3262].min(2)
-tagp[5270:5428, 1880:3262] = np.clip((strip - 232) / 18, 0, 1)
-prot = np.maximum(prot, tagp[..., None])
 out = im_orig * prot + out * (1 - prot)
 Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(OUT)
 Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).resize((1125, 2000), Image.LANCZOS).save(OUT.replace(".png", "_1125x2000.jpg"), quality=93)
