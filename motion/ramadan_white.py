@@ -171,10 +171,10 @@ def main():
     f2 = T.font("Tajawal-Bold.ttf", 300)
     probe = Image.new("RGBA", c.size)
     x0, _, x1, _ = T.draw_line(probe, "البرنامج الرمضاني", f2, cx=CW / 2, baseline=2355)
-    bt, bb = int(2355 - 0.27 * 300), int(2355 + 0.09 * 300)
+    bt, bb = int(2355 + 0.10 * 300), int(2355 + 0.23 * 300)  # thin underline below the letters (gold stays clear)
     c.alpha_composite(T.brush_bar(int(x1 - x0) + 105, bb - bt), (int(x0 - 50), bt - 20))
-    gold_line(c, "البرنامج الرمضاني", f2, outline=11, cx=CW / 2, baseline=2355)
-    T.draw_line(c, "Ramadan Programme", T.font("Tajawal-Regular.ttf", 105), cx=CW / 2, baseline=2590, fill=GRAY)
+    gold_line(c, "البرنامج الرمضاني", f2, outline=9, cx=CW / 2, baseline=2355)
+    T.draw_line(c, "Ramadan Programme", T.font("Tajawal-Regular.ttf", 105), cx=CW / 2, baseline=2640, fill=GRAY)
 
     # watercolor illustration
     ill = illustration()
