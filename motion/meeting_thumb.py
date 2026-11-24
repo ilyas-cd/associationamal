@@ -23,6 +23,8 @@ CW, CH = T.CW, T.CH
 
 def background(_t=None):
     src = np.array(Image.open(SRC).convert("RGB"))
+    if src.shape[1] == CW and src.shape[0] == CH:  # already full-size artwork: use as is
+        return Image.fromarray(src).convert("RGBA")
     src = cv2.fastNlMeansDenoisingColored(src, None, 3, 3, 7, 21)  # clean JPEG blocks before enlarging
     s = CW / src.shape[1]
     big = upscale(src, s)
