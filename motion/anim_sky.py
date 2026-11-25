@@ -23,10 +23,11 @@ import thumbnail as T  # noqa: E402
 import ramadan_white as R  # noqa: E402
 
 W2, H2, K, LAY, GOLD = SS.W, SS.H, SS.K, SS.LAY, SS.GOLD
-OW, OH, FPS, DUR = 1080, 1920, 30, 12.0
-CW, CH = int(OW * 0.82), int(OH * 0.82)
+POST = SS.POST
+OW, OH, FPS, DUR = 1080, (1350 if POST else 1920), 30, 12.0
+CW, CH = int(OW * (0.84 if POST else 0.82)), int(OH * (0.84 if POST else 0.82))
 RS = CW / W2  # 2x layout -> card pixels
-OUTP = os.path.join(ROOT, "thumbnail", "story_sky_animated.mp4")
+OUTP = os.path.join(ROOT, "thumbnail", "post_sky_animated.mp4" if POST else "story_sky_animated.mp4")
 
 
 # ------------------------------------------------------------------ helpers
@@ -193,7 +194,7 @@ L_NAME = text_layer(lambda c: T.draw_line(c, "جمعية صناع الأمل", T
                                           baseline=int(LAY["name"] * K), fill=(170, 185, 215, 255)))
 
 # outer frame: blurred surround + shadow (from the approved still)
-src = Image.open(os.path.join(ROOT, "thumbnail", "story_sky.png")).convert("RGB")
+src = Image.open(os.path.join(ROOT, "thumbnail", "post_sky.png" if POST else "story_sky.png")).convert("RGB")
 bgo = src.resize((OW // 8, OH // 8), Image.LANCZOS).filter(ImageFilter.GaussianBlur(7)).resize((int(OW * 1.3), int(OH * 1.3)), Image.BICUBIC)
 bgo = bgo.crop(((bgo.width - OW) // 2, (bgo.height - OH) // 2, (bgo.width - OW) // 2 + OW, (bgo.height - OH) // 2 + OH))
 bgo = ImageEnhance.Brightness(bgo).enhance(0.5).convert("RGBA")
