@@ -13,7 +13,7 @@ sys.path.insert(0, HERE)
 import thumbnail as T  # noqa: E402
 import ramadan_white as R  # noqa: E402
 
-S = 4
+S = int(os.environ.get("SKY_S", "4"))
 K = S / 3  # layout values are in S=3 pixels
 POST = bool(os.environ.get("POST"))  # 4:5 feed post instead of 9:16 story
 W, H = 1080 * S, (1350 if POST else 1920) * S
