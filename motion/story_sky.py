@@ -15,9 +15,13 @@ import ramadan_white as R  # noqa: E402
 
 S = 4
 K = S / 3  # layout values are in S=3 pixels
-W, H = 1080 * S, 1920 * S
+POST = bool(os.environ.get("POST"))  # 4:5 feed post instead of 9:16 story
+W, H = 1080 * S, (1350 if POST else 1920) * S
+# layout (S=3 pixels): story values unchanged
+LAY = dict(sc=4.6, oy=0.30, gy=0.34, hill=0.87, txt=2700, btn=2820, name=3240) if POST else \
+    dict(sc=5.2, oy=0.36, gy=0.40, hill=0.84, txt=3750, btn=3870, name=4280)
 GOLD = (236, 184, 60)
-OUT = os.path.join(os.path.dirname(HERE), "thumbnail", "story_sky.png")
+OUT = os.path.join(os.path.dirname(HERE), "thumbnail", "post_sky.png" if POST else "story_sky.png")
 rng = np.random.default_rng(12)
 
 
@@ -67,9 +71,9 @@ def glow_star(img, x, y, r, col, strength=1.0, flare=9):
 
 
 def constellations(img):
-    sc = 5.2 * K
+    sc = LAY["sc"] * K
     lw, lh = 302 * sc, 235 * sc
-    ox, oy = W * 0.41 - lw / 2, H * 0.36
+    ox, oy = W * 0.41 - lw / 2, H * LAY["oy"]
     lines = np.zeros((H, W), np.float32)
     pts_all = []
     for k in ["orange", "green", "red", "blue"]:
@@ -92,8 +96,8 @@ def constellations(img):
 
 def hills(img):
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    h1 = H * 0.84 + 60 * np.sin(xx / 410) + 35 * np.sin(xx / 170 + 1)
-    h2 = H * 0.89 + 45 * np.sin(xx / 300 + 2) + 20 * np.sin(xx / 90)
+    h1 = H * LAY["hill"] + 60 * np.sin(xx / 410) + 35 * np.sin(xx / 170 + 1)
+    h2 = H * (LAY["hill"] + 0.05) + 45 * np.sin(xx / 300 + 2) + 20 * np.sin(xx / 90)
     m1 = np.clip((yy - h1) / 4, 0, 1)[..., None]
     m2 = np.clip((yy - h2) / 4, 0, 1)[..., None]
     img[:] = img * (1 - m1) + np.array([10, 20, 46], np.float32) * m1
@@ -105,7 +109,7 @@ def main():
     pts, (rx, ry) = constellations(img)
     hills(img)
     # the gold star: «أنت»
-    gx, gy = W * 0.80, H * 0.40
+    gx, gy = W * 0.80, H * LAY["gy"]
     dl = np.zeros((H, W), np.float32)
     near = sorted(pts, key=lambda p: (p[0] - gx) ** 2 + (p[1] - gy) ** 2)[:2]
     for p in near:
@@ -132,12 +136,12 @@ def main():
     R.gold_line(c, "نجمةٌ تنقصنا", f2, cx=W / 2, baseline=int(900 * K))
 
     # message + button
-    T.soft_shadow_line(c, "سماؤنا تتلألأ بنا… ونورها يكتمل بك", T.font("Tajawal-Bold.ttf", int(104 * K)), cx=W / 2, baseline=int(3750 * K), opacity=0.5)
+    T.soft_shadow_line(c, "سماؤنا تتلألأ بنا… ونورها يكتمل بك", T.font("Tajawal-Bold.ttf", int(104 * K)), cx=W / 2, baseline=int(LAY["txt"] * K), opacity=0.5)
     ft = T.font("Tajawal-ExtraBold.ttf", int(118 * K))
     label = "انخرط الآن"
     tw = R.text_w(label, ft)
     bw, bh = tw + int(320 * K), int(232 * K)
-    bx0, by0 = (W - bw) / 2, int(3870 * K)
+    bx0, by0 = (W - bw) / 2, int(LAY["btn"] * K)
     glow = Image.new("RGBA", c.size, (0, 0, 0, 0))
     ImageDraw.Draw(glow).rounded_rectangle((bx0, by0, bx0 + bw, by0 + bh), bh // 2, fill=GOLD + (160,))
     c.alpha_composite(glow.filter(ImageFilter.GaussianBlur(40 * K)))
@@ -147,12 +151,12 @@ def main():
     ax, ay = bx0 + 95 * K, by0 + bh / 2
     d.line([(ax + 60 * K, ay), (ax, ay)], fill=(12, 22, 52, 255), width=int(16 * K))
     d.line([(ax + 26 * K, ay - 30 * K), (ax, ay), (ax + 26 * K, ay + 30 * K)], fill=(12, 22, 52, 255), width=int(16 * K), joint="curve")
-    T.draw_line(c, "جمعية صناع الأمل", T.font("Tajawal-Regular.ttf", int(84 * K)), cx=W / 2, baseline=int(4280 * K), fill=(170, 185, 215, 255))
+    T.draw_line(c, "جمعية صناع الأمل", T.font("Tajawal-Regular.ttf", int(84 * K)), cx=W / 2, baseline=int(LAY["name"] * K), fill=(170, 185, 215, 255))
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     c = c.convert("RGB")
     c.save(OUT, optimize=True)
-    c.resize((1080, 1920), Image.LANCZOS).save(OUT.replace(".png", "_1080x1920.jpg"), quality=94)
+    c.resize((1080, H // S), Image.LANCZOS).save(OUT.replace(".png", f"_1080x{H // S}.jpg"), quality=94)
     print("ok")
 
 
