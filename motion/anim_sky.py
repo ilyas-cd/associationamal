@@ -23,7 +23,7 @@ import thumbnail as T  # noqa: E402
 import ramadan_white as R  # noqa: E402
 
 W2, H2, K, LAY, GOLD = SS.W, SS.H, SS.K, SS.LAY, SS.GOLD
-OW, OH, FPS, DUR = 1080, 1920, 30, 14.0
+OW, OH, FPS, DUR = 1080, 1920, 30, 12.0
 CW, CH = int(OW * 0.82), int(OH * 0.82)
 RS = CW / W2  # 2x layout -> card pixels
 OUTP = os.path.join(ROOT, "thumbnail", "story_sky_animated.mp4")
@@ -229,7 +229,7 @@ def frame(t):
     # constellations
     lines = np.zeros((CH, CW), np.float32)
     for fi, pts in enumerate(FIGS):
-        p = prog(t, 2.4 + fi * 1.0, 1.0)
+        p = prog(t, 1.8 + fi * 0.6, 0.6)
         if p <= 0:
             continue
         segs = list(zip(pts, pts[1:] + pts[:1]))
@@ -242,7 +242,7 @@ def frame(t):
             cv2.line(lines, (int(a[0] * 4), int(a[1] * 4)), (int(e[0] * 4), int(e[1] * 4)), 1.0,
                      1, cv2.LINE_AA, shift=2)
         for si, (x, y) in enumerate(pts):
-            ap = prog(t, 2.4 + fi * 1.0 + si / len(segs) * 1.0, 0.35)
+            ap = prog(t, 1.8 + fi * 0.6 + si / len(segs) * 0.6, 0.3)
             if ap > 0:
                 add_sprite(img, PT_SPR[fi][si], x, y, back(ap, 2.5) * (1 + 0.08 * math.sin(t * 3 + si)))
     if lines.any():
@@ -250,7 +250,7 @@ def frame(t):
             * np.array([150, 195, 255], np.float32)
 
     # dashed gold path to the star
-    p = prog(t, 6.6, 0.8)
+    p = prog(t, 4.3, 0.6)
     if p > 0:
         dl = np.zeros((CH, CW), np.float32)
         for a in NEAR:
@@ -267,11 +267,11 @@ def frame(t):
         img += cv2.GaussianBlur(dl, (0, 0), 0.6)[..., None] * np.array(GOLD, np.float32) * 0.8
 
     # gold star burst
-    p = prog(t, 7.4, 0.5)
+    p = prog(t, 5.0, 0.5)
     if p > 0:
-        k = back(p, 3.0) * (1 + 0.07 * math.sin((t - 7.9) * 3.2) * (t > 7.9))
+        k = back(p, 3.0) * (1 + 0.07 * math.sin((t - 5.5) * 3.2) * (t > 5.5))
         add_sprite(img, GOLD_SPR, gx, gy, k)
-        fl = prog(t, 7.4, 0.9)  # expanding light ring
+        fl = prog(t, 5.0, 0.9)  # expanding light ring
         if fl < 1:
             ring = np.zeros((CH, CW), np.float32)
             cv2.circle(ring, (int(gx), int(gy)), int(10 + 170 * ease(fl)), 1.0, 3, cv2.LINE_AA)
@@ -279,28 +279,28 @@ def frame(t):
             img += (1 - fl) ** 3 * 40 * np.exp(-(((xx_ - gx) ** 2 + (yy_ - gy) ** 2) / (160 ** 2)))[..., None]
 
     # texts
-    over(img, L_MARK, ease(prog(t, 0.6, 0.6)))
-    p = prog(t, 0.9, 0.7)
+    over(img, L_MARK, ease(prog(t, 0.4, 0.5)))
+    p = prog(t, 0.6, 0.6)
     over(img, L_T1, ease(p), dy=(1 - ease(p)) * 20)
-    p = prog(t, 1.4, 0.6)
+    p = prog(t, 1.0, 0.5)
     if p > 0:  # bar wipes right-to-left
         bar = L_BAR.copy()
         cut = BAR_X1 - (BAR_X1 - BAR_X0) * ease(p)
         bar[:, :int(max(0, cut)), 3] = 0
         over(img, bar)
-    p = prog(t, 1.5, 0.7)
+    p = prog(t, 1.1, 0.6)
     over(img, L_T2, ease(p), dy=(1 - ease(p)) * 24)
-    p = prog(t, 7.8, 0.6)
+    p = prog(t, 5.3, 0.5)
     over(img, L_ANTA, ease(p), dy=(1 - ease(p)) * 18)
-    p = prog(t, 8.8, 0.6)
+    p = prog(t, 6.0, 0.5)
     over(img, L_MSG, ease(p), dy=(1 - ease(p)) * 22)
-    p = prog(t, 9.4, 0.5)
+    p = prog(t, 6.5, 0.45)
     if p > 0:
-        k = back(p, 2.2) * (1 + 0.025 * math.sin((t - 9.9) * 4.0) * (t > 9.9))
-        pulse = 0.6 + 0.4 * (math.sin((t - 9.9) * 4.0) * 0.5 + 0.5) if t > 9.9 else 1.0
+        k = back(p, 2.2) * (1 + 0.025 * math.sin((t - 7.0) * 4.0) * (t > 7.0))
+        pulse = 0.6 + 0.4 * (math.sin((t - 7.0) * 4.0) * 0.5 + 0.5) if t > 7.0 else 1.0
         over(img, scaled_layer(L_GLOW, k, *BTN_C), min(1, p * 2) * pulse)
         over(img, scaled_layer(L_BTN, k, *BTN_C), min(1, p * 2))
-    p = prog(t, 9.8, 0.5)
+    p = prog(t, 6.9, 0.5)
     over(img, L_NAME, ease(p))
 
     img = img + GLOSS * 255 * (1 - img / 255)
@@ -308,7 +308,7 @@ def frame(t):
     out = OUTER.copy()
     region = out[CY0:CY0 + CH, CX0:CX0 + CW]
     out[CY0:CY0 + CH, CX0:CX0 + CW] = img * CMASK + region * (1 - CMASK)
-    out *= ease(prog(t, 0.0, 1.0)) ** 0.8  # fade in from black
+    out *= ease(prog(t, 0.0, 0.8)) ** 0.8 * (1 - ease(prog(t, DUR - 0.6, 0.6)) * 0.0)  # fade in from black
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
@@ -319,9 +319,9 @@ def main():
         return
     n = int(DUR * FPS)
     enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{OW}x{OH}",
-                            "-r", str(FPS), "-i", "-", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+                            "-r", str(FPS), "-i", "-", "-i", os.path.join(ROOT, "thumbnail", "story_sky_audio.wav"),
                             "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-pix_fmt", "yuv420p",
-                            "-c:a", "aac", "-shortest", "-movflags", "+faststart", OUTP], stdin=subprocess.PIPE)
+                            "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", OUTP], stdin=subprocess.PIPE)
     for i in range(n):
         enc.stdin.write(frame(i / FPS).tobytes())
         if i % 60 == 0:
