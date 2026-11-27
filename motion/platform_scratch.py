@@ -350,7 +350,7 @@ def member_card():
 
 
 # ------------------------------------------------------------------ template text + 1-2-3 line
-LINE = {1: (388, 390, 420, "L"), 2: (420, 390, 355, "LR"), 3: (355, 390, 412, "R")}
+LINE = {1: (390, 390, 390, "L"), 2: (390, 390, 390, "LR"), 3: (390, 390, 390, "R")}  # straight line
 
 
 def template(c, num, l1, l2, tag):
@@ -415,6 +415,10 @@ def save(c, name):
 def build(num):
     c = background(num)
     ph = phone({1: screen_home, 2: screen_members, 3: screen_form}[num]())
+    # big faint watermark of the mark, centred behind the phone
+    wm = small_mark(2600)
+    wm.putalpha(wm.split()[3].point(lambda v: int(v * 0.06)))
+    c.alpha_composite(wm, ((CW - wm.width) // 2, PY + PHH // 2 - wm.height // 2))
     # phone glow + shadow
     shadowed(c, ph, PX, PY, blur=70, op=0.6, dy=60)
     if num == 1:
