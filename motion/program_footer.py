@@ -17,6 +17,7 @@ import thumbnail as T  # noqa: E402
 
 SRC = os.path.join(ROOT, "input", "program", "program_source.jpg")
 OUT = os.path.join(ROOT, "thumbnail", "program")
+OPACITY = float(os.environ.get("OPACITY", "0.35"))
 MAPS = "https://maps.app.goo.gl/WMnsyTU2yr4eYenU6"
 NAVY = (7, 31, 103)
 WHITE = (255, 255, 255, 255)
@@ -45,22 +46,29 @@ def main():
     # optional: building photo blended into the header (header = rows above the white body)
     b = os.environ.get("BUILDING")
     if b:
-        hdr_h = 1060
+        hdr_h = 1068
         ph = Image.open(b).convert("RGB")
-        s = max(W / ph.width, hdr_h / ph.height)
-        ph = ph.resize((int(ph.width * s), int(ph.height * s)), Image.LANCZOS)
-        ph = ph.crop(((ph.width - W) // 2, (ph.height - hdr_h) // 2, (ph.width - W) // 2 + W, (ph.height - hdr_h) // 2 + hdr_h))
+        s = max(W / ph.width, hdr_h / ph.height) * 1.05
+        ph = ph.resize((int(ph.width * s), int(ph.height * s)), Image.BICUBIC).filter(ImageFilter.GaussianBlur(5))
+        ox = (ph.width - W) // 2
+        oy = int((ph.height - hdr_h) * 0.35)
+        ph = ph.crop((ox, oy, ox + W, oy + hdr_h))
         p = np.asarray(ph, np.float32)
-        lum = p.mean(2, keepdims=True) / 255
-        tint = np.array([20, 60, 150], np.float32) * (0.3 + 0.9 * lum)     # duotone in the header blue
+        lum = (p.mean(2, keepdims=True) / 255) ** 1.2
+        duo = np.array([4, 28, 96], np.float32) * (1 - lum) + np.array([120, 170, 245], np.float32) * lum
         hdr = a[:hdr_h, :, :3]
-        xs = np.linspace(0, 1, W)[None, :, None]
-        ys = np.linspace(0, 1, hdr_h)[:, None, None]
-        mask = np.clip((xs - 0.0) / 0.55, 0, 1) * 0 + np.clip(1 - np.abs(xs - 0.5) * 0.9, 0, 1)  # soft, centred
-        mask *= np.clip((1 - ys) * 2.2, 0, 1) * 0.0 + 1
-        op = 0.22 * mask * np.clip((hdr_h - np.arange(hdr_h)[:, None, None]) / 160, 0, 1)
-        a[:hdr_h, :, :3] = hdr * (1 - op) + np.maximum(hdr, tint) * op
+        ys = np.arange(hdr_h)[:, None, None]
+        op = OPACITY * np.clip((hdr_h - ys) / 260, 0, 1)
+        a[:hdr_h, :, :3] = hdr * (1 - op) + duo * op
         c = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
+        # keep the original logo/title/subtitle crisp on top
+        orig = Image.open(SRC).convert("RGBA")
+        o = np.asarray(orig).astype(np.float32)
+        white = (o[:hdr_h, :, :3].min(2) > 200).astype(np.float32)
+        white = cv2.GaussianBlur(cv2.dilate(white, np.ones((7, 7), np.uint8)), (0, 0), 2)[..., None]
+        cc = np.asarray(c).astype(np.float32)
+        cc[:hdr_h, :, :3] = o[:hdr_h, :, :3] * white + cc[:hdr_h, :, :3] * (1 - white)
+        c = Image.fromarray(np.clip(cc, 0, 255).astype(np.uint8)).convert("RGBA")
     # new footer band
     y0 = 2995
     band = np.zeros((H - y0, W, 3), np.float32)
