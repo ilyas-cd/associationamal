@@ -17,7 +17,7 @@ import thumbnail as T  # noqa: E402
 
 SRC = os.path.join(ROOT, "input", "program", "program_source.jpg")
 OUT = os.path.join(ROOT, "thumbnail", "program")
-OPACITY = float(os.environ.get("OPACITY", "0.35"))
+OPACITY = float(os.environ.get("OPACITY", "0.7"))
 MAPS = "https://maps.app.goo.gl/WMnsyTU2yr4eYenU6"
 NAVY = (7, 31, 103)
 WHITE = (255, 255, 255, 255)
@@ -49,13 +49,13 @@ def main():
         hdr_h = 1068
         ph = Image.open(b).convert("RGB")
         s = max(W / ph.width, hdr_h / ph.height) * 1.05
-        ph = ph.resize((int(ph.width * s), int(ph.height * s)), Image.BICUBIC).filter(ImageFilter.GaussianBlur(5))
+        ph = ph.resize((int(ph.width * s), int(ph.height * s)), Image.BICUBIC).filter(ImageFilter.GaussianBlur(2.5))
         ox = (ph.width - W) // 2
         oy = int((ph.height - hdr_h) * 0.35)
         ph = ph.crop((ox, oy, ox + W, oy + hdr_h))
         p = np.asarray(ph, np.float32)
         lum = (p.mean(2, keepdims=True) / 255) ** 1.2
-        duo = np.array([4, 28, 96], np.float32) * (1 - lum) + np.array([120, 170, 245], np.float32) * lum
+        duo = np.array([2, 20, 80], np.float32) * (1 - lum) + np.array([170, 205, 255], np.float32) * lum
         hdr = a[:hdr_h, :, :3]
         ys = np.arange(hdr_h)[:, None, None]
         op = OPACITY * np.clip((hdr_h - ys) / 260, 0, 1)
