@@ -17,7 +17,7 @@ import thumbnail as T  # noqa: E402
 
 SRC = os.path.join(ROOT, "input", "program", "program_source.jpg")
 OUT = os.path.join(ROOT, "thumbnail", "program")
-OPACITY = float(os.environ.get("OPACITY", "0.7"))
+OPACITY = float(os.environ.get("OPACITY", "0.9"))
 MAPS = "https://maps.app.goo.gl/WMnsyTU2yr4eYenU6"
 NAVY = (7, 31, 103)
 WHITE = (255, 255, 255, 255)
@@ -48,18 +48,21 @@ def main():
     if b:
         hdr_h = 1068
         ph = Image.open(b).convert("RGB")
-        s = max(W / ph.width, hdr_h / ph.height) * 1.05
-        ph = ph.resize((int(ph.width * s), int(ph.height * s)), Image.BICUBIC).filter(ImageFilter.GaussianBlur(2.5))
-        ox = (ph.width - W) // 2
-        oy = int((ph.height - hdr_h) * 0.35)
-        ph = ph.crop((ox, oy, ox + W, oy + hdr_h))
-        p = np.asarray(ph, np.float32)
-        lum = (p.mean(2, keepdims=True) / 255) ** 1.2
-        duo = np.array([2, 20, 80], np.float32) * (1 - lum) + np.array([170, 205, 255], np.float32) * lum
-        hdr = a[:hdr_h, :, :3]
-        ys = np.arange(hdr_h)[:, None, None]
-        op = OPACITY * np.clip((hdr_h - ys) / 260, 0, 1)
-        a[:hdr_h, :, :3] = hdr * (1 - op) + duo * op
+        ph = ph.resize((hdr_h, hdr_h), Image.BICUBIC).filter(ImageFilter.GaussianBlur(1.6))
+        x0 = 1450  # building sits on the right side of the header
+        canvas = np.zeros((hdr_h, W, 3), np.float32)
+        vis = np.zeros((hdr_h, W), np.float32)
+        w = min(hdr_h, W - x0)
+        canvas[:, x0:x0 + w] = np.asarray(ph, np.float32)[:, :w]
+        xs = np.arange(W, dtype=np.float32)
+        vis[:] = np.clip((xs - x0) / 420, 0, 1)[None, :] ** 1.3          # soft fade to the left
+        ys = np.arange(hdr_h, dtype=np.float32)[:, None]
+        vis *= np.clip((hdr_h - ys) / 220, 0, 1)                          # soft fade at the bottom
+        lum = canvas.mean(2, keepdims=True) / 255
+        duo = np.array([2, 20, 80], np.float32) * (1 - lum) + np.array([175, 210, 255], np.float32) * lum
+        photo = canvas * 0.55 + duo * 0.45                                   # natural but tinted blue
+        op = (OPACITY * vis)[..., None]
+        a[:hdr_h, :, :3] = a[:hdr_h, :, :3] * (1 - op) + photo * op
         c = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
         # keep the original logo/title/subtitle crisp on top
         orig = Image.open(SRC).convert("RGBA")
