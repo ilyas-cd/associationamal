@@ -55,9 +55,10 @@ def main():
         w = min(hdr_h, W - x0)
         canvas[:, x0:x0 + w] = np.asarray(ph, np.float32)[:, :w]
         xs = np.arange(W, dtype=np.float32)
-        vis[:] = np.clip((xs - x0) / 420, 0, 1)[None, :] ** 1.3          # soft fade to the left
         ys = np.arange(hdr_h, dtype=np.float32)[:, None]
-        vis *= np.clip((hdr_h - ys) / 220, 0, 1)                          # soft fade at the bottom
+        diag = (xs[None, :] - x0) - (hdr_h - ys) * 0.45                  # slanted blend line
+        vis[:] = np.clip((diag + 120) / 480, 0, 1) ** 1.3
+        vis *= np.clip((hdr_h - ys) / 140, 0, 1)
         lum = canvas.mean(2, keepdims=True) / 255
         duo = np.array([2, 20, 80], np.float32) * (1 - lum) + np.array([175, 210, 255], np.float32) * lum
         photo = canvas * 0.55 + duo * 0.45                                   # natural but tinted blue
@@ -109,7 +110,7 @@ def main():
     T.draw_line(c, "السبت 5 ديسمبر 2026 — ابتداءً من 14:00", F("x", 60), right=R - 90, baseline=y0 + 134, fill=WHITE)
     pin(d, R - 30, y0 + 250, 64, (255, 214, 102, 255))
     T.draw_line(c, "عمارة سباعي — عمارة التواصل 2، الطابق الرابع", F("b", 50), right=R - 90, baseline=y0 + 240, fill=WHITE)
-    T.draw_line(c, "شارع تاويمة", F("r", 46), right=R - 90, baseline=y0 + 310, fill=(215, 226, 248, 255))
+    T.draw_line(c, "بجوار مسجد باسو", F("r", 46), right=R - 90, baseline=y0 + 310, fill=(215, 226, 248, 255))
     os.makedirs(OUT, exist_ok=True)
     out = c.convert("RGB")
     out.save(os.path.join(OUT, "program_welcome.png"), optimize=True)
