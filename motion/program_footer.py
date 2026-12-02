@@ -53,10 +53,13 @@ def main():
         canvas = np.zeros((hdr_h, W, 3), np.float32)
         vis = np.zeros((hdr_h, W), np.float32)
         w = min(hdr_h, W - x0)
-        canvas[:, x0:x0 + w] = np.asarray(ph, np.float32)[:, :w]
+        phn = np.asarray(ph, np.float32)
+        canvas[:, x0:x0 + w] = phn[:, :w]
+        ext = cv2.GaussianBlur(phn[:, :x0][:, ::-1].copy() if x0 <= hdr_h else np.tile(phn[:, :1], (1, x0, 1)), (0, 0), 25)
+        canvas[:, :x0] = ext[:, ::-1][:, -x0:] if ext.shape[1] >= x0 else np.tile(phn[:, :1], (1, x0, 1))
         xs = np.arange(W, dtype=np.float32)
         ys = np.arange(hdr_h, dtype=np.float32)[:, None]
-        diag = (xs[None, :] - x0) - (hdr_h - ys) * 0.45                  # slanted blend line
+        diag = (xs[None, :] - x0) - ys * 0.45 + 300                         # slanted blend line (top-left to bottom-right)
         vis[:] = np.clip((diag + 120) / 480, 0, 1) ** 1.3
         vis *= np.clip((hdr_h - ys) / 140, 0, 1)
         lum = canvas.mean(2, keepdims=True) / 255
