@@ -169,7 +169,7 @@ def main():
     calendar(d, R - 30, y0 + 140, 64, WHITE)
     T.draw_line(c, "السبت 5 ديسمبر 2026 — ابتداءً من 14:00", F("x", 60), right=R - 90, baseline=y0 + 134, fill=WHITE)
     pin(d, R - 30, y0 + 250, 64, (255, 214, 102, 255))
-    T.draw_line(c, "عمارة سباعي — عمارة التواصل 2، الطابق الرابع", F("b", 50), right=R - 90, baseline=y0 + 240, fill=WHITE)
+    T.draw_line(c, "عمارة سباعي — عمارة التواصل 2، الطابق الخامس", F("b", 50), right=R - 90, baseline=y0 + 240, fill=WHITE)
     T.draw_line(c, "بجوار مسجد باسو", F("r", 46), right=R - 90, baseline=y0 + 310, fill=(215, 226, 248, 255))
     os.makedirs(OUT, exist_ok=True)
     out = c.convert("RGB")
