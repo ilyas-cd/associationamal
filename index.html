@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جمعية أمل — تعريف بالجمعية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05081a; --ink:#f1f4ff; --mut:#a3acd3; --line:rgba(255,255,255,.12);
+  --a1:#2ee59d; --a2:#22d3ee; --a3:#ffc861; --a4:#ff6b9a; --a5:#8b7bff;
+  --ease:cubic-bezier(.77,0,.18,1); --out:cubic-bezier(.16,1,.3,1);
+  --glass:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.025));
+  --u:min(1vw,1.78vh);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:"Cairo","Tajawal","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;cursor:default;user-select:none}
+.kufi{font-family:"Reem Kufi","Cairo",sans-serif}
+
+/* ---------- atmosphere ---------- */
+.orbs{position:fixed;inset:-10%;z-index:0;filter:blur(90px) saturate(150%);pointer-events:none}
+.orb{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;
+  transform:translate(-50%,-50%);background:var(--c);opacity:var(--o,.5);
+  transition:left 2.2s var(--ease),top 2.2s var(--ease),width 2.2s var(--ease),height 2.2s var(--ease),background 2.2s var(--ease),opacity 2.2s}
+.grid{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:calc(var(--u)*6) calc(var(--u)*6);
+  mask-image:radial-gradient(ellipse at 50% 50%,#000 10%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 10%,transparent 70%);
+  transition:transform 2.2s var(--ease)}
+#fx{position:fixed;inset:0;z-index:1;pointer-events:none}
+.grain{position:fixed;inset:-50%;z-index:6;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-5%,3%)}40%{transform:translate(4%,-6%)}60%{transform:translate(-3%,5%)}80%{transform:translate(6%,2%)}}
+.vignette{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.65))}
+.cursor{position:fixed;z-index:4;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(46,229,157,.10),transparent 60%);mix-blend-mode:screen;transition:opacity .4s}
+
+/* ---------- deck ---------- */
+#deck{position:fixed;inset:0;z-index:3;perspective:1600px}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:calc(var(--u)*10) calc(var(--u)*8) calc(var(--u)*6);visibility:hidden;pointer-events:none}
+.slide.active{visibility:visible;pointer-events:auto}
+.slide.leaving{animation:leave .7s var(--ease) both;pointer-events:none}
+.slide.leaving.back{animation-name:leaveBack}
+@keyframes leave{to{opacity:0;transform:scale(1.08) translateZ(0);filter:blur(14px)}}
+@keyframes leaveBack{to{opacity:0;transform:scale(.9);filter:blur(14px)}}
+.m-hide{opacity:0!important;transition:none!important}
+
+/* reveal system */
+.r{--i:0}
+.slide{--base:550ms}
+.slide.active:not(.leaving) .r{animation:var(--an,rise) 1.1s var(--out) calc(var(--i) * 95ms + var(--base)) both}
+.slide.active .morphing,.slide.active .morphing .w>span{animation:none!important}
+@keyframes rise{from{opacity:0;transform:translateY(calc(var(--u)*5));filter:blur(12px)}}
+@keyframes pop{from{opacity:0;transform:scale(.4) rotate(-12deg);filter:blur(10px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes slideIn{from{opacity:0;transform:translateX(calc(var(--u)*-8));filter:blur(10px)}}
+@keyframes slideInR{from{opacity:0;transform:translateX(calc(var(--u)*8));filter:blur(10px)}}
+@keyframes mask{from{clip-path:inset(0 0 100% 0);transform:translateY(30%)}to{clip-path:inset(-20% -5% -20% -5%)}}
+@keyframes zoom{from{opacity:0;transform:scale(1.6);filter:blur(20px)}}
+@keyframes flip{from{opacity:0;transform:rotateX(-80deg) translateY(30%);filter:blur(6px)}}
+.pop{--an:pop}.fade{--an:fade}.sl{--an:slideIn}.sr{--an:slideInR}.zoom{--an:zoom}.flip{--an:flip}
+
+/* word split */
+.split .w{display:inline-block;overflow:hidden;padding:.12em .04em .18em;margin:-.12em 0 -.18em;vertical-align:top}
+.split .w>span{display:inline-block}
+.slide.active:not(.leaving) .split .w>span{animation:word 1.1s var(--out) calc(var(--wi) * 70ms + var(--base)) both}
+@keyframes word{from{transform:translateY(115%) rotate(4deg);opacity:0}}
+
+/* type */
+.kicker{display:inline-flex;align-items:center;gap:calc(var(--u)*1);font-size:calc(var(--u)*1.35);letter-spacing:.08em;color:var(--a1);font-weight:700;
+  padding:calc(var(--u)*.55) calc(var(--u)*1.4);border:1px solid rgba(46,229,157,.35);border-radius:99px;background:rgba(46,229,157,.07);backdrop-filter:blur(8px)}
+.kicker:before{content:"";width:calc(var(--u)*.6);height:calc(var(--u)*.6);border-radius:50%;background:var(--a1);box-shadow:0 0 12px var(--a1);animation:blink 2s infinite}
+@keyframes blink{50%{opacity:.25}}
+h1,h2,h3,p{margin:0}
+.h-xl{font-size:calc(var(--u)*7.4);line-height:1.15;font-weight:900}
+.h-l{font-size:calc(var(--u)*4.3);line-height:1.2;font-weight:900}
+.h-m{font-size:calc(var(--u)*3.2);line-height:1.3;font-weight:800}
+.lead{font-size:calc(var(--u)*1.9);line-height:1.85;color:var(--mut);font-weight:400}
+.grad,.grad .w>span{background:linear-gradient(100deg,var(--a3),var(--a1) 45%,var(--a2) 80%,var(--a5));background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+.slide.active:not(.leaving) .grad .w>span{animation:word 1.1s var(--out) calc(var(--wi) * 70ms + var(--base)) both,shine 6s linear infinite}
+@keyframes shine{to{background-position:-220% 0}}
+.head{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.6);text-align:center;margin-bottom:calc(var(--u)*3)}
+
+/* glass */
+.glass{background:var(--glass);border:1px solid rgba(255,255,255,.13);border-radius:calc(var(--u)*2.4);
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:0 30px 80px -30px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.15);position:relative;overflow:hidden}
+.glass:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(600px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.12),transparent 40%)}
+.tilt{transform:perspective(900px) rotateX(var(--rx,0)) rotateY(var(--ry,0));transition:transform .5s var(--out);transform-style:preserve-3d;height:100%}
+
+/* brand */
+.brand{position:absolute;top:calc(var(--u)*3.2);right:calc(var(--u)*4);display:flex;align-items:center;gap:calc(var(--u)*1);z-index:5}
+.brand svg{width:calc(var(--u)*4.2);height:calc(var(--u)*4.2);filter:drop-shadow(0 0 14px rgba(46,229,157,.5))}
+.brand b{font-family:"Reem Kufi","Cairo";font-size:calc(var(--u)*1.8);font-weight:700}
+.brand small{display:block;font-size:calc(var(--u)*1);color:var(--mut);letter-spacing:.15em}
+.brand.center{top:6%;right:0;left:0;margin:auto;width:max-content;flex-direction:column;text-align:center}
+.brand.center svg{width:calc(var(--u)*5.5);height:calc(var(--u)*5.5)}
+.brand.center b{font-size:calc(var(--u)*2.2)}
+.spin{animation:spin 18s linear infinite;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- S0 intro ---------- */
+.intro-foot{position:absolute;bottom:9%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.6)}
+.intro-foot .h-m{font-weight:700}
+.hint{display:flex;align-items:center;gap:calc(var(--u)*1);color:var(--mut);font-size:calc(var(--u)*1.2)}
+.key{border:1px solid var(--line);border-radius:6px;padding:2px 10px;font-family:monospace;background:rgba(255,255,255,.05)}
+.mouse{width:22px;height:34px;border:2px solid var(--mut);border-radius:12px;position:relative}
+.mouse:after{content:"";position:absolute;left:50%;top:6px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--a1);animation:wheel 1.6s infinite}
+@keyframes wheel{to{transform:translateY(10px);opacity:0}}
+
+/* ---------- S1 kinetic ---------- */
+.kin{text-align:center;display:flex;flex-direction:column;gap:calc(var(--u)*2.2);align-items:center;position:relative;z-index:2}
+.kin .l1{font-size:calc(var(--u)*3.6);font-weight:300;color:var(--mut)}
+.kin .l2{font-size:calc(var(--u)*11);font-weight:900;line-height:1.1}
+.kin .l3{font-size:calc(var(--u)*3.4);font-weight:700}
+.kin .l3 em{font-style:normal;color:var(--a3)}
+.ring{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.14)}
+.ring-big{width:calc(var(--u)*58);height:calc(var(--u)*58);left:50%;top:50%;margin:calc(var(--u)*-29) 0 0 calc(var(--u)*-29);
+  background:radial-gradient(circle at 30% 30%,rgba(46,229,157,.12),transparent 60%);box-shadow:inset 0 0 120px rgba(34,211,238,.12)}
+.ring-big:before,.ring-big:after{content:"";position:absolute;inset:-9%;border-radius:50%;border:1px dashed rgba(255,255,255,.12);animation:spin 40s linear infinite}
+.ring-big:after{inset:-20%;border-style:solid;border-color:rgba(255,200,97,.08);animation-duration:70s;animation-direction:reverse}
+.ring .sat{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--a3);box-shadow:0 0 20px var(--a3);top:-6px;left:50%}
+.orbit{position:absolute;inset:0;animation:spin 12s linear infinite}
+
+/* ---------- S2 about ---------- */
+.about{display:grid;grid-template-columns:1.15fr .85fr;gap:calc(var(--u)*6);align-items:center;width:100%;max-width:calc(var(--u)*130)}
+.about .txt{display:flex;flex-direction:column;gap:calc(var(--u)*1.8)}
+.about .h-l{font-size:calc(var(--u)*4)}
+.about .lead{font-size:calc(var(--u)*1.65)}
+.about .frame{max-width:calc(var(--u)*44);justify-self:center}
+.badges{display:flex;gap:calc(var(--u)*1.4);flex-wrap:wrap;margin-top:calc(var(--u)*1)}
+.badge{display:flex;align-items:center;gap:calc(var(--u)*.9);padding:calc(var(--u)*1) calc(var(--u)*2);border-radius:99px;font-weight:700;font-size:calc(var(--u)*1.5);
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.badge i{width:calc(var(--u)*1);height:calc(var(--u)*1);border-radius:50%;background:var(--c);box-shadow:0 0 14px var(--c)}
+.frame{aspect-ratio:1;width:100%;border-radius:calc(var(--u)*5);display:grid;place-items:center;position:relative;
+  background:conic-gradient(from 200deg,rgba(46,229,157,.25),rgba(34,211,238,.18),rgba(139,123,255,.2),rgba(255,200,97,.22),rgba(46,229,157,.25));
+  border:1px solid rgba(255,255,255,.18);box-shadow:0 40px 120px -40px rgba(46,229,157,.5),inset 0 0 80px rgba(0,0,0,.4);overflow:hidden}
+.frame:before{content:"";position:absolute;inset:1px;border-radius:inherit;background:radial-gradient(circle at 50% 40%,rgba(10,14,40,.55),rgba(5,8,26,.92))}
+.frame svg{width:52%;position:relative;filter:drop-shadow(0 0 40px rgba(46,229,157,.55))}
+.frame .yr{position:absolute;bottom:8%;font-size:calc(var(--u)*1.3);letter-spacing:.4em;color:var(--mut)}
+.frame .sweep{position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 0 80%,rgba(255,255,255,.18) 90%,transparent 100%);animation:spin 6s linear infinite}
+
+/* ---------- S3 vision ---------- */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*2.6);width:100%;max-width:calc(var(--u)*130)}
+.vcard{padding:calc(var(--u)*3) calc(var(--u)*3);min-height:calc(var(--u)*32);display:flex;flex-direction:column;gap:calc(var(--u)*1.6)}
+.vcard .num{font-size:calc(var(--u)*7);font-weight:900;line-height:1;opacity:.12;position:absolute;left:calc(var(--u)*2.4);top:calc(var(--u)*1.6);font-family:"Reem Kufi"}
+.vcard .ico{width:calc(var(--u)*6);height:calc(var(--u)*6);border-radius:calc(var(--u)*1.8);display:grid;place-items:center;background:var(--c);box-shadow:0 14px 40px -10px var(--c)}
+.vcard .ico svg{width:55%;height:55%;stroke:#05081a}
+.vcard h3{font-size:calc(var(--u)*2.8);font-weight:900}
+.vcard p{font-size:calc(var(--u)*1.6);line-height:1.85;color:var(--mut)}
+.vcard .bar{margin-top:auto;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--c));transform-origin:right}
+.slide.active:not(.leaving) .vcard .bar{animation:grow 1.4s var(--out) 1.2s both}
+@keyframes grow{from{transform:scaleX(0)}}
+
+/* ---------- S4 values ---------- */
+.values{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*3);width:100%;max-width:calc(var(--u)*130);align-items:start}
+.val{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*2);text-align:center}
+.bubble{width:calc(var(--u)*15);height:calc(var(--u)*15);border-radius:50%;display:grid;place-items:center;position:relative;
+  background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),var(--c) 45%,color-mix(in srgb,var(--c) 40%,#05081a));
+  box-shadow:0 30px 80px -20px var(--c),inset 0 -20px 40px rgba(0,0,0,.25)}
+.bubble svg{width:40%;height:40%;stroke:#fff;filter:drop-shadow(0 4px 10px rgba(0,0,0,.3))}
+.bubble:after{content:"";position:absolute;inset:-12px;border-radius:50%;border:1px solid var(--c);opacity:.4;animation:pulse 3s var(--out) infinite}
+@keyframes pulse{from{transform:scale(.9);opacity:.6}to{transform:scale(1.3);opacity:0}}
+.val h3{font-size:calc(var(--u)*2.6);font-weight:900}
+.val p{font-size:calc(var(--u)*1.45);color:var(--mut);line-height:1.7}
+.float{animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px)}}
+
+/* ---------- S5 domains ---------- */
+.domains{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*2.2);width:100%;max-width:calc(var(--u)*136)}
+.dom{border-radius:calc(var(--u)*2.6);min-height:calc(var(--u)*30);padding:calc(var(--u)*2.4);display:flex;flex-direction:column;gap:calc(var(--u)*1.4);position:relative;overflow:hidden;
+  background:linear-gradient(170deg,color-mix(in srgb,var(--c) 30%,transparent),rgba(255,255,255,.03) 60%);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);
+  box-shadow:0 30px 80px -40px var(--c)}
+.dom .ico{width:calc(var(--u)*5.5);height:calc(var(--u)*5.5);border-radius:50%;display:grid;place-items:center;background:var(--c)}
+.dom .ico svg{width:50%;height:50%;stroke:#05081a}
+.dom h3{font-size:calc(var(--u)*2.1);font-weight:900;margin-top:calc(var(--u)*.6)}
+.dom ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:calc(var(--u)*1)}
+.dom li{font-size:calc(var(--u)*1.35);color:#d5dbf5;display:flex;gap:calc(var(--u)*.8);align-items:baseline}
+.dom li:before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--c);transform:translateY(-2px)}
+.dom .big{position:absolute;left:-6%;bottom:-12%;font-size:calc(var(--u)*16);font-weight:900;opacity:.07;font-family:"Reem Kufi";line-height:1}
+
+/* ---------- S6 numbers ---------- */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*2.2);width:100%;max-width:calc(var(--u)*130)}
+.ntile{border-radius:calc(var(--u)*3);padding:calc(var(--u)*3.4) calc(var(--u)*2);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.2);
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);position:relative;overflow:hidden}
+.ntile svg.prog{width:calc(var(--u)*17);height:calc(var(--u)*17);transform:rotate(-90deg)}
+.ntile .prog circle{fill:none;stroke-width:6}
+.ntile .prog .bgc{stroke:rgba(255,255,255,.08)}
+.ntile .prog .fg{stroke:var(--c);stroke-linecap:round;stroke-dasharray:440;stroke-dashoffset:440;filter:drop-shadow(0 0 8px var(--c))}
+.slide.active:not(.leaving) .ntile .prog .fg{animation:dash 2.4s var(--out) .9s forwards}
+@keyframes dash{to{stroke-dashoffset:var(--off)}}
+.ntile .val-n{position:absolute;top:calc(var(--u)*3.4);height:calc(var(--u)*17);display:flex;align-items:center;justify-content:center;direction:ltr;font-size:calc(var(--u)*4.2);font-weight:900;font-family:"Reem Kufi"}
+.ntile h3{font-size:calc(var(--u)*2);font-weight:800}
+.ntile p{font-size:calc(var(--u)*1.3);color:var(--mut);text-align:center}
+
+/* ---------- S7 structure ---------- */
+.tree{display:flex;flex-direction:column;align-items:center;width:100%;max-width:calc(var(--u)*130)}
+.node{padding:calc(var(--u)*1.6) calc(var(--u)*3);border-radius:calc(var(--u)*1.8);text-align:center;position:relative}
+.node h4{margin:0;font-size:calc(var(--u)*2);font-weight:900}
+.node span{font-size:calc(var(--u)*1.25);color:var(--mut)}
+.node.top{background:linear-gradient(135deg,var(--a1),var(--a2));color:#05081a;box-shadow:0 20px 60px -10px rgba(46,229,157,.6)}
+.node.top span{color:#073b2e}
+.vl{width:2px;height:calc(var(--u)*4);background:linear-gradient(var(--a1),var(--a2));transform-origin:top}
+.hl{height:2px;background:linear-gradient(90deg,var(--a5),var(--a2),var(--a5));transform-origin:center}
+.slide.active:not(.leaving) .vl{animation:gy .7s var(--out) both;animation-delay:var(--dl)}
+.slide.active:not(.leaving) .hl{animation:gx .9s var(--out) both;animation-delay:var(--dl)}
+@keyframes gy{from{transform:scaleY(0)}}@keyframes gx{from{transform:scaleX(0)}}
+.row{display:flex;justify-content:space-between;width:100%;gap:calc(var(--u)*2)}
+.col{display:flex;flex-direction:column;align-items:center;flex:1}
+.node.mid{background:rgba(139,123,255,.14);border:1px solid rgba(139,123,255,.45);min-width:calc(var(--u)*20)}
+.node.com{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);min-width:calc(var(--u)*18);padding:calc(var(--u)*1.4) calc(var(--u)*2)}
+.node.com h4{font-size:calc(var(--u)*1.7)}
+.node.com .dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 14px var(--c);margin:0 auto calc(var(--u)*.8)}
+
+/* ---------- S8 journey ---------- */
+.journey{position:relative;width:100%;max-width:calc(var(--u)*140);height:calc(var(--u)*40)}
+.jline{position:absolute;top:50%;left:0;right:0;height:3px;margin-top:-1.5px;border-radius:3px;
+  background:linear-gradient(270deg,var(--a1),var(--a2),var(--a5),var(--a4),var(--a3));transform-origin:right;box-shadow:0 0 20px rgba(46,229,157,.5)}
+.slide.active:not(.leaving) .jline{animation:gx2 2.6s var(--ease) .4s both}
+@keyframes gx2{from{transform:scaleX(0)}}
+.jrunner{position:absolute;top:50%;width:16px;height:16px;margin:-8px -8px 0 0;border-radius:50%;background:#fff;box-shadow:0 0 30px 8px var(--a1);right:0}
+.slide.active:not(.leaving) .jrunner{animation:run 2.6s var(--ease) .4s both}
+@keyframes run{from{right:0}to{right:100%;opacity:0}}
+.step{position:absolute;top:50%;width:calc(var(--u)*22);display:flex;flex-direction:column;align-items:center;text-align:center;transform:translate(50%,-50%)}
+.step .dotj{width:calc(var(--u)*5);height:calc(var(--u)*5);border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:calc(var(--u)*2);
+  background:#05081a;border:3px solid var(--c);box-shadow:0 0 30px -4px var(--c);font-family:"Reem Kufi";color:var(--c);position:relative;z-index:2}
+.step .card{position:absolute;width:100%;padding:calc(var(--u)*1.6);border-radius:calc(var(--u)*1.6);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px)}
+.step.up .card{bottom:calc(100% + var(--u)*1.2)}
+.step.down .card{top:calc(100% + var(--u)*1.2)}
+.step h4{margin:0 0 calc(var(--u)*.6);font-size:calc(var(--u)*1.9);font-weight:900;color:var(--c)}
+.step p{font-size:calc(var(--u)*1.3);color:var(--mut);line-height:1.7}
+.step .stem{position:absolute;left:50%;width:1px;height:calc(var(--u)*1.2);background:var(--c);opacity:.6}
+.step.up .stem{bottom:100%}.step.down .stem{top:100%}
+
+/* ---------- S9 rights ---------- */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*3);width:100%;max-width:calc(var(--u)*125)}
+.panel{padding:calc(var(--u)*2.6) calc(var(--u)*3);border-radius:calc(var(--u)*3)}
+.panel.p1{background:linear-gradient(160deg,rgba(46,229,157,.18),rgba(34,211,238,.04));border:1px solid rgba(46,229,157,.35)}
+.panel.p2{background:linear-gradient(160deg,rgba(255,200,97,.16),rgba(255,107,154,.04));border:1px solid rgba(255,200,97,.35)}
+.panel h3{font-size:calc(var(--u)*2.8);font-weight:900;display:flex;align-items:center;gap:calc(var(--u)*1.4);margin-bottom:calc(var(--u)*1.8)}
+.panel h3 i{width:calc(var(--u)*5);height:calc(var(--u)*5);border-radius:calc(var(--u)*1.4);display:grid;place-items:center;background:var(--c)}
+.panel h3 i svg{width:55%;stroke:#05081a}
+.panel ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.1)}
+.panel li{display:flex;gap:calc(var(--u)*1.4);align-items:center;font-size:calc(var(--u)*1.6);font-weight:600;padding:calc(var(--u)*.9) calc(var(--u)*1.4);border-radius:calc(var(--u)*1.2);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.panel li b{flex:none;width:calc(var(--u)*3.2);height:calc(var(--u)*3.2);border-radius:50%;display:grid;place-items:center;font-size:calc(var(--u)*1.4);background:rgba(255,255,255,.08);color:var(--c);font-family:"Reem Kufi"}
+
+/* ---------- S10 quote ---------- */
+.quote{text-align:center;max-width:calc(var(--u)*110);position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*3)}
+.qmark{font-family:"Reem Kufi",serif;font-size:calc(var(--u)*24);line-height:.6;height:calc(var(--u)*12);color:transparent;
+  background:linear-gradient(135deg,var(--a3),var(--a4));-webkit-background-clip:text;background-clip:text;opacity:.9}
+.quote .q{font-size:calc(var(--u)*5);font-weight:900;line-height:1.45}
+.quote .sub{font-size:calc(var(--u)*2.1);color:var(--mut)}
+.cta{display:flex;gap:calc(var(--u)*1.6);flex-wrap:wrap;justify-content:center}
+.chip{padding:calc(var(--u)*1.1) calc(var(--u)*2.2);border-radius:99px;font-weight:700;font-size:calc(var(--u)*1.5);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15)}
+.chip:hover{background:rgba(46,229,157,.15);border-color:var(--a1)}
+
+/* ---------- finale ---------- */
+.fin-foot{position:absolute;bottom:9%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.4)}
+.fin-foot .h-m{font-weight:800}
+
+/* ---------- chrome ---------- */
+.chrome{position:fixed;z-index:7;pointer-events:none}
+.progress{left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.06)}
+.progress i{display:block;height:100%;width:100%;transform-origin:right;transform:scaleX(var(--p,0));transition:transform 1.2s var(--ease);
+  background:linear-gradient(270deg,var(--a1),var(--a2),var(--a5));box-shadow:0 0 14px var(--a1)}
+.counter{left:calc(var(--u)*4);bottom:calc(var(--u)*3);font-family:"Reem Kufi";font-size:calc(var(--u)*1.4);color:var(--mut);display:flex;gap:8px;align-items:baseline;direction:ltr}
+.counter b{font-size:calc(var(--u)*2.6);color:var(--ink);display:inline-block;min-width:2ch}
+.dots{left:calc(var(--u)*3);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;pointer-events:auto}
+.dots button{all:unset;cursor:pointer;width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.22);transition:all .6s var(--out)}
+.dots button.on{height:30px;background:var(--a1);box-shadow:0 0 12px var(--a1)}
+.dots button:hover{background:#fff}
+.title-tag{right:calc(var(--u)*4);bottom:calc(var(--u)*3);font-size:calc(var(--u)*1.25);color:var(--mut);letter-spacing:.05em}
+.flash{position:fixed;inset:0;z-index:8;pointer-events:none;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),rgba(255,255,255,.35),transparent 50%);opacity:0}
+.flash.go{animation:flash 1s var(--out)}
+@keyframes flash{15%{opacity:1}}
+@media (max-aspect-ratio:1/1){
+  .about,.duo{grid-template-columns:1fr}.trio,.values,.domains,.nums{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<!-- shared SVG defs -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="lg" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#2ee59d"/><stop offset="1" stop-color="#ffc861"/>
+    </linearGradient>
+  </defs>
+  <symbol id="logo" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="29" fill="none" stroke="url(#lg)" stroke-width="2.5" stroke-dasharray="150 12 6 12"/>
+    <path d="M13 44a19 19 0 0 1 38 0" fill="none" stroke="url(#lg)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M10 44h44" stroke="url(#lg)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M32 44V24" stroke="url(#lg)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M32 31c0-8 5-12.5 13-12.5 0 8-5 12.5-13 12.5z" fill="url(#lg)"/>
+    <path d="M32 36c0-6.5-4-10-10.5-10 0 6.5 4 10 10.5 10z" fill="url(#lg)" opacity=".75"/>
+    <circle cx="32" cy="15" r="2.4" fill="#ffc861"/>
+  </symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><g fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2L19 19M5 19l2.8-2.8M16.2 7.8L19 5"/><circle cx="12" cy="12" r="2.5"/></g></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2a5 5 0 0 1 5 5.3"/></g></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></g></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l2-5 4 10 2-5h6"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15z"/><path d="M5 19l8-8"/></g></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></g></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></g></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/></g></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9.5v-6a1.5 1.5 0 0 1 3 0v6M13 9.5V5a1.5 1.5 0 0 1 3 0v6M16 9a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L4 15a1.6 1.6 0 0 1 2.4-2l.6.6"/></g></symbol>
+</svg>
+
+<div class="orbs"><div class="orb" id="o1"></div><div class="orb" id="o2"></div><div class="orb" id="o3"></div><div class="orb" id="o4"></div></div>
+<div class="grid" id="grid"></div>
+<canvas id="fx"></canvas>
+<div class="cursor" id="cursor"></div>
+
+<main id="deck">
+
+  <!-- ============ 0 · INTRO ============ -->
+  <section class="slide" data-fx="أمل" data-title="البداية">
+    <div class="brand center" data-m="brand">
+      <svg class="spin-slow"><use href="#logo"/></svg>
+      <div><b>جمعية أمل</b><small>ASSOCIATION AMAL</small></div>
+    </div>
+    <div class="intro-foot">
+      <span class="kicker r fade" style="--base:1.6s">لقاء الأعضاء الجدد</span>
+      <p class="h-m split" style="--base:1.8s">مرحبًا بكم في <span class="grad">عائلتنا الكبيرة</span></p>
+      <div class="hint r fade" style="--base:2.8s"><div class="mouse"></div> اضغط <span class="key">→</span> أو انقر للمتابعة</div>
+    </div>
+  </section>
+
+  <!-- ============ 1 · KINETIC ============ -->
+  <section class="slide" data-title="رسالة ترحيب">
+    <div class="brand" data-m="brand">
+      <svg><use href="#logo"/></svg>
+      <div><b>جمعية أمل</b><small>ASSOCIATION AMAL</small></div>
+    </div>
+    <div class="ring ring-big" data-m="shape"><div class="orbit"><span class="sat"></span></div></div>
+    <div class="kin">
+      <p class="l1 split">أنت لم تنضمّ إلى جمعية فقط…</p>
+      <p class="l2 kufi split" style="--base:900ms"><span class="grad">بل إلى عائلة</span></p>
+      <p class="l3 split" style="--base:1500ms">تؤمن أن <em>الأمل</em> فعلٌ… لا انتظار.</p>
+    </div>
+  </section>
+
+  <!-- ============ 2 · ABOUT ============ -->
+  <section class="slide" data-title="من نحن">
+    <div class="brand" data-m="brand">
+      <svg><use href="#logo"/></svg>
+      <div><b>جمعية أمل</b><small>ASSOCIATION AMAL</small></div>
+    </div>
+    <div class="about">
+      <div class="txt">
+        <span class="kicker r" style="align-self:flex-start">من نحن؟</span>
+        <h2 class="h-l split">جمعية <span class="grad">أمل</span><br>حين يتحوّل الحلم إلى أثر</h2>
+        <p class="lead r">جمعية مدنية مستقلة غير ربحية، تجمع شبابًا ومتطوعين يؤمنون بأن التغيير يبدأ من مبادرة صغيرة صادقة. نعمل بالقرب من الناس، ونصنع معهم فرصًا جديدة للتعلّم، للتضامن، ولعيشٍ كريم.</p>
+        <div class="badges">
+          <span class="badge" data-m="ca" style="--c:var(--a1)"><i></i>مستقلة</span>
+          <span class="badge" data-m="cb" style="--c:var(--a2)"><i></i>غير ربحية</span>
+          <span class="badge" data-m="cc" style="--c:var(--a3)"><i></i>تطوعية</span>
+        </div>
+      </div>
+      <div class="frame" data-m="shape">
+        <div class="sweep"></div>
+        <svg class="r pop" style="--base:700ms"><use href="#logo"/></svg>
+        <span class="yr r fade" style="--base:1.2s">AMAL · أمل</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3 · VISION ============ -->
+  <section class="slide" data-title="رؤيتنا ورسالتنا">
+    <div class="brand" data-m="brand">
+      <svg><use href="#logo"/></svg>
+      <div><b>جمعية أمل</b><small>ASSOCIATION AMAL</small></div>
+    </div>
+    <div class="head">
+      <span class="kicker r">بوصلتنا</span>
+      <h2 class="h-l split">إلى أين <span class="grad">نتّجه؟</span></h2>
+    </div>
+    <div class="trio">
+      <div class="glass vcard" data-m="ca" style="--c:var(--a1)">
+        <span class="num">01</span>
+        <div class="ico r pop"><svg><use href="#i-eye"/></svg></div>
+        <h3 class="r">رؤيتنا</h3>
+        <p class="r">مجتمع متضامن، يملك فيه كل فرد فرصة حقيقية ليحلم ويبني مستقبله بكرامة.</p>
+        <div class="bar"></div>
+      </div>
+      <div class="glass vcard" data-m="cb" style="--c:var(--a2)">
+        <span class="num">02</span>
+        <div class="ico r pop"><svg><use href="#i-flag"/></svg></div>
+        <h3 class="r">رسالتنا</h3>
+        <p class="r">إطلاق مبادرات اجتماعية وتربوية وتنموية يقودها شباب متطوعون، لخدمة الفئات الأكثر حاجة.</p>
+        <div class="bar"></div>
+      </div>
+      <div class="glass vcard" data-m="cc" style="--c:var(--a3)">
+        <span class="num">03</span>
+        <div class="ico r pop"><svg><use href="#i-target"/></svg></div>
+        <h3 class="r">أهدافنا</h3>
+        <p class="r">تأطير الشباب، دعم التمدرس، التحسيس الصحي وحماية البيئة… بعمل ميداني ملموس.</p>
+        <div class="bar"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4 · VALUES ============ -->
+  <section class="slide" data-title="قيمنا">
+    <div class="brand" data-m="brand">
+      <svg><use href="#logo"/></svg>
+      <div><b>جمعية أمل</b><small>ASSOCIATION AMAL</small></div>
+    </div>
+    <div class="head">
+      <span class="kicker r">ما يجمعنا</span>
+      <h2 class="h-l split">قيمٌ <span class="grad">نعيش بها</span></h2>
+    </div>
+    <div class="values">
+      <div class="val"><div class="float" style="animation-delay:0s"><div class="bubble" data-m="v1" style="--c:#2ee59d"><svg><use href="#i-heart"/></svg></div></div>
+        <h3 class="r">التضامن</h3><p class="r">نقف مع بعضنا ومع من يحتاجنا.</p></div>
+      <div class="val"><div class="float" style="animation-delay:-1.5s"><div class="bubble" data-m="v2" style="--c:#22d3ee"><svg><use href="#i-eye"/></svg></div></div>
+        <h3 class="r">الشفافية</h3><p class="r">وضوح في القرار وفي كل درهم.</p></div>
+      <div class="val"><div class="float" style="animation-delay:-3s"><div class="bubble" data-m="v3" style="--c:#8b7bff"><svg><use href="#i-shield"/></svg></div></div>
+        <h3 class="r">المسؤولية</h3><p class="r">نلتزم بما نعد ونُتمّ ما نبدأ.</p></div>
+      <div class="val"><div class="float" style="animation-delay:-4.5s"><div class="bubble" data-m="v4" style="--c:#ffc861"><svg><use href="#i-spark"/></svg></div></div>
+        <h3 class="r">الإبداع</h3><p class="r">أفكار جديدة لحلول أبسط وأجمل.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ 5 · DOMAINS ============ -->
+  <section class="slide" data-title="مجالات عملنا">
+    <div class="brand" data-m="brand">
+      <svg><use href="#logo"/></svg>
+      <div><b>جمعية أمل</b><small>ASSOCIATION AMAL</small></div>
+    </div>
+    <div class="head">
+      <span class="kicker r">ماذا نفعل؟</span>
+      <h2 class="h-l split">مجالات <span class="grad">عملنا</span></h2>
+    </div>
+    <div class="domains">
+      <div class="dom" data-m="v1" style="--c:#2ee59d"><span class="big">01</span>
+        <div class="ico r pop"><svg><use href="#i-users"/></svg></div>
+        <h3 class="r">العمل الاجتماعي</h3>
+        <ul><li class="r">قفة رمضان والحملات التضامنية</li><li class="r">دعم الأسر في وضعية هشاشة</li><li class="r">زيارات ومبادرات إنسانية</li></ul></div>
+      <div class="dom" data-m="v2" style="--c:#22d3ee"><span class="big">02</span>
+        <div class="ico r pop"><svg><use href="#i-cap"/></svg></div>
+        <h3 class="r">التربية والتعليم</h3>
+        <ul><li class="r">دروس الدعم والتقوية</li><li class="r">توزيع اللوازم المدرسية</li><li class="r">ورشات وتكوينات للشباب</li></ul></div>
+      <div class="dom" data-m="v3" style="--c:#8b7bff"><span class="big">03</span>
+        <div class="ico r pop"><svg><use href="#i-pulse"/></svg></div>
+        <h3 class="r">الصحة والتحسيس</h3>
+        <ul><li class="r">قوافل طبية وحملات تبرع بالدم</li><li class="r">حملات توعوية وقائية</li><li class="r">الدعم النفسي والمواكبة</li></ul></div>
+      <div class="dom" data-m="v4" style="--c:#ffc861"><span class="big">04</span>
+        <div class="ico r pop"><svg><use href="#i-leaf"/></svg></div>
+        <h3 class="r">البيئة والثقافة</h3>
+        <ul><li class="r">حملات التشجير والنظافة</li><li class="r">أنشطة ثقافية وفنية ورياضية</li><li class="r">إحياء المناسبات الوطنية</li></ul></div>
+    </div>
+  </section>
+
+  <!-- ============ 6 · NUMBERS (edit data-to values) ============ -->
+  <section class="slide" data-title="أثرنا">
+    <div class="brand" data-m="brand">
+      <svg><use href="#logo"/></svg>
+      <div><b>جمعية أمل</b><small>ASSOCIATION AMAL</small></div>
+    </div>
+    <div class="head">
+      <span class="kicker r">أثرنا على أرض الواقع</span>
+      <h2 class="h-l split">الأرقام <span class="grad">تتكلّم</span></h2>
+    </div>
+    <div class="nums">
+      <div class="ntile" data-m="v1" style="--c:#2ee59d;--off:60">
+        <svg class="prog" viewBox="0 0 160 160"><circle class="bgc" cx="80" cy="80" r="70"/><circle class="fg" cx="80" cy="80" r="70"/></svg>
+        <div class="val-n"><span class="count" data-to="1200">0</span>+</div>
+        <h3 class="r">مستفيد</h3><p class="r">من أنشطتنا ومبادراتنا</p></div>
+      <div class="ntile" data-m="v2" style="--c:#22d3ee;--off:110">
+        <svg class="prog" viewBox="0 0 160 160"><circle class="bgc" cx="80" cy="80" r="70"/><circle class="fg" cx="80" cy="80" r="70"/></svg>
+        <div class="val-n"><span class="count" data-to="45">0</span>+</div>
+        <h3 class="r">مبادرة</h3><p class="r">ميدانية منذ التأسيس</p></div>
+      <div class="ntile" data-m="v3" style="--c:#8b7bff;--off:150">
+        <svg class="prog" viewBox="0 0 160 160"><circle class="bgc" cx="80" cy="80" r="70"/><circle class="fg" cx="80" cy="80" r="70"/></svg>
+        <div class="val-n"><span class="count" data-to="80">0</span>+</div>
+        <h3 class="r">متطوّع</h3><p class="r">وأنت الآن واحد منهم</p></div>
+      <div class="ntile" data-m="v4" style="--c:#ffc861;--off:200">
+        <svg class="prog" viewBox="0 0 160 160"><circle class="bgc" cx="80" cy="80" r="70"/><circle class="fg" cx="80" cy="80" r="70"/></svg>
+        <div class="val-n"><span class="count" data-to="15">0</span>+</div>
+        <h3 class="r">شريك</h3><p class="r">مؤسسات وجمعيات صديقة</p></div>
+    </div>
+  </section>
+
+  <!-- ============ 7 · STRUCTURE ============ -->
+  <section class="slide" data-title="الهيكل التنظيمي">
+    <div class="brand" data-m="brand">
+      <svg><use href="#logo"/></svg>
+      <div><b>جمعية أمل</b><small>ASSOCIATION AMAL</small></div>
+    </div>
+    <div class="head" style="margin-bottom:calc(var(--u)*2.6)">
+      <span class="kicker r">كيف ننتظم؟</span>
+      <h2 class="h-l split">الهيكل <span class="grad">التنظيمي</span></h2>
+    </div>
+    <div class="tree">
+      <div class="node top r pop"><h4>الجمع العام</h4><span>أعلى هيئة تقريرية · جميع الأعضاء</span></div>
+      <div class="vl" style="--dl:.9s"></div>
+      <div class="node mid r pop" style="--base:1s"><h4>المكتب المسيّر</h4><span>الرئيس · نائبه · الكاتب العام · أمين المال · المستشارون</span></div>
+      <div class="vl" style="--dl:1.4s"></div>
+      <div class="hl" style="--dl:1.6s;width:76%"></div>
+      <div class="row" style="width:100%">
+        <div class="col"><div class="vl" style="--dl:2s;height:calc(var(--u)*2.6)"></div><div class="node com r flip" style="--c:#2ee59d;--base:2.1s"><div class="dot"></div><h4>لجنة الأنشطة</h4><span>التخطيط والتنفيذ</span></div></div>
+        <div class="col"><div class="vl" style="--dl:2s;height:calc(var(--u)*2.6)"></div><div class="node com r flip" style="--c:#22d3ee;--base:2.1s"><div class="dot"></div><h4>لجنة التواصل</h4><span>الإعلام والتصميم</span></div></div>
+        <div class="col"><div class="vl" style="--dl:2s;height:calc(var(--u)*2.6)"></div><div class="node com r flip" style="--c:#8b7bff;--base:2.1s"><div class="dot"></div><h4>لجنة الشراكات</h4><span>الموارد والشركاء</span></div></div>
+        <div class="col"><div class="vl" style="--dl:2s;height:calc(var(--u)*2.6)"></div><div class="node com r flip" style="--c:#ffc861;--base:2.1s"><div class="dot"></div><h4>لجنة اللوجستيك</h4><span>التجهيز والتنظيم</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8 · JOURNEY ============ -->
+  <section class="slide" data-title="رحلتك معنا">
+    <div class="brand" data-m="brand">
+      <svg><use href="#logo"/></svg>
+      <div><b>جمعية أمل</b><small>ASSOCIATION AMAL</small></div>
+    </div>
+    <div class="head" style="margin-bottom:0">
+      <span class="kicker r">من اليوم الأول</span>
+      <h2 class="h-l split">رحلتك <span class="grad">معنا</span></h2>
+    </div>
+    <div class="journey">
+      <div class="jline"></div><div class="jrunner"></div>
+      <div class="step up" style="right:10%;--c:#2ee59d"><div class="dotj r pop" style="--base:.7s">1</div><span class="stem r fade" style="--base:.8s"></span><div class="card r" style="--base:.85s"><h4>الانخراط</h4><p>تملأ استمارة الانضمام وتصبح عضوًا رسميًا</p></div></div>
+      <div class="step down" style="right:30%;--c:#22d3ee"><div class="dotj r pop" style="--base:1.15s">2</div><span class="stem r fade" style="--base:1.25s"></span><div class="card r" style="--base:1.3s"><h4>الترحيب</h4><p>لقاء تعارفي مع الفريق وجولة في أنشطتنا</p></div></div>
+      <div class="step up" style="right:50%;--c:#8b7bff"><div class="dotj r pop" style="--base:1.6s">3</div><span class="stem r fade" style="--base:1.7s"></span><div class="card r" style="--base:1.75s"><h4>اختر لجنتك</h4><p>تنضم إلى اللجنة التي تناسب شغفك ومهاراتك</p></div></div>
+      <div class="step down" style="right:70%;--c:#ff6b9a"><div class="dotj r pop" style="--base:2.05s">4</div><span class="stem r fade" style="--base:2.15s"></span><div class="card r" style="--base:2.2s"><h4>أول مبادرة</h4><p>تشارك ميدانيًا وتصنع أثرك الأول</p></div></div>
+      <div class="step up" style="right:90%;--c:#ffc861"><div class="dotj r pop" style="--base:2.5s">5</div><span class="stem r fade" style="--base:2.6s"></span><div class="card r" style="--base:2.65s"><h4>قائد مبادرة</h4><p>تقترح فكرتك وتقودها بدعم من الجمعية</p></div></div>
+    </div>
+  </section>
+
+  <!-- ============ 9 · RIGHTS & DUTIES ============ -->
+  <section class="slide" data-title="حقوقك وواجباتك">
+    <div class="brand" data-m="brand">
+      <svg><use href="#logo"/></svg>
+      <div><b>جمعية أمل</b><small>ASSOCIATION AMAL</small></div>
+    </div>
+    <div class="head">
+      <span class="kicker r">عهدٌ متبادل</span>
+      <h2 class="h-l split">حقوقك <span class="grad">وواجباتك</span></h2>
+    </div>
+    <div class="duo">
+      <div class="panel p1 r sr" style="--c:var(--a1)" data-m="pa">
+        <h3><i><svg viewBox="0 0 24 24"><use href="#i-gift"/></svg></i>حقوقك</h3>
+        <ul>
+          <li class="r sr" style="--base:.7s"><b>١</b>المشاركة في جميع الأنشطة والتكوينات</li>
+          <li class="r sr" style="--base:.7s"><b>٢</b>التصويت والترشح في الجمع العام</li>
+          <li class="r sr" style="--base:.7s"><b>٣</b>الاطلاع على التقارير الأدبية والمالية</li>
+          <li class="r sr" style="--base:.7s"><b>٤</b>اقتراح المبادرات والأفكار الجديدة</li>
+        </ul>
+      </div>
+      <div class="panel p2 r sl" style="--c:var(--a3)" data-m="pb">
+        <h3><i><svg viewBox="0 0 24 24"><use href="#i-hand"/></svg></i>واجباتك</h3>
+        <ul>
+          <li class="r sl" style="--base:.9s"><b>١</b>احترام القانون الأساسي والنظام الداخلي</li>
+          <li class="r sl" style="--base:.9s"><b>٢</b>أداء واجب الانخراط السنوي</li>
+          <li class="r sl" style="--base:.9s"><b>٣</b>الالتزام بالحضور وتحمّل المسؤوليات</li>
+          <li class="r sl" style="--base:.9s"><b>٤</b>تمثيل الجمعية بروح طيبة وأخلاق عالية</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 10 · QUOTE ============ -->
+  <section class="slide" data-title="دورك">
+    <div class="brand" data-m="brand">
+      <svg><use href="#logo"/></svg>
+      <div><b>جمعية أمل</b><small>ASSOCIATION AMAL</small></div>
+    </div>
+    <div class="quote">
+      <div class="qmark r zoom">”</div>
+      <p class="q split" style="--base:600ms">لسنا هنا لنملأ الفراغ…<br><span class="grad">بل لنملأ القلوب أملًا</span></p>
+      <p class="sub r" style="--base:1.6s">كل فكرة منك قد تكون بداية أمل جديد. كيف ستشارك؟</p>
+      <div class="cta">
+        <span class="chip r pop" style="--base:1.9s">💡 اقترح فكرة</span>
+        <span class="chip r pop" style="--base:1.9s">🤝 تطوّع في نشاط</span>
+        <span class="chip r pop" style="--base:1.9s">📣 انشر رسالتنا</span>
+        <span class="chip r pop" style="--base:1.9s">🎯 انضم إلى لجنة</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 11 · FINALE ============ -->
+  <section class="slide" data-fx="أنت الأمل" data-title="الختام">
+    <div class="brand center" data-m="brand">
+      <svg><use href="#logo"/></svg>
+      <div><b>جمعية أمل</b><small>ASSOCIATION AMAL</small></div>
+    </div>
+    <div class="fin-foot">
+      <p class="h-m split" style="--base:1.8s">مرحبًا بك في <span class="grad">عائلة جمعية أمل</span></p>
+      <p class="lead r fade" style="--base:2.6s">شكرًا لأنك اخترت أن تكون جزءًا من الحكاية 💚</p>
+    </div>
+  </section>
+
+</main>
+
+<div class="chrome progress"><i id="bar"></i></div>
+<div class="chrome counter"><b id="cnum">01</b><span>/ <span id="ctot">12</span></span></div>
+<div class="chrome title-tag" id="ctitle"></div>
+<div class="chrome dots" id="dots"></div>
+<div class="flash" id="flash"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const slides=$$('.slide'); let cur=-1, busy=false;
+
+/* ---------- prep: word split + stagger indexes ---------- */
+function splitWords(el){
+  let wi=0;
+  const walk=node=>{
+    [...node.childNodes].forEach(n=>{
+      if(n.nodeType===3){
+        const parts=n.textContent.split(/(\s+)/); const frag=document.createDocumentFragment();
+        parts.forEach(p=>{
+          if(!p) return;
+          if(/^\s+$/.test(p)){frag.appendChild(document.createTextNode(' '));return;}
+          const w=document.createElement('span');w.className='w';
+          const s=document.createElement('span');s.textContent=p;s.style.setProperty('--wi',wi++);
+          w.appendChild(s);frag.appendChild(w);
+        });
+        n.replaceWith(frag);
+      }else if(n.nodeType===1 && n.tagName!=='BR'){walk(n)}
+    });
+  };
+  walk(el);
+}
+$$('.split').forEach(splitWords);
+slides.forEach(s=>{ $$('.r',s).forEach((e,i)=>{ if(!e.style.getPropertyValue('--i')) e.style.setProperty('--i',i) }) });
+
+/* ---------- chrome ---------- */
+const dots=$('#dots');
+slides.forEach((s,i)=>{const b=document.createElement('button');b.title=s.dataset.title||'';b.onclick=()=>go(i);dots.appendChild(b)});
+$('#ctot').textContent=String(slides.length).padStart(2,'0');
+
+/* ---------- orb choreography per slide ---------- */
+const C={g:'#2ee59d',c:'#22d3ee',y:'#ffc861',p:'#8b7bff',r:'#ff6b9a',b:'#1d4ed8'};
+const ORB=[
+ [[50,55,55,C.g,.35],[20,30,40,C.c,.35],[80,75,40,C.p,.35],[75,20,30,C.y,.2]],
+ [[50,50,70,C.p,.45],[15,80,40,C.g,.4],[85,15,35,C.r,.3],[50,10,25,C.y,.25]],
+ [[25,55,55,C.g,.45],[80,30,40,C.c,.35],[60,90,35,C.p,.3],[10,10,25,C.y,.25]],
+ [[20,70,40,C.g,.4],[50,30,45,C.c,.4],[85,70,40,C.y,.35],[50,100,30,C.p,.25]],
+ [[15,40,40,C.g,.4],[40,70,40,C.c,.35],[65,30,40,C.p,.4],[90,70,40,C.y,.35]],
+ [[85,30,45,C.g,.4],[60,80,40,C.c,.35],[35,25,45,C.p,.35],[10,75,40,C.y,.35]],
+ [[50,50,60,C.c,.4],[10,20,40,C.g,.4],[90,85,40,C.y,.35],[85,15,30,C.p,.3]],
+ [[50,15,50,C.g,.45],[20,85,40,C.p,.35],[80,85,40,C.c,.35],[50,60,25,C.y,.2]],
+ [[10,50,40,C.y,.35],[35,50,40,C.r,.3],[65,50,40,C.p,.35],[90,50,40,C.g,.4]],
+ [[78,55,50,C.g,.45],[22,55,50,C.y,.4],[50,10,30,C.c,.3],[50,95,30,C.r,.25]],
+ [[50,40,60,C.r,.35],[20,80,40,C.y,.4],[80,20,40,C.p,.35],[50,90,30,C.g,.3]],
+ [[50,50,70,C.g,.4],[15,20,45,C.y,.35],[85,80,45,C.c,.35],[85,15,30,C.r,.3]],
+];
+function setOrbs(i){
+  (ORB[i]||ORB[0]).forEach((o,k)=>{const e=$('#o'+(k+1));e.style.setProperty('--x',o[0]+'%');e.style.setProperty('--y',o[1]+'%');
+    e.style.setProperty('--s',o[2]+'vmax');e.style.setProperty('--c',o[3]);e.style.setProperty('--o',o[4])});
+  $('#grid').style.transform=`translate(${(i%3-1)*30}px,${(i%2?-1:1)*20}px) scale(${1+(i%4)*.03})`;
+}
+
+/* ---------- counters ---------- */
+function runCounters(s){
+  $$('.count',s).forEach(el=>{
+    const to=+el.dataset.to, t0=performance.now()+900, d=2200;
+    const tick=t=>{const p=Math.min(1,Math.max(0,(t-t0)/d)); const e=1-Math.pow(2,-10*p);
+      el.textContent=Math.round(to*(p>=1?1:e)).toLocaleString('ar-MA'); if(p<1&&cur===slides.indexOf(s)) requestAnimationFrame(tick)};
+    el.textContent='0'; requestAnimationFrame(tick);
+  });
+}
+
+/* ---------- MORPH ENGINE (FLIP magic-move) ---------- */
+const DUR=1250, EASE='cubic-bezier(.77,0,.18,1)';
+function go(n,dirHint){
+  if(n<0||n>=slides.length||n===cur||busy) return;
+  busy=true; setTimeout(()=>busy=false,700);
+  const from=slides[cur], to=slides[n], back=n<cur;
+
+  // measure targets while 'to' is laid out but hidden (no animations applied yet)
+  const pairs=[];
+  if(from){
+    const src={}; $$('[data-m]',from).forEach(e=>src[e.dataset.m]=e);
+    $$('[data-m]',to).forEach(e=>{ const a=src[e.dataset.m]; if(a) pairs.push([a,e,a.getBoundingClientRect(),e.getBoundingClientRect(),getComputedStyle(a).borderRadius,getComputedStyle(e).borderRadius]) });
+  }
+
+  if(from){
+    pairs.forEach(([a])=>a.classList.add('m-hide'));
+    from.classList.add('leaving'); from.classList.toggle('back',back);
+    const f=from; setTimeout(()=>{ f.classList.remove('active','leaving','back'); $$('.m-hide',f).forEach(e=>e.classList.remove('m-hide')) },900);
+  }
+
+  to.classList.add('active');
+  pairs.forEach(([a,b,ra,rb,bra,brb])=>{
+    b.classList.add('morphing');
+    const dx=(ra.left+ra.width/2)-(rb.left+rb.width/2), dy=(ra.top+ra.height/2)-(rb.top+rb.height/2);
+    const uniform = b.classList.contains('brand');
+    let sx=ra.width/rb.width, sy=ra.height/rb.height; if(uniform){sx=sy=ra.height/rb.height}
+    const same=Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(sx-1)<.01&&Math.abs(sy-1)<.01;
+    if(same){ b.classList.remove('morphing'); return; }
+    const anim=b.animate([
+      {transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`,borderRadius:bra,filter:'brightness(1.4)'},
+      {transform:`translate(${dx*.1}px,${dy*.1}px) scale(${1+(sx-1)*.1},${1+(sy-1)*.1})`,borderRadius:brb,offset:.85,filter:'brightness(1.1)'},
+      {transform:'none',borderRadius:brb,filter:'brightness(1)'}
+    ],{duration:DUR,easing:EASE});
+    // reveal inner contents after morph when the shape changed a lot
+    if(!uniform && (Math.abs(sx-1)>.2||Math.abs(sy-1)>.2)){
+      [...b.children].forEach(c=>c.animate([{opacity:0,filter:'blur(8px)'},{opacity:0,filter:'blur(8px)',offset:.45},{opacity:1,filter:'blur(0)'}],{duration:DUR+200,easing:'ease-out'}));
+    }
+    anim.onfinish=()=>b.classList.remove('morphing');
+  });
+
+  cur=n;
+  setOrbs(n);
+  fx.setText(to.dataset.fx||null, !!from);
+  if(from){ const fl=$('#flash'); fl.style.setProperty('--fx',(back?20:80)+'%'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); }
+  runCounters(to);
+  $('#bar').style.setProperty('--p',(n+1)/slides.length);
+  $('#cnum').textContent=String(n+1).padStart(2,'0');
+  $('#ctitle').textContent=to.dataset.title||'';
+  $$('#dots button').forEach((b,i)=>b.classList.toggle('on',i===n));
+  history.replaceState(null,'','#'+(n+1));
+}
+const next=()=>go(cur+1), prev=()=>go(cur-1);
+
+/* ---------- input ---------- */
+addEventListener('keydown',e=>{
+  if(['ArrowLeft','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowRight','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='Home') go(0); else if(e.key==='End') go(slides.length-1);
+  else if(e.key==='f'||e.key==='F'){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen() }
+});
+addEventListener('click',e=>{ if(e.target.closest('.dots')) return; (e.clientX < innerWidth*0.25) ? next() : (e.clientX > innerWidth*0.85 ? prev() : next()) });
+let wheelLock=0; addEventListener('wheel',e=>{const t=Date.now(); if(t-wheelLock<1100||Math.abs(e.deltaY)<20) return; wheelLock=t; e.deltaY>0?next():prev()},{passive:true});
+let tx0=null; addEventListener('touchstart',e=>tx0=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{ if(tx0===null) return; const dx=e.changedTouches[0].clientX-tx0; if(Math.abs(dx)>50) dx>0?next():prev(); tx0=null });
+
+/* ---------- cursor light + tilt ---------- */
+const cursor=$('#cursor'); let mx=innerWidth/2,my=innerHeight/2;
+addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY; cursor.style.transform=`translate(${mx}px,${my}px)`;
+  const g=e.target.closest('.glass,.dom,.ntile,.panel');
+  if(g){const r=g.getBoundingClientRect(); g.style.setProperty('--mx',(mx-r.left)+'px'); g.style.setProperty('--my',(my-r.top)+'px')}
+  $$('.slide.active .vcard,.slide.active .dom,.slide.active .ntile').forEach(c=>{
+    const r=c.getBoundingClientRect(); const inside=mx>r.left&&mx<r.right&&my>r.top&&my<r.bottom;
+    c.style.translate = inside ? `0 -8px` : '0 0';
+    c.style.transition='translate .5s cubic-bezier(.16,1,.3,1)';
+  });
+});
+
+/* ---------- PARTICLE ENGINE ---------- */
+const fx=(()=>{
+  const cv=$('#fx'), ctx=cv.getContext('2d'); let W,H,DPR=Math.min(2,devicePixelRatio||1);
+  const COLS=['#ffc861','#2ee59d','#22d3ee','#8b7bff','#ff6b9a','#ffffff'];
+  const N=innerWidth<800?1400:2600; const P=[];
+  let text=null;
+  function resize(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0); if(text) assign(text,false)}
+  for(let i=0;i<N;i++) P.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:0,vy:0,tx:0,ty:0,t:false,s:Math.random()*1.6+.6,c:COLS[i%5],a:Math.random()*.5+.15,ph:Math.random()*6.28,z:Math.random()});
+  function targets(str){
+    const off=document.createElement('canvas'), o=off.getContext('2d');
+    off.width=W; off.height=H;
+    let fs=Math.min(W*(str.length>4?.15:.26), H*.36);
+    o.font=`700 ${fs}px "Reem Kufi","Cairo",sans-serif`;
+    let tw=o.measureText(str).width; if(tw>W*.8){fs*=W*.8/tw;o.font=`700 ${fs}px "Reem Kufi","Cairo",sans-serif`;}
+    o.direction='rtl'; o.textAlign='center'; o.textBaseline='middle'; o.fillStyle='#fff';
+    o.fillText(str,W/2,H*.5);
+    const d=o.getImageData(0,0,W,H).data, pts=[]; const gap=Math.max(3,Math.round(fs/55));
+    for(let y=0;y<H;y+=gap) for(let x=0;x<W;x+=gap) if(d[(y*W+x)*4+3]>140) pts.push([x+(Math.random()-.5)*1.2,y+(Math.random()-.5)*1.2]);
+    for(let i=pts.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pts[i],pts[j]]=[pts[j],pts[i]]}
+    return pts.slice(0,N);
+  }
+  function colorAt(x){const t=x/W; return t<.3?'#22d3ee':t<.5?'#2ee59d':t<.7?'#7ef0b9':'#ffc861'}
+  function assign(str,burst){
+    const pts=targets(str);
+    P.forEach((p,i)=>{ if(i<pts.length){p.t=true;p.tx=pts[i][0];p.ty=pts[i][1];p.c=colorAt(p.tx);p.delay=performance.now()+Math.random()*900} else {p.t=false; p.c=COLS[i%6]} });
+  }
+  function setText(str,burst){
+    if(burst) P.forEach(p=>{ if(p.t){const a=Math.random()*6.28,v=Math.random()*18+6;p.vx+=Math.cos(a)*v;p.vy+=Math.sin(a)*v} });
+    text=str;
+    if(str){ document.fonts.ready.then(()=>setTimeout(()=>{ if(text===str) assign(str) }, burst?450:0)) }
+    else P.forEach((p,i)=>{p.t=false;p.c=COLS[i%6]});
+  }
+  let t0=0;
+  function loop(t){
+    ctx.clearRect(0,0,W,H); ctx.globalCompositeOperation='lighter';
+    const now=performance.now(), sx=(mx/W-.5), sy=(my/H-.5);
+    for(const p of P){
+      if(p.t && now>p.delay){
+        p.vx+=(p.tx-p.x)*.045; p.vy+=(p.ty-p.y)*.045; p.vx*=.84; p.vy*=.84;
+        const dx=p.x-mx, dy=p.y-my, d2=dx*dx+dy*dy;
+        if(d2<9000){const f=(9000-d2)/9000*6; const d=Math.sqrt(d2)||1; p.vx+=dx/d*f; p.vy+=dy/d*f}
+        p.x+=p.vx; p.y+=p.vy;
+        const tw=.75+.25*Math.sin(t*.003+p.ph);
+        ctx.fillStyle=p.c; ctx.globalAlpha=.9*tw; ctx.fillRect(p.x,p.y,2.1,2.1);
+        ctx.globalAlpha=.12*tw; ctx.fillRect(p.x-2,p.y-2,6,6);
+      }else{
+        p.vx+=Math.cos(p.ph+t*.0004)*.012; p.vy+=Math.sin(p.ph*1.3+t*.0003)*.012 - .004*p.z;
+        p.vx*=.97; p.vy*=.97; p.x+=p.vx+(-sx*p.z*.6); p.y+=p.vy+(-sy*p.z*.6);
+        if(p.x<-10)p.x=W+10; if(p.x>W+10)p.x=-10; if(p.y<-10)p.y=H+10; if(p.y>H+10)p.y=-10;
+        const tw=.5+.5*Math.sin(t*.002+p.ph);
+        ctx.fillStyle=p.c; ctx.globalAlpha=p.a*tw*.8; const s=p.s*(.6+p.z*.8); ctx.fillRect(p.x,p.y,s,s);
+      }
+    }
+    ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+    requestAnimationFrame(loop);
+  }
+  addEventListener('resize',resize); resize(); requestAnimationFrame(loop);
+  return {setText};
+})();
+
+/* ---------- start ---------- */
+const start=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-1));
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>go(start));
+setTimeout(()=>{ if(cur<0) go(start) },1500);
+})();
+</script>
+</body>
+</html>
