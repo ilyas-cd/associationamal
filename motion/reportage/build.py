@@ -74,9 +74,19 @@ class TL:
         return e
 
     def sync_iv(self, e, dur, kind="h", grade="neutral", **kw):
-        """Interview picture locked to its dialog event."""
-        ss = e["ss"] + (self.t - e["at"])
-        return self.shot(kind, dur, src=e["src"], ss=round(ss, 3), grade=grade, **kw)
+        """Interview picture locked to its dialog event; long takes alternate a medium and a close 'second camera'."""
+        z = kw.pop("zoom", (1.0, 1.04))
+        fade = kw.pop("fade", (0, 0))
+        close = {"h": (1.78, 0.5, 0.27), "ely": (1.4, 0.5, 0.3)}[kind] if (kind == "ely" or e["src"] in IV.values()) else (1.4, 0.5, 0.3)
+        parts = [dur] if dur < 5.0 else [dur / round(dur / 3.4)] * int(round(dur / 3.4))
+        for j, d in enumerate(parts):
+            ss = e["ss"] + (self.t - e["at"])
+            extra = {}
+            if j % 2 == 1:
+                extra["frame"] = close
+            fd = (fade[0] if j == 0 else 0, fade[1] if j == len(parts) - 1 else 0)
+            self.shot(kind, d, src=e["src"], ss=round(ss, 3), grade=grade, zoom=(z[0], z[0] + (z[1] - z[0]) * 0.6) if j % 2 == 0 else (1.0, 1.02),
+                      fade=fd, **extra, **kw)
 
     def section(self, name):
         self.sections.append((name, round(self.t, 3)))
@@ -216,7 +226,6 @@ def build_timeline():
     # ---------------- A. cold open: the strongest words in the dark, echo on the last word
     tl.section("cold")
     tl.shot("black", 3.0)
-    tl.amb.append(dict(file=B("IMG_4353"), ss=0, at=0, dur=3.6, gain=1.0, fade=1.5))
 
     def cold(who, src, ss, dur, subs, echo, tail=1.9, big=True):
         e = tl.dialog(who, src, ss, dur, subs=subs, echo=echo)
@@ -268,7 +277,7 @@ def build_timeline():
     tl.vo.append(dict(ss=0.0, dur=16.3, at=t0 + 8.0))
     for nm, ss, at, dur in [("IMG_4349", 0, 0, 5.7), ("IMG_4350", 0.1, 5.7, 5.4), ("IMG_4352", 0.1, 11.1, 5.4),
                             ("IMG_4351", 0.05, 16.5, 3.2), ("IMG_4356", 0, 19.7, 6.0)]:
-        tl.amb.append(dict(file=B(nm), ss=ss, at=t0 + at, dur=dur, gain=1.6, fade=0.4))
+        pass
 
     # ---------------- D. the beginnings — memories (nostalgic)
     tl.section("memories")
@@ -390,14 +399,10 @@ def build_timeline():
     tl.shot("h", 4.5, src=B("IMG_4354"), ss=0.0, grade="beach", zoom=(1.0, 1.04))
     tl.txt.append((center_png("… ومن هنا", "نبدأ من جديد", s1=64, s2=110, y=560), t0 + 10.7, t0 + 16.5))
     tl.vo.append(dict(ss=32.7, dur=13.3, at=t0 + 0.8))
-    tl.amb.append(dict(file=B("IMG_4357"), ss=0, at=t0, dur=7.8, gain=1.6, fade=0.6))
-    tl.amb.append(dict(file=B("IMG_4356"), ss=1.5, at=t0 + 7.8, dur=4.4, gain=1.6, fade=0.6))
-    tl.amb.append(dict(file=B("IMG_4354"), ss=0, at=t0 + 12.2, dur=4.5, gain=1.6, fade=0.6))
     t1 = tl.t
     tl.shot("black", 9.0)
     tl.txt.append((endcard_png(), t1 + 0.8, t1 + 8.6))
     e = tl.dialog("aicha", IVX, 60.3, 3.9, at=t1 + 1.2, subs=[(60.3, 64.2, "ومرحبا بكم… في عائلة صناع الأمل")])
-    tl.amb.append(dict(file=B("IMG_4353"), ss=0.5, at=t1, dur=8.0, gain=1.2, fade=3.0))
     tl.section("end")
     # subtitles for all non-cold dialog
     for ev in tl.a:

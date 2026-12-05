@@ -135,6 +135,79 @@ for a in TL["amb"]:
     amb[s:e1, 0] += x[:e1 - s]
     amb[s:e1, 1] += np.roll(x, 400)[:e1 - s]
 
+# synthetic sea + seagulls (the beach clips' own audio has a voice in it)
+rng = np.random.default_rng(3)
+sec = dict(TL["sections"])
+
+
+def sea(dur):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    noise = rng.standard_normal((n, 2)).astype(np.float32)
+    lo = np.stack([sosfilt(butter(2, [80, 900], "band", fs=SR, output="sos"), noise[:, c]) for c in range(2)], 1)
+    hi = np.stack([sosfilt(butter(2, [1500, 7000], "band", fs=SR, output="sos"), noise[:, c]) for c in range(2)], 1)
+    # waves: slow swells (~7 s) with a hiss as each breaks
+    sw = np.zeros(n)
+    k = 0.0
+    while k < dur:
+        per = rng.uniform(5.5, 9.0)
+        i0, i1 = int(k * SR), min(n, int((k + per) * SR))
+        u = np.linspace(0, 1, i1 - i0)
+        sw[i0:i1] = np.sin(np.pi * u) ** 2 * rng.uniform(0.6, 1.0)
+        k += per * 0.8
+    brk = np.clip(np.gradient(sw) * SR * 0.6, 0, 1)
+    x = lo * (0.35 + 0.65 * sw)[:, None] + hi * (0.08 + 0.5 * brk + 0.12 * sw)[:, None]
+    return x / (np.sqrt((x ** 2).mean()) + 1e-9) * 10 ** (-34 / 20)
+
+
+def gull():
+    d = rng.uniform(0.35, 0.6)
+    t = np.arange(int(d * SR)) / SR
+    f0 = rng.uniform(1700, 2300)
+    f = f0 * (1 + 0.35 * np.sin(np.pi * t / d)) * (1 - 0.25 * t / d)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.25 * np.sin(3 * ph)
+    x *= (np.sin(np.pi * t / d) ** 0.7) * (1 + 0.35 * np.sin(2 * np.pi * 28 * t))
+    x = sosfilt(butter(2, [900, 7000], "band", fs=SR, output="sos"), x)
+    return x / np.max(np.abs(x))
+
+
+def gulls(dur, every=(3.0, 7.0)):
+    n = int(dur * SR)
+    y = np.zeros((n, 2), np.float32)
+    t = rng.uniform(0.8, 2.5)
+    while t < dur - 1:
+        far = rng.uniform(0.25, 0.6)
+        pan = rng.uniform(-0.8, 0.8)
+        for k in range(rng.integers(1, 4)):  # a call is 1-3 cries
+            g = gull() * far * 10 ** (-38 / 20) * 8
+            s0 = int((t + k * rng.uniform(0.35, 0.55)) * SR)
+            e0 = min(n, s0 + len(g))
+            if s0 < n:
+                y[s0:e0, 0] += g[:e0 - s0] * (1 - pan) / 2
+                y[s0:e0, 1] += g[:e0 - s0] * (1 + pan) / 2
+        t += rng.uniform(*every)
+    for c in range(2):
+        y[:, c] = reverb(y[:, c], 0.4, 1.4)
+    return y
+
+
+def place(buf, x, at, fin=1.0, fout=1.0):
+    x = x.copy()
+    a, b = int(fin * SR), int(fout * SR)
+    x[:a] *= np.linspace(0, 1, a)[:, None]
+    x[-b:] *= np.linspace(1, 0, b)[:, None]
+    s0 = int(at * SR)
+    e0 = min(N, s0 + len(x))
+    buf[s0:e0] += x[:e0 - s0]
+
+
+for (a0, a1, fi, fo) in [(0.0, 3.8, 1.5, 1.2), (sec["beach"] - 0.5, sec["memories"] + 0.5, 1.5, 1.5),
+                         (sec["final"] - 0.3, TOTAL, 1.5, 3.0)]:
+    place(amb, sea(a1 - a0), a0, fi, fo)
+    if a1 - a0 > 8:
+        place(amb, gulls(a1 - a0), a0, fi, fo)
+
 # sfx
 sfx = np.zeros((N, 2), np.float32)
 for name, at, g in TL["sfx"]:
