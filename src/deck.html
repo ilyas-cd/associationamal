@@ -225,6 +225,17 @@ h1,h2,h3,h4,p{margin:0}
 .dots button{all:unset;cursor:pointer;width:10px;height:10px;border-radius:99px;background:#cfcabd;transition:all .6s var(--out)}
 .dots button.on{height:34px;background:var(--g)}
 .title-tag{display:none;right:calc(var(--u)*4);bottom:calc(var(--u)*2.6);font-size:calc(var(--u)*1.6);color:var(--txt);font-weight:700}
+
+/* ---------- music toggle ---------- */
+.music{position:fixed;z-index:9;top:calc(var(--u)*2);left:calc(var(--u)*2);display:flex;align-items:center;gap:10px;cursor:pointer;
+  background:#fff;border:1px solid var(--line);border-radius:99px;padding:8px 16px 8px 12px;box-shadow:0 10px 30px -14px rgba(0,0,0,.35);
+  font:700 14px "Kufi",sans-serif;color:var(--txt);direction:rtl;opacity:.55;transition:opacity .4s}
+.music:hover,.music.on{opacity:1}
+.music .bars{display:flex;align-items:flex-end;gap:3px;height:18px;direction:ltr}
+.music .bars i{width:4px;height:5px;border-radius:2px;background:var(--c)}
+.music.on .bars i{animation:eq 1.2s ease-in-out infinite}
+.music.on .bars i:nth-child(2){animation-delay:-.4s}.music.on .bars i:nth-child(3){animation-delay:-.8s}.music.on .bars i:nth-child(4){animation-delay:-.2s}
+@keyframes eq{0%,100%{height:5px}50%{height:18px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -499,6 +510,8 @@ h1,h2,h3,h4,p{margin:0}
 <div class="chrome counter"><b id="cnum">01</b><span>/ <span id="ctot">12</span></span></div>
 <div class="chrome title-tag" id="ctitle"></div>
 <div class="chrome dots" id="dots"></div>
+<button class="music" id="music" title="الموسيقى (M)"><span class="bars"><i style="--c:var(--g)"></i><i style="--c:var(--r)"></i><i style="--c:var(--b)"></i><i style="--c:var(--o)"></i></span><span id="mlabel">موسيقى</span></button>
+
 
 <script>const LOGO="LOGO_SRC";</script>
 <script>
@@ -620,7 +633,7 @@ addEventListener('keydown',e=>{
   else if(e.key==='Home') go(0); else if(e.key==='End') go(slides.length-1);
   else if(e.key==='f'||e.key==='F'){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen() }
 });
-addEventListener('click',e=>{ if(e.target.closest('.dots')) return; e.clientX > innerWidth*0.85 ? prev() : next() });
+addEventListener('click',e=>{ if(e.target.closest('.dots,.music')) return; e.clientX > innerWidth*0.85 ? prev() : next() });
 let wheelLock=0; addEventListener('wheel',e=>{const t=Date.now(); if(t-wheelLock<1100||Math.abs(e.deltaY)<20) return; wheelLock=t; e.deltaY>0?next():prev()},{passive:true});
 let tx0=null; addEventListener('touchstart',e=>tx0=e.touches[0].clientX,{passive:true});
 addEventListener('touchend',e=>{ if(tx0===null) return; const dx=e.changedTouches[0].clientX-tx0; if(Math.abs(dx)>50) dx>0?next():prev(); tx0=null });
@@ -677,6 +690,97 @@ const fx=(()=>{
 const start=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-1));
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>go(start));
 setTimeout(()=>{ if(cur<0) go(start) },1500);
+})();
+</script>
+
+<script>
+/* ---------- Relaxing generative background music (Web Audio, original, offline) ----------
+   Starts softly on the first click / key press. M = on/off,  + / - = volume. */
+(()=>{
+  const btn=document.getElementById('music'), label=document.getElementById('mlabel');
+  let ctx,master,bus,bellIn,on=false,vol=.7,next=0,step=0,timer=null,wanted=true;
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  const CHORDS=[[50,57,61,64],[47,54,57,62],[43,50,54,59],[45,52,57,61]];   // Dmaj7 · Bm9 · Gmaj7 · A6
+  const BELLS=[62,64,66,69,71,74,76,78,81];                                  // D major pentatonic
+  const BAR=8;                                                               // seconds per chord
+
+  function impulse(sec,decay){
+    const len=ctx.sampleRate*sec, b=ctx.createBuffer(2,len,ctx.sampleRate);
+    for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay)}
+    return b;
+  }
+  function init(){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    master=ctx.createGain(); master.gain.value=0;
+    const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-24; comp.ratio.value=3;
+    master.connect(comp); comp.connect(ctx.destination);
+    bus=ctx.createGain();
+    const dry=ctx.createGain(); dry.gain.value=.55;
+    const rev=ctx.createConvolver(); rev.buffer=impulse(6,2.8);
+    const wet=ctx.createGain(); wet.gain.value=.7;
+    bus.connect(dry); dry.connect(master); bus.connect(rev); rev.connect(wet); wet.connect(master);
+    // echo for the bells
+    bellIn=ctx.createGain();
+    const dl=ctx.createDelay(2); dl.delayTime.value=.6; const fb=ctx.createGain(); fb.gain.value=.38;
+    const tone=ctx.createBiquadFilter(); tone.type='lowpass'; tone.frequency.value=2600;
+    bellIn.connect(bus); bellIn.connect(dl); dl.connect(tone); tone.connect(fb); fb.connect(dl); tone.connect(bus);
+  }
+  function pad(notes,t){
+    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=.4;
+    lp.frequency.setValueAtTime(500,t); lp.frequency.linearRampToValueAtTime(1100,t+BAR*.6); lp.frequency.linearRampToValueAtTime(600,t+BAR+3);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.05,t+3); g.gain.setValueAtTime(.05,t+BAR-1); g.gain.linearRampToValueAtTime(0,t+BAR+4);
+    lp.connect(g); g.connect(bus);
+    notes.forEach(n=>[-7,7].forEach((det,k)=>{
+      const o=ctx.createOscillator(); o.type=k?'sine':'triangle'; o.frequency.value=hz(n); o.detune.value=det;
+      o.connect(lp); o.start(t); o.stop(t+BAR+4.5);
+    }));
+    // soft bass
+    const b=ctx.createOscillator(), bg=ctx.createGain(); b.type='sine'; b.frequency.value=hz(notes[0]-12);
+    bg.gain.setValueAtTime(0,t); bg.gain.linearRampToValueAtTime(.07,t+2); bg.gain.linearRampToValueAtTime(0,t+BAR+2);
+    b.connect(bg); bg.connect(bus); b.start(t); b.stop(t+BAR+2.5);
+  }
+  function bell(n,t,amp){
+    [1,2.01].forEach((mul,k)=>{
+      const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine'; o.frequency.value=hz(n)*mul;
+      const a=amp*(k?.25:1);
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(a,t+.015); g.gain.exponentialRampToValueAtTime(.0001,t+(k?1.2:3.5));
+      o.connect(g); g.connect(bellIn); o.start(t); o.stop(t+4);
+    });
+  }
+  function schedule(){
+    while(next<ctx.currentTime+BAR){
+      const ch=CHORDS[step%CHORDS.length];
+      pad(ch,next);
+      const count=2+Math.floor(Math.random()*3);
+      for(let i=0;i<count;i++){
+        const n=BELLS[Math.floor(Math.random()*BELLS.length)];
+        bell(n,next+1+Math.random()*(BAR-2),.025+Math.random()*.02);
+      }
+      next+=BAR; step++;
+    }
+  }
+  function fadeTo(v,sec){const t=ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value,t); master.gain.linearRampToValueAtTime(v,t+sec)}
+  function play(){
+    if(!ctx) init();
+    ctx.resume(); if(next<ctx.currentTime) next=ctx.currentTime+.1;
+    schedule(); clearInterval(timer); timer=setInterval(schedule,1000);
+    fadeTo(vol,4); on=true; btn.classList.add('on'); label.textContent='إيقاف الموسيقى';
+  }
+  function stop(){
+    if(!ctx) return; fadeTo(0,2); on=false; btn.classList.remove('on'); label.textContent='موسيقى';
+    setTimeout(()=>{ if(!on){clearInterval(timer); ctx.suspend()} },2100);
+  }
+  const toggle=()=>{ on?stop():play(); wanted=on };
+  btn.addEventListener('click',e=>{e.stopPropagation(); toggle()});
+  // browsers allow sound only after a user action: start softly at the first click / key press
+  const first=e=>{ if(e.type==='keydown'&&/^[mMؤ]$/.test(e.key)) { removeEventListener('pointerdown',first,true); removeEventListener('keydown',first,true); return } removeEventListener('pointerdown',first,true); removeEventListener('keydown',first,true); if(wanted&&!on) play() };
+  addEventListener('pointerdown',e=>{ if(e.target.closest('.music')) {removeEventListener('pointerdown',first,true); removeEventListener('keydown',first,true);} },true);
+  addEventListener('pointerdown',first,true); addEventListener('keydown',first,true);
+  addEventListener('keydown',e=>{
+    if(e.key==='m'||e.key==='M'||e.key==='ؤ'){ toggle(); }
+    else if((e.key==='+'||e.key==='=')&&on){ vol=Math.min(1.5,vol+.15); fadeTo(vol,.4) }
+    else if((e.key==='-'||e.key==='_')&&on){ vol=Math.max(.1,vol-.15); fadeTo(vol,.4) }
+  });
 })();
 </script>
 </body>
