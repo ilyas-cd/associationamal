@@ -55,6 +55,7 @@ class TL:
         self.amb = []    # ambience events (file, ss, at, dur, gain)
         self.sfx = []    # (name, at, gain)
         self.sections = []
+        self.vo = []
         self.t = 0.0
 
     def shot(self, kind, dur, **kw):
@@ -157,6 +158,13 @@ def center_png(l1=None, l2=None, l3=None, s1=70, s2=120, y=560, gold2=False, ltr
     return png(d, "center")
 
 
+def word_png(word):
+    def d(c):
+        f = F("x", 150)
+        T.soft_shadow_line(c, word, f, cx=W / 2, baseline=H // 2 + 60, opacity=0.9, blur=24, fill=GOLD + (255,))
+    return png(d, "word")
+
+
 def number_png(num, label):
     def d(c):
         dim = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -216,8 +224,16 @@ def build_timeline():
         kind = "ely" if who == "elyoubi" else "h"
         tl.shot(kind, dur, src=src, ss=ss, grade="dark", zoom=(1.04, 1.10), fade=(0.35, 0.25))
         for (t0, t1, text) in subs:
-            tl.txt.append((sub_png(text, big=big), e["at"] + t0 - ss, e["at"] + t1 - ss))
-        tl.shot("black", tail)
+            tl.txt.append((sub_png(text, big=big), e["at"] + t0 - ss, min(e["at"] + t1 - ss, tl.t)))
+        if echo:
+            w0, w1 = echo
+            word = subs[-1][2].replace("…", "").replace("«", "").replace("»", "").split()[-1]
+            ta = tl.t
+            tl.shot("slowmo", tail, src=src, ss=round(w0 - 0.12, 3), span=round(w1 - w0 + 0.32, 3), ely=(who == "elyoubi"),
+                    grade="dark", zoom=(1.10, 1.16), fade=(0, 0.6))
+            tl.txt.append((word_png(word), ta + 0.05, ta + tail - 0.15))
+        else:
+            tl.shot("black", tail)
 
     cold("amina", IV["amina"], 93.6, 3.7, [(93.6, 97.3, "كانو الوليدات كيقولو ليا: «واش نتي ماما؟»")], None, tail=0.5)
     cold("amina", IV["amina"], 102.7, 2.6, [(102.7, 105.3, "صراحة… حاجة صعيبة بزاف")], (104.65, 105.1))
@@ -247,8 +263,9 @@ def build_timeline():
     tl.shot("h", 3.2, src=B("IMG_4351"), ss=0.05, grade="beach", zoom=(1.04, 1.0))
     tl.shot("h", 6.0, src=B("IMG_4356"), ss=0.0, grade="beach", zoom=(1.0, 1.06), fade=(0, 0.8))
     tl.txt.append((center_png("هناك حكايات…", "لا تبدأ بالكلام", s1=64, s2=96, y=560), t0 + 1.4, t0 + 6.0))
-    tl.txt.append((center_png(None, "03 . 02 . 2025", s2=110, y=600, ltr2=True), t0 + 12.0, t0 + 15.6))
-    tl.txt.append((center_png("في البداية…", "كنا مجرد حلم", s1=64, s2=96, y=560), t0 + 20.0, t0 + 25.2))
+    tl.txt.append((center_png(None, "03 . 02 . 2025", s2=110, y=600, ltr2=True), t0 + 8.0, t0 + 11.8))
+    tl.txt.append((center_png("في البداية…", "كنا مجرد حلم", s1=64, s2=96, y=560), t0 + 21.0, t0 + 25.2))
+    tl.vo.append(dict(ss=0.0, dur=16.3, at=t0 + 8.0))
     for nm, ss, at, dur in [("IMG_4349", 0, 0, 5.7), ("IMG_4350", 0.1, 5.7, 5.4), ("IMG_4352", 0.1, 11.1, 5.4),
                             ("IMG_4351", 0.05, 16.5, 3.2), ("IMG_4356", 0, 19.7, 6.0)]:
         tl.amb.append(dict(file=B(nm), ss=ss, at=t0 + at, dur=dur, gain=1.6, fade=0.4))
@@ -331,6 +348,7 @@ def build_timeline():
             ("+80", "متطوع", [(O(14), 65), (O(0), 69), (O(8), 57)]),
             ("+15", "شريك", [(O(9), 9), (O(12), 57), (O(14), 97)])]
     tl.sfx.append(("riser.wav", tl.t - 1.6, 0.45))
+    tl.vo.append(dict(ss=16.6, dur=9.1, at=tl.t + 0.3))
     for i, (n, lab, srcs) in enumerate(nums):
         tl.txt.append((number_png(n, lab), tl.t + 0.15, tl.t + 2.45))
         tl.sfx.append(("impact.wav" if i in (0, 3) else "pop_low.wav", tl.t + 0.15, 0.55))
@@ -342,8 +360,9 @@ def build_timeline():
     # ---------------- G. the new era
     tl.section("newera")
     t0 = tl.t
-    tl.shot("vert", 4.6, src=O(14), ss=9, grade="warm", zoom=(1.0, 1.06), fade=(0.8, 0), dim=0.6)
-    tl.txt.append((center_png("05 . 11 . 2026", "العهد الجديد", s1=60, s2=130, y=600, gold2=True, ltr1=True), t0 + 0.6, t0 + 4.4))
+    tl.shot("vert", 7.0, src=O(14), ss=8, grade="warm", zoom=(1.0, 1.07), fade=(0.8, 0), dim=0.6)
+    tl.txt.append((center_png("05 . 11 . 2026", "العهد الجديد", s1=60, s2=130, y=600, gold2=True, ltr1=True), t0 + 0.6, t0 + 6.7))
+    tl.vo.append(dict(ss=26.0, dur=6.5, at=t0 + 0.4))
     tl.sfx.append(("shimmer.wav", t0 + 0.6, 0.35))
     e = tl.dialog("amina", IVX, 15.6, 7.4, subs=[
         (15.6, 20.5, "العهد الجديد… عهد جديد، طاقة جديدة، شباب جداد"), (20.5, 23.0, "بزاف ديال الحوايج الجديدة… ومفاجآت")])
@@ -367,10 +386,13 @@ def build_timeline():
     tl.section("final")
     t0 = tl.t
     tl.shot("h", 7.8, src=B("IMG_4357"), ss=0.0, grade="beach", zoom=(1.0, 1.06), fade=(1.0, 0))
+    tl.shot("h", 4.4, src=B("IMG_4356"), ss=1.5, grade="beach", zoom=(1.0, 1.04))
     tl.shot("h", 4.5, src=B("IMG_4354"), ss=0.0, grade="beach", zoom=(1.0, 1.04))
-    tl.txt.append((center_png("… ومن هنا", "نبدأ من جديد", s1=64, s2=110, y=560), t0 + 2.0, t0 + 7.4))
+    tl.txt.append((center_png("… ومن هنا", "نبدأ من جديد", s1=64, s2=110, y=560), t0 + 10.7, t0 + 16.5))
+    tl.vo.append(dict(ss=32.7, dur=13.3, at=t0 + 0.8))
     tl.amb.append(dict(file=B("IMG_4357"), ss=0, at=t0, dur=7.8, gain=1.6, fade=0.6))
-    tl.amb.append(dict(file=B("IMG_4354"), ss=0, at=t0 + 7.8, dur=4.5, gain=1.6, fade=0.6))
+    tl.amb.append(dict(file=B("IMG_4356"), ss=1.5, at=t0 + 7.8, dur=4.4, gain=1.6, fade=0.6))
+    tl.amb.append(dict(file=B("IMG_4354"), ss=0, at=t0 + 12.2, dur=4.5, gain=1.6, fade=0.6))
     t1 = tl.t
     tl.shot("black", 9.0)
     tl.txt.append((endcard_png(), t1 + 0.8, t1 + 8.6))
@@ -428,6 +450,11 @@ def render_shot(i, s):
         else:
             base += f"scale={W}:{H}:flags=lanczos"
         fc = base + post + "[v]"
+    elif k == "slowmo":
+        k_ = dur / s["span"]
+        inputs = ["-ss", str(s["ss"]), "-t", str(s["span"] + 0.1), "-i", s["src"]]
+        geo = (f"crop=1080:608:0:190,scale={W}:{H}:flags=lanczos" if s.get("ely") else f"scale={W}:{H}:flags=lanczos")
+        fc = f"[0:v]setpts={k_:.4f}*(PTS-STARTPTS),fps={FPS},{geo},tpad=stop_mode=clone:stop_duration=2" + post + "[v]"
     elif k == "still_blur":
         inputs = ["-ss", str(s["ss"]), "-t", str(dur + 0.2), "-i", s["src"]]
         fc = f"[0:v]fps={FPS},scale={W}:{H},gblur=sigma=6" + post + "[v]"
@@ -460,7 +487,7 @@ def main():
     tl = build_timeline()
     total = tl.t
     print(f"timeline {total:.1f}s, {len(tl.v)} shots, {len(tl.a)} dialogs, {len(tl.txt)} texts")
-    json.dump(dict(total=total, v=tl.v, a=tl.a, amb=tl.amb, sfx=tl.sfx, sections=tl.sections,
+    json.dump(dict(total=total, v=tl.v, a=tl.a, vo=tl.vo, amb=tl.amb, sfx=tl.sfx, sections=tl.sections,
                    txt=[(os.path.basename(p), a, b) for p, a, b in tl.txt]),
               open(os.path.join(OUT, "timeline.json"), "w"), ensure_ascii=False, indent=1)
     if "--only-timeline" in sys_argv:
@@ -474,6 +501,9 @@ def main():
     base = os.path.join(OUT, "base.mp4")
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", os.path.join(OUT, "concat.txt"),
                     "-c", "copy", base], check=True)
+    if "--no-text" in sys_argv:
+        print("base ready")
+        return
     # text overlay pass (batched to keep the graph small)
     cur = base
     batch = 12

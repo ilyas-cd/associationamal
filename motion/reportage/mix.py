@@ -69,13 +69,16 @@ vad = np.zeros(N, np.float32)
 VOICE_AF = "highpass=f=85,lowpass=f=11000,afftdn=nf=-28:nr=14:tn=1,equalizer=f=220:t=q:w=1.2:g=-2,equalizer=f=3000:t=q:w=1.4:g=2.5,deesser=i=0.25,acompressor=threshold=-26dB:ratio=3:attack=6:release=160"
 TARGET = 10 ** (-19 / 20)
 
+starts = sorted(ev["at"] for ev in TL["a"])
 for e in TL["a"]:
-    x = load(e["src"], e["ss"], e["dur"] + (0.4 if e.get("echo") else 0.0), VOICE_AF)
+    nxt = min([t for t in starts if t > e["at"] + 0.01], default=1e9)
+    extra = 0.0 if e.get("echo") else max(0.0, min(0.5, nxt - (e["at"] + e["dur"]) - 0.05))
+    x = load(e["src"], e["ss"], e["dur"] + (0.6 if e.get("echo") else extra), VOICE_AF)
     x *= TARGET / voiced_rms(x)
     at = int(e["at"] * SR)
     if e.get("echo"):
         w0, w1 = e["echo"]
-        cut = int((w1 - e["ss"] + 0.06) * SR)
+        cut = int((w1 - e["ss"] + 0.28) * SR)
         word = x[int((w0 - e["ss"]) * SR):min(len(x), cut)].copy()
         dry = fade(x[:cut].copy(), 0.03, 0.09)
         L = len(dry)
@@ -98,11 +101,25 @@ for e in TL["a"]:
         e1 = min(N, s0 + len(tl2))
         dlg[s0:e1] += tl2[:e1 - s0]
     else:
-        x = fade(x, 0.04, 0.12)
+        x = fade(x, 0.04, 0.25 if extra > 0.2 else 0.12)
         e1 = min(N, at + len(x))
         dlg[at:e1, 0] += x[:e1 - at]
         dlg[at:e1, 1] += x[:e1 - at]
         vad[at:e1] = 1
+# narrator voice-over
+VO_SRC = os.path.join(ROOT, "input", "reportage_work", "vo", "rec48.wav")
+VO_AF = "highpass=f=80,lowpass=f=12000,afftdn=nf=-30:nr=10,equalizer=f=180:t=q:w=1:g=2,equalizer=f=3500:t=q:w=1.4:g=2,deesser=i=0.3,acompressor=threshold=-24dB:ratio=3:attack=8:release=200"
+for v in TL.get("vo", []):
+    x = load(VO_SRC, v["ss"], v["dur"], VO_AF)
+    x *= (10 ** (-18 / 20)) / voiced_rms(x)
+    x = fade(x, 0.08, 0.4)
+    st = np.stack([x, x], 1)
+    st[:, 0] = reverb(st[:, 0], 0.18, 1.1)
+    st[:, 1] = reverb(st[:, 1], 0.18, 1.15)
+    at = int(v["at"] * SR)
+    e1 = min(N, at + len(st))
+    dlg[at:e1] += st[:e1 - at]
+    vad[at:e1] = 1
 # a touch of room on all dialog
 for ch in range(2):
     dlg[:, ch] = reverb(dlg[:, ch], 0.08, 0.8)
