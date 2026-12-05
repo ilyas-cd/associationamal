@@ -702,7 +702,7 @@ setTimeout(()=>{ if(cur<0) go(start) },1500);
    Starts softly on the first click / key press. M = on/off,  + / - = volume. */
 (()=>{
   const btn=document.getElementById('music'), label=document.getElementById('mlabel');
-  let ctx,master,bus,bellIn,on=false,vol=.7,next=0,step=0,timer=null,wanted=true;
+  let ctx,master,bus,bellIn,on=false,vol=1.6,next=0,step=0,timer=null,wanted=true;
   const hz=m=>440*Math.pow(2,(m-69)/12);
   const CHORDS=[[50,57,61,64],[47,54,57,62],[43,50,54,59],[45,52,57,61]];   // Dmaj7 · Bm9 · Gmaj7 · A6
   const BELLS=[62,64,66,69,71,74,76,78,81];                                  // D major pentatonic
@@ -716,8 +716,11 @@ setTimeout(()=>{ if(cur<0) go(start) },1500);
   function init(){
     ctx=new (window.AudioContext||window.webkitAudioContext)();
     master=ctx.createGain(); master.gain.value=0;
-    const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-24; comp.ratio.value=3;
-    master.connect(comp); comp.connect(ctx.destination);
+    const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-18; comp.ratio.value=6; comp.attack.value=.01; comp.release.value=.4;
+    const makeup=ctx.createGain(); makeup.gain.value=1.6;
+    const lim=ctx.createDynamicsCompressor(); lim.threshold.value=-4; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=.002; lim.release.value=.15;
+    const out=ctx.createGain(); out.gain.value=.9;
+    master.connect(comp); comp.connect(makeup); makeup.connect(lim); lim.connect(out); out.connect(ctx.destination);
     bus=ctx.createGain();
     const dry=ctx.createGain(); dry.gain.value=.55;
     const rev=ctx.createConvolver(); rev.buffer=impulse(6,2.8);
@@ -732,7 +735,7 @@ setTimeout(()=>{ if(cur<0) go(start) },1500);
   function pad(notes,t){
     const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=.4;
     lp.frequency.setValueAtTime(500,t); lp.frequency.linearRampToValueAtTime(1100,t+BAR*.6); lp.frequency.linearRampToValueAtTime(600,t+BAR+3);
-    const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.05,t+3); g.gain.setValueAtTime(.05,t+BAR-1); g.gain.linearRampToValueAtTime(0,t+BAR+4);
+    const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.11,t+3); g.gain.setValueAtTime(.11,t+BAR-1); g.gain.linearRampToValueAtTime(0,t+BAR+4);
     lp.connect(g); g.connect(bus);
     notes.forEach(n=>[-7,7].forEach((det,k)=>{
       const o=ctx.createOscillator(); o.type=k?'sine':'triangle'; o.frequency.value=hz(n); o.detune.value=det;
@@ -740,7 +743,7 @@ setTimeout(()=>{ if(cur<0) go(start) },1500);
     }));
     // soft bass
     const b=ctx.createOscillator(), bg=ctx.createGain(); b.type='sine'; b.frequency.value=hz(notes[0]-12);
-    bg.gain.setValueAtTime(0,t); bg.gain.linearRampToValueAtTime(.07,t+2); bg.gain.linearRampToValueAtTime(0,t+BAR+2);
+    bg.gain.setValueAtTime(0,t); bg.gain.linearRampToValueAtTime(.16,t+2); bg.gain.linearRampToValueAtTime(0,t+BAR+2);
     b.connect(bg); bg.connect(bus); b.start(t); b.stop(t+BAR+2.5);
   }
   function bell(n,t,amp){
@@ -758,7 +761,7 @@ setTimeout(()=>{ if(cur<0) go(start) },1500);
       const count=2+Math.floor(Math.random()*3);
       for(let i=0;i<count;i++){
         const n=BELLS[Math.floor(Math.random()*BELLS.length)];
-        bell(n,next+1+Math.random()*(BAR-2),.025+Math.random()*.02);
+        bell(n,next+1+Math.random()*(BAR-2),.07+Math.random()*.04);
       }
       next+=BAR; step++;
     }
@@ -768,7 +771,7 @@ setTimeout(()=>{ if(cur<0) go(start) },1500);
     if(!ctx) init();
     ctx.resume(); if(next<ctx.currentTime) next=ctx.currentTime+.1;
     schedule(); clearInterval(timer); timer=setInterval(schedule,1000);
-    fadeTo(vol,4); on=true; btn.classList.add('on'); label.textContent='إيقاف الموسيقى';
+    fadeTo(vol,2.5); on=true; btn.classList.add('on'); label.textContent='إيقاف الموسيقى';
   }
   function stop(){
     if(!ctx) return; fadeTo(0,2); on=false; btn.classList.remove('on'); label.textContent='موسيقى';
@@ -782,8 +785,8 @@ setTimeout(()=>{ if(cur<0) go(start) },1500);
   addEventListener('pointerdown',first,true); addEventListener('keydown',first,true);
   addEventListener('keydown',e=>{
     if(e.key==='m'||e.key==='M'||e.key==='ؤ'){ toggle(); }
-    else if((e.key==='+'||e.key==='=')&&on){ vol=Math.min(1.5,vol+.15); fadeTo(vol,.4) }
-    else if((e.key==='-'||e.key==='_')&&on){ vol=Math.max(.1,vol-.15); fadeTo(vol,.4) }
+    else if((e.key==='+'||e.key==='=')&&on){ vol=Math.min(3,vol+.3); fadeTo(vol,.4) }
+    else if((e.key==='-'||e.key==='_')&&on){ vol=Math.max(.2,vol-.3); fadeTo(vol,.4) }
   });
 })();
 </script>
