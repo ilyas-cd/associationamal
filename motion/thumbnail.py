@@ -29,29 +29,31 @@ def font(name, size):
     return ImageFont.truetype(os.path.join(FONTS, name), size, layout_engine=ImageFont.Layout.RAQM)
 
 
-def draw_line(canvas, text, f, cx=None, right=None, baseline=0, fill=(255, 255, 255, 255)):
+def draw_line(canvas, text, f, cx=None, right=None, baseline=0, fill=(255, 255, 255, 255), ltr=False):
     """Draw RTL text with its ink box centred on cx (or ending at `right`), on a baseline. Returns ink bbox."""
     tmp = Image.new("L", (CW, 1400))
-    ImageDraw.Draw(tmp).text((200, 900), text, font=f, fill=255, direction="rtl", language="ar", anchor="ls")
+    kw = {} if ltr else dict(direction="rtl", language="ar")
+    ImageDraw.Draw(tmp).text((200, 900), text, font=f, fill=255, anchor="ls", **kw)
     b = tmp.getbbox()
     w = b[2] - b[0]
     x0 = (cx - w / 2) if cx is not None else (right - w)
     dx = x0 - b[0]
     layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    ImageDraw.Draw(layer).text((200 + dx, baseline), text, font=f, fill=fill, direction="rtl", language="ar", anchor="ls")
+    ImageDraw.Draw(layer).text((200 + dx, baseline), text, font=f, fill=fill, anchor="ls", **kw)
     canvas.alpha_composite(layer)
     return (x0, baseline - (900 - b[1]), x0 + w, baseline + (b[3] - 900))
 
 
 def soft_shadow_line(canvas, text, f, opacity=0.38, blur=16, **kw):
     """Very soft dark halo under white text: invisible on dark photos, keeps text readable on light ones."""
+    fill = kw.pop("fill", (255, 255, 255, 255))
     layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
     box = draw_line(layer, text, f, fill=(0, 0, 0, 255), **kw)
     a = layer.split()[3].filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(blur))
     sh = Image.new("RGBA", canvas.size, (10, 20, 35, 0))
     sh.putalpha(a.point(lambda v: int(v * opacity)))
     canvas.alpha_composite(sh)
-    return draw_line(canvas, text, f, **kw)
+    return draw_line(canvas, text, f, fill=fill, **kw)
 
 
 def brush_bar(w, h, seed=4):
