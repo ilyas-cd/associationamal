@@ -234,7 +234,7 @@ def build_timeline():
     # ---------------- B. title
     tl.section("title")
     t0 = tl.t
-    tl.shot("still_blur", 6.5, src=B("IMG_4357"), ss=3.0, grade="beach", zoom=(1.0, 1.06), fade=(1.2, 1.0), dim=0.55)
+    tl.shot("still_blur", 6.5, src=B("IMG_4357"), ss=0.6, grade="beach", zoom=(1.0, 1.06), fade=(1.2, 1.0), dim=0.55)
     tl.txt.append((title_png(), t0 + 0.6, t0 + 6.2))
     tl.sfx += [("impact.wav", t0 + 0.6, 0.8), ("shimmer.wav", t0 + 0.9, 0.35)]
 
