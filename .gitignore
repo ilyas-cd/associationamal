@@ -3,3 +3,5 @@ input/*.wav
 motion/out/
 __pycache__/
 thumbnail/*.png
+input/reportage/
+input/reportage_work/
