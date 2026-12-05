@@ -316,7 +316,7 @@ done(sl, a)
 # ================================================================ 7 · NUMBERS  (edit the values here)
 sl = new_slide(6); a = Anim(sl); corner_logo(sl)
 head(sl, "أثرنا على أرض الواقع", B, [("الأرقام ", INK), ("تتكلّم", B)])
-nums = [("+1,200", "مستفيد", "من أنشطتنا", G, 0.86), ("+45", "مبادرة", "منذ التأسيس", R, 0.75),
+nums = [("+3,172", "مستفيد", "من أنشطتنا", G, 0.86), ("+45", "مبادرة", "منذ التأسيس", R, 0.75),
         ("+80", "متطوّع", "وأنتم الآن منهم", B, 0.66), ("+15", "شريك", "مؤسسات صديقة", O, 0.55)]
 for i, (n, h3, p, c, frac) in enumerate(nums):
     x = x0 + (3 - i) * (cw + gap)
@@ -344,17 +344,17 @@ n2 = shape(sl, MSO_SHAPE.ROUNDED_RECTANGLE, cx - 3.6, 3.6, 7.2, 1.05, fill=B, ad
 text(sl, 0, 0, 0, 0, [[("المكتب المسيّر", "FFFFFF")], [("الرئيس · نائبه · الكاتب العام · أمين المال · المستشارون", "FFFFFF")]], size=16, bold=True, align="ctr", anchor="ctr", spacing=1.2, shape_obj=n2)
 n2.text_frame.paragraphs[0].runs[0].font.size = Pt(22)
 v2 = shape(sl, MSO_SHAPE.RECTANGLE, cx - 0.025, 4.65, 0.05, 0.25, fill=INK)
-coms = [("لجنة الأنشطة", "التخطيط والتنفيذ", G), ("لجنة التواصل", "الإعلام والتصميم", R),
-        ("لجنة الشراكات", "الموارد والشركاء", B), ("لجنة اللوجستيك", "التجهيز والتنظيم", O)]
+coms = [("لجنة التواصل", "التواصل الداخلي والخارجي", G), ("لجنة المحاسبة والمالية", "الميزانية والتقارير المالية", R),
+        ("لجنة الأنشطة والتنظيم", "التخطيط والتنفيذ", B), ("لجنة الميديا", "التصوير والتصميم والنشر", O)]
 xs = [x0 + (3 - i) * (cw + gap) + cw / 2 for i in range(4)]
 hl = shape(sl, MSO_SHAPE.RECTANGLE, xs[3], 4.88, xs[0] - xs[3], 0.05, fill=INK)
 a.add(n1, "zoom", 500).add(v1, "wipe", 900, 400).add(n2, "zoom", 1100).add(v2, "wipe", 1500, 400).add(hl, "fade", 1700, 600)
 for i, (h3, p, c) in enumerate(coms):
     vv = shape(sl, MSO_SHAPE.RECTANGLE, xs[i] - 0.025, 4.9, 0.05, 0.35, fill=INK)
-    nd = shape(sl, MSO_SHAPE.ROUNDED_RECTANGLE, xs[i] - 1.3, 5.25, 2.6, 1.05, fill="FFFFFF", line=LINE, adj=0.15); shadow(nd)
+    nd = shape(sl, MSO_SHAPE.ROUNDED_RECTANGLE, xs[i] - 1.45, 5.25, 2.9, 1.05, fill="FFFFFF", line=LINE, adj=0.15); shadow(nd)
     top = shape(sl, MSO_SHAPE.RECTANGLE, xs[i] - 1.1, 5.25, 2.2, 0.08, fill=c)
-    tt = text(sl, xs[i] - 1.3, 5.4, 2.6, 0.45, h3, size=20, bold=True, color=OD if c == O else c, align="ctr")
-    pp = text(sl, xs[i] - 1.3, 5.85, 2.6, 0.4, p, size=16, color=TXT, align="ctr")
+    tt = text(sl, xs[i] - 1.45, 5.4, 2.9, 0.45, h3, size=18, bold=True, color=OD if c == O else c, align="ctr")
+    pp = text(sl, xs[i] - 1.45, 5.85, 2.9, 0.4, p, size=15, color=TXT, align="ctr")
     d0 = 1900 + i * 150
     a.add(vv, "wipe", d0, 300).add(nd, "rise", d0 + 100).add(top, "wipe", d0 + 200, 400).add(tt, "rise", d0 + 200).add(pp, "rise", d0 + 250)
 done(sl, a)

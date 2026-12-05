@@ -179,8 +179,10 @@ h1,h2,h3,h4,p{margin:0}
 .slide.active:not(.leaving) .hl{animation:gx .9s var(--out) both;animation-delay:var(--dl)}
 .row{display:flex;justify-content:space-between;width:100%;gap:calc(var(--u)*2)}
 .col{display:flex;flex-direction:column;align-items:center;flex:1}
-.node.com{background:#fff;border:1px solid var(--line);border-top:6px solid var(--c);min-width:calc(var(--u)*18);padding:calc(var(--u)*.9) calc(var(--u)*1.6);box-shadow:0 20px 40px -24px rgba(0,0,0,.3)}
-.node.com h4{font-size:calc(var(--u)*2);color:var(--c)}
+.node.com{background:#fff;border:1px solid var(--line);border-top:6px solid var(--c);min-width:calc(var(--u)*18);padding:calc(var(--u)*.8) calc(var(--u)*1.2);box-shadow:0 20px 40px -24px rgba(0,0,0,.3)}
+.node.com h4{font-size:calc(var(--u)*1.6);color:var(--c);white-space:nowrap}
+.node.com span{font-size:calc(var(--u)*1.4);white-space:nowrap}
+.row .col{min-width:0}
 .node.com span{color:var(--txt)}
 
 /* ---------- S8 journey ---------- */
@@ -385,7 +387,7 @@ h1,h2,h3,h4,p{margin:0}
     <div class="nums">
       <div class="ntile" data-m="v1" style="--c:var(--g);--off:60">
         <svg class="prog" viewBox="0 0 160 160"><circle class="bgc" cx="80" cy="80" r="70"/><circle class="fg" cx="80" cy="80" r="70"/></svg>
-        <div class="val-n">+<span class="count" data-to="1200">0</span></div>
+        <div class="val-n">+<span class="count" data-to="3172">0</span></div>
         <h3 class="r">مستفيد</h3><p class="r">من أنشطتنا</p></div>
       <div class="ntile" data-m="v2" style="--c:var(--r);--off:110">
         <svg class="prog" viewBox="0 0 160 160"><circle class="bgc" cx="80" cy="80" r="70"/><circle class="fg" cx="80" cy="80" r="70"/></svg>
@@ -416,10 +418,10 @@ h1,h2,h3,h4,p{margin:0}
       <div class="vl" style="--dl:1.4s"></div>
       <div class="hl" style="--dl:1.6s;width:76%"></div>
       <div class="row">
-        <div class="col"><div class="vl" style="--dl:2s;height:calc(var(--u)*2.6)"></div><div class="node com r flip" style="--c:var(--g);--base:2.1s"><h4>لجنة الأنشطة</h4><span>التخطيط والتنفيذ</span></div></div>
-        <div class="col"><div class="vl" style="--dl:2s;height:calc(var(--u)*2.6)"></div><div class="node com r flip" style="--c:var(--r);--base:2.1s"><h4>لجنة التواصل</h4><span>الإعلام والتصميم</span></div></div>
-        <div class="col"><div class="vl" style="--dl:2s;height:calc(var(--u)*2.6)"></div><div class="node com r flip" style="--c:var(--b);--base:2.1s"><h4>لجنة الشراكات</h4><span>الموارد والشركاء</span></div></div>
-        <div class="col"><div class="vl" style="--dl:2s;height:calc(var(--u)*2.6)"></div><div class="node com r flip" style="--c:#c96a00;--base:2.1s"><h4>لجنة اللوجستيك</h4><span>التجهيز والتنظيم</span></div></div>
+        <div class="col"><div class="vl" style="--dl:2s;height:calc(var(--u)*2.6)"></div><div class="node com r flip" style="--c:var(--g);--base:2.1s"><h4>لجنة التواصل</h4><span>التواصل الداخلي والخارجي</span></div></div>
+        <div class="col"><div class="vl" style="--dl:2s;height:calc(var(--u)*2.6)"></div><div class="node com r flip" style="--c:var(--r);--base:2.1s"><h4>لجنة المحاسبة والمالية</h4><span>الميزانية والتقارير المالية</span></div></div>
+        <div class="col"><div class="vl" style="--dl:2s;height:calc(var(--u)*2.6)"></div><div class="node com r flip" style="--c:var(--b);--base:2.1s"><h4>لجنة الأنشطة والتنظيم</h4><span>التخطيط والتنفيذ</span></div></div>
+        <div class="col"><div class="vl" style="--dl:2s;height:calc(var(--u)*2.6)"></div><div class="node com r flip" style="--c:#c96a00;--base:2.1s"><h4>لجنة الميديا</h4><span>التصوير والتصميم والنشر</span></div></div>
       </div>
     </div>
   </section>
