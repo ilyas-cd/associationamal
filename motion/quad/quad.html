@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-w300.ttf"); font-weight: 300; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-w500.ttf"); font-weight: 500; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-ExtraBold.ttf"); font-weight: 800; }
+:root { --gold: #f2b33d; --blue: #1e84c4; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1350px; overflow: hidden; background: #000; }
+body { font-family: "Tajawal"; color: #fff; }
+#stage { position: absolute; inset: 0; overflow: hidden; }
+#world { position: absolute; inset: 0; }
+svg#scene { position: absolute; inset: 0; width: 1080px; height: 1350px; }
+.abs { position: absolute; }
+
+.mark { left: 52px; top: 46px; width: 74px; }
+.badge { right: 52px; top: 58px; padding: 10px 24px; border-radius: 40px; font-size: 24px; font-weight: 700;
+  background: rgba(10,20,34,.55); border: 2px solid var(--gold); color: var(--gold); display: flex; gap: 10px; align-items: center; backdrop-filter: blur(4px); }
+.badge svg { width: 26px; height: 26px; }
+.kicker { left: 0; right: 0; top: 128px; text-align: center; font-size: 36px; font-weight: 300; letter-spacing: 1px; text-shadow: 0 3px 14px rgba(0,0,0,.5); }
+.title { left: 0; right: 0; top: 160px; text-align: center; }
+.title .t { display: inline-block; font-size: 138px; font-weight: 800; line-height: 1.2; padding-top: 14px;
+  background: linear-gradient(180deg, #ffe08a 0%, #f6be45 45%, #cf8a12 100%); -webkit-background-clip: text; color: transparent;
+  filter: drop-shadow(0 6px 18px rgba(0,0,0,.55)); position: relative; }
+.shine { position: absolute; inset: 0; -webkit-background-clip: text; color: transparent; pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.95) 50%, transparent 60%); background-size: 300% 100%; }
+.uline { left: 50%; top: 352px; height: 12px; border-radius: 8px; background: var(--blue); width: 560px; margin-left: -280px; box-shadow: 0 4px 14px rgba(30,132,196,.45); }
+.sub { left: 0; right: 0; top: 384px; text-align: center; font-size: 31px; font-weight: 700; letter-spacing: .5px; text-shadow: 0 3px 14px rgba(0,0,0,.6); }
+.sub b { color: var(--gold); font-weight: 800; }
+
+/* route */
+.route { left: 40px; right: 40px; top: 742px; height: 150px; }
+.node { position: absolute; top: 0; width: 230px; text-align: center; }
+.node .ic { width: 84px; height: 84px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 35%, #1d3550, #0c1828); border: 3px solid var(--gold); box-shadow: 0 0 0 7px rgba(12,24,40,.9), 0 8px 24px rgba(0,0,0,.5); }
+.node .ic svg { width: 46px; height: 46px; }
+.node h4 { margin-top: 12px; font-size: 25px; font-weight: 800; }
+.node p { font-size: 19px; color: #c8d3dc; margin-top: 2px; }
+svg#routeLine { position: absolute; left: 0; top: 0; width: 1000px; height: 100px; overflow: visible; }
+
+/* food */
+.food { left: 60px; right: 60px; top: 912px; height: 92px; border-radius: 24px; display: flex; align-items: center; gap: 20px; padding: 0 26px;
+  background: linear-gradient(90deg, rgba(242,179,61,.16), rgba(242,179,61,.05)); border: 2px solid rgba(242,179,61,.55); }
+.food svg { width: 58px; height: 58px; flex: none; }
+.food .h { font-size: 26px; font-weight: 800; color: var(--gold); }
+.food .d { font-size: 22px; font-weight: 500; color: #eef2f5; margin-top: 2px; }
+
+/* prices */
+.prices { left: 60px; right: 60px; top: 1024px; height: 176px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.pc { position: relative; border-radius: 24px; padding: 16px 20px 14px; text-align: center; background: rgba(12,24,40,.82); border: 2px solid rgba(255,255,255,.14); overflow: visible; }
+.pc .l { font-size: 23px; font-weight: 700; color: #dfe7ee; }
+.pc .p { font-size: 70px; font-weight: 800; line-height: 1.1; margin-top: 4px; direction: rtl; }
+.pc .p small { font-size: 26px; font-weight: 700; margin-right: 6px; }
+.pc .s { font-size: 18.5px; color: #b9c6d1; margin-top: 2px; }
+.pc.duo { border-color: var(--gold); background: linear-gradient(180deg, rgba(242,179,61,.20), rgba(12,24,40,.85) 70%); box-shadow: 0 0 34px rgba(242,179,61,.25); }
+.pc.duo .p { color: var(--gold); }
+.ribbon { position: absolute; top: -20px; left: 18px; background: linear-gradient(180deg, #ffd56a, #e39a17); color: #1a1205; font-weight: 800; font-size: 21px;
+  padding: 6px 16px; border-radius: 30px; box-shadow: 0 6px 16px rgba(0,0,0,.4); transform-origin: 50% 50%; }
+
+/* cta */
+.cta { left: 0; right: 0; top: 1222px; display: flex; justify-content: center; align-items: center; gap: 26px; }
+.btn { background: linear-gradient(180deg, #ffd56a, #e39a17); color: #1a1205; font-weight: 800; font-size: 32px; padding: 14px 44px; border-radius: 50px;
+  box-shadow: 0 10px 28px rgba(242,179,61,.35); }
+.phone { font-size: 28px; font-weight: 700; direction: ltr; display: flex; align-items: center; gap: 10px; }
+.phone svg { width: 28px; height: 28px; }
+.foot { left: 0; right: 0; top: 1306px; text-align: center; font-size: 18px; color: #8fa0ae; font-weight: 500; }
+#flash { position: absolute; inset: 0; background: #fff3d6; opacity: 0; pointer-events: none; }
+#fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="world">
+  <svg id="scene" viewBox="0 0 1080 1350">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#06101f"/><stop offset=".22" stop-color="#0d2645"/><stop offset=".34" stop-color="#1f4675"/>
+        <stop offset=".41" stop-color="#6a5a6a"/><stop offset=".45" stop-color="#d08640"/><stop offset=".49" stop-color="#f6b049"/><stop offset=".53" stop-color="#ffd788"/>
+      </linearGradient>
+      <radialGradient id="sun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6d8"/><stop offset=".55" stop-color="#ffd37a"/><stop offset="1" stop-color="#f6a531"/></radialGradient>
+      <radialGradient id="sunglow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffcf6e" stop-opacity=".75"/><stop offset=".4" stop-color="#f6a531" stop-opacity=".28"/><stop offset="1" stop-color="#f6a531" stop-opacity="0"/></radialGradient>
+      <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1410"/><stop offset=".25" stop-color="#0d0d0f"/><stop offset="1" stop-color="#05080d"/></linearGradient>
+      <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5878"/><stop offset="1" stop-color="#26344d"/></linearGradient>
+      <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a33"/><stop offset="1" stop-color="#16161b"/></linearGradient>
+      <radialGradient id="dustg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e9b97a" stop-opacity=".85"/><stop offset=".6" stop-color="#b98a5a" stop-opacity=".35"/><stop offset="1" stop-color="#8a6a4a" stop-opacity="0"/></radialGradient>
+      <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+      <filter id="rim" x="-20%" y="-20%" width="140%" height="140%">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d"/>
+        <feFlood flood-color="#ffc25a"/><feComposite in2="d" operator="in" result="g"/>
+        <feGaussianBlur in="g" stdDeviation="2.5" result="gb"/>
+        <feMerge><feMergeNode in="gb"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <radialGradient id="beam" cx="0%" cy="50%" r="100%"><stop offset="0" stop-color="#fff7d0" stop-opacity=".9"/><stop offset="1" stop-color="#fff7d0" stop-opacity="0"/></radialGradient>
+      <!-- the quad: faces right in local coords, origin near the bottom centre -->
+      <g id="quad">
+        <path d="M-120,-74 L-200,-64" stroke="none"/>
+        <g fill="#07090c">
+          <path d="M-135,-38 C-132,-70 -105,-84 -75,-84 C-50,-84 -35,-73 -30,-60 L32,-60 C40,-76 58,-84 82,-84 C112,-84 134,-68 140,-40 L118,-38 C112,-56 100,-64 85,-64 C68,-64 56,-54 52,-38 L-42,-38 C-48,-54 -60,-64 -78,-64 C-95,-64 -108,-54 -114,-38 Z"/>
+          <path d="M-58,-84 C-40,-98 0,-100 25,-92 L28,-78 L-50,-76 Z"/>
+          <rect x="72" y="-96" width="58" height="9" rx="3"/>
+          <rect x="-150" y="-92" width="46" height="8" rx="3"/>
+          <path d="M-30,-60 L32,-60 L26,-32 L-26,-32 Z"/>
+        </g>
+        <g fill="none" stroke="#07090c" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M48,-86 L62,-124" stroke-width="9"/>
+          <path d="M50,-128 L76,-132" stroke-width="8"/>
+          <!-- rider -->
+          <path d="M-10,-104 L30,-150" stroke-width="30"/>
+          <path d="M28,-146 L66,-128" stroke-width="14"/>
+          <path d="M-8,-100 L36,-96 L30,-62" stroke-width="22"/>
+        </g>
+        <circle cx="42" cy="-172" r="22" fill="#07090c"/>
+        <path d="M50,-182 L68,-176 L66,-166 L52,-164 Z" fill="#1d2c3c"/>
+        <g class="wheel" data-cx="-78" data-cy="-30">
+          <circle cx="-78" cy="-30" r="40" fill="#07090c"/>
+          <circle cx="-78" cy="-30" r="40" fill="none" stroke="#07090c" stroke-width="9" stroke-dasharray="7 6"/>
+          <circle cx="-78" cy="-30" r="15" fill="#1b2430"/>
+          <path d="M-78,-45 L-78,-15 M-93,-30 L-63,-30" stroke="#2c3846" stroke-width="4"/>
+        </g>
+        <g class="wheel" data-cx="85" data-cy="-30">
+          <circle cx="85" cy="-30" r="40" fill="#07090c"/>
+          <circle cx="85" cy="-30" r="40" fill="none" stroke="#07090c" stroke-width="9" stroke-dasharray="7 6"/>
+          <circle cx="85" cy="-30" r="15" fill="#1b2430"/>
+          <path d="M85,-45 L85,-15 M70,-30 L100,-30" stroke="#2c3846" stroke-width="4"/>
+        </g>
+        <ellipse cx="138" cy="-64" rx="7" ry="9" fill="#fff3c4"/>
+      </g>
+    </defs>
+
+    <rect width="1080" height="1350" fill="url(#sky)"/>
+    <g id="stars"></g>
+    <circle id="sunGlow" cx="540" cy="640" r="430" fill="url(#sunglow)"/>
+    <circle id="sunDisc" cx="540" cy="640" r="158" fill="url(#sun)"/>
+    <g id="farHills"><path d="M0,640 C120,600 210,610 300,585 C400,560 470,600 560,590 C680,575 760,545 860,575 C950,600 1010,590 1080,580 C1180,566 1260,600 1400,585 L1400,700 L0,700 Z" fill="url(#far)"/></g>
+    <g id="midHills"><path d="M0,680 C160,650 260,665 380,655 C470,648 520,672 600,676 C700,682 820,640 940,652 C1010,660 1050,668 1080,664 C1180,650 1280,672 1400,660 L1400,760 L0,760 Z" fill="url(#mid)"/></g>
+    <g id="dustBack"></g>
+    <!-- the jump dune (crest on the right of the sun) -->
+    <g id="dune">
+      <path d="M0,712 C140,700 250,706 360,712 C470,718 560,700 640,690 C720,680 790,640 850,636 C905,634 930,672 1000,690 C1040,700 1060,704 1080,705 L1080,1350 L0,1350 Z" fill="url(#ground)"/>
+      <path d="M640,690 C720,680 790,640 850,636 C905,634 930,672 1000,690" fill="none" stroke="#f2a93b" stroke-opacity=".45" stroke-width="3"/>
+      <path d="M0,712 C140,700 250,706 360,712 C470,718 560,700 640,690" fill="none" stroke="#f2a93b" stroke-opacity=".3" stroke-width="2.5"/>
+    </g>
+    <g id="quad2wrap" opacity="0"><use href="#quad" id="quad2"/></g>
+    <g id="beamG" opacity="0"><path id="beamP" d="M0,0 L-320,-60 L-320,60 Z" fill="url(#beam)" opacity=".55"/></g>
+    <g id="quad1wrap" filter="url(#rim)"><use href="#quad" id="quad1"/></g>
+    <g id="dustFront"></g>
+  </svg>
+
+  <img class="abs mark" id="mark" src="../doctor_deck/assets/mark_white_clean.png" alt="">
+  <div class="abs badge" id="badge"><svg viewBox="0 0 24 24" fill="none" stroke="#f2b33d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.8 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>حصريًا لأعضاء الجمعية</div>
+  <div class="abs kicker" id="kicker">خرجة جماعية بالكواد</div>
+  <div class="abs title" id="title"><span class="t" id="titleT">مغامرة الكواد<span class="shine" id="shine">مغامرة الكواد</span></span></div>
+  <div class="abs uline" id="uline"></div>
+  <div class="abs sub" id="sub">جولة <b>·</b> أكل <b>·</b> لعب <b>·</b> ضحك… <b>ويوم ما يتنساش</b></div>
+
+  <div class="abs route" id="route">
+    <svg id="routeLine" viewBox="0 0 1000 100"><path id="routePath" d="M885,42 L115,42" fill="none" stroke="#f2b33d" stroke-width="4" stroke-dasharray="14 12" stroke-linecap="round"/></svg>
+    <div class="node" id="n1" style="right: 0;">
+      <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#f2b33d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="34" r="7"/><circle cx="37" cy="34" r="7"/><path d="M4 30c1-6 5-9 10-9h20c5 0 9 3 10 9"/><path d="M17 21l3-6h9l3 6M30 15l3-6h5"/></svg></div>
+      <h4>الانطلاق والجولة</h4><p>بالكواد وسط الطبيعة</p></div>
+    <div class="node" id="n2" style="right: 257px;">
+      <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#f2b33d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 32h36"/><path d="M9 32c0 5 6 8 15 8s15-3 15-8"/><path d="M12 31L24 12l12 19"/><circle cx="24" cy="10" r="2.5"/></svg></div>
+      <h4>مزرعة السعادة</h4><p>غداء على الطاجين</p></div>
+    <div class="node" id="n3" style="right: 513px;">
+      <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#f2b33d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="12" width="20" height="28" rx="4" transform="rotate(-12 16 26)"/><rect x="22" y="9" width="20" height="28" rx="4" transform="rotate(10 32 23)"/><circle cx="32" cy="22" r="2.6" fill="#f2b33d"/></svg></div>
+      <h4>ألعاب ومرح</h4><p>أونو · شطرنج · والمزيد</p></div>
+    <div class="node" id="n4" style="right: 770px;">
+      <div class="ic"><svg viewBox="0 0 48 48" fill="none" stroke="#f2b33d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 42V7"/><path d="M12 8h22l-5 7 5 7H12"/></svg></div>
+      <h4>العودة</h4><p>بذكريات ما تتنساش</p></div>
+  </div>
+
+  <div class="abs food" id="food">
+    <svg viewBox="0 0 48 48" fill="none" stroke="#f2b33d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 33h40"/><path d="M8 33c0 5 7 8 16 8s16-3 16-8"/><path d="M11 32L24 11l13 21"/><circle cx="24" cy="9" r="2.4"/><path d="M17 5c1-2 3-2 3 0M27 4c1-2 3-2 3 0" stroke-width="2"/></svg>
+    <div><div class="h">الغداء في «مزرعة السعادة»</div>
+      <div class="d">طاجين لحم بالخضر · سلطة · تحلية · مشروب</div></div>
+  </div>
+
+  <div class="abs prices" id="prices">
+    <div class="pc" id="pc1">
+      <div class="l">للشخص الواحد</div>
+      <div class="p"><span id="v1">280</span><small>درهم</small></div>
+      <div class="s">200 درهم الكواد + 80 درهم الأكل</div>
+    </div>
+    <div class="pc duo" id="pc2">
+      <div class="ribbon" id="ribbon">الأوفر 🔥</div>
+      <div class="l">عرض الثنائي · كواد لشخصين</div>
+      <div class="p"><span id="v2">205</span><small>درهم للشخص</small></div>
+      <div class="s">250 درهم الكواد + 160 درهم الأكل</div>
+    </div>
+  </div>
+
+  <div class="abs cta" id="cta">
+    <div class="btn" id="btn">سجّل مكانك الآن</div>
+    <div class="phone"><svg viewBox="0 0 24 24" fill="none" stroke="#f2b33d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>+212 605 295 050</div>
+  </div>
+  <div class="abs foot" id="foot">جمعية صناع الأمل · نشاط خاص بالأعضاء</div>
+ </div>
+ <div id="flash"></div>
+ <div id="fade"></div>
+</div>
+
+<script>
+// ---------- deterministic helpers ----------
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const ease = x => 1 - Math.pow(1 - x, 3);
+const easeIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+
+// stars
+const stars = [];
+for (let i = 0; i < 70; i++) {
+  const c = document.createElementNS(NS, "circle");
+  const x = rnd() * 1080, y = rnd() * 420, r = .6 + rnd() * 1.6;
+  c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", r); c.setAttribute("fill", "#fff");
+  $("stars").appendChild(c); stars.push({ c, ph: rnd() * 6.28, sp: 1 + rnd() * 2, a: .25 + rnd() * .6 });
+}
+
+// dust particles (pre-generated, emitted along the quad path)
+const DUST = [];
+function addDust(layer, n, t0, t1, spot, burst) {
+  for (let i = 0; i < n; i++) {
+    const c = document.createElementNS(NS, "circle");
+    c.setAttribute("fill", "url(#dustg)");
+    $(layer).appendChild(c);
+    DUST.push({ c, t: t0 + (t1 - t0) * rnd(), spot, burst, vx: (burst ? (rnd() - .5) * 420 : 60 + rnd() * 140), vy: -(30 + rnd() * (burst ? 150 : 70)),
+      r0: 14 + rnd() * 20, life: 1.3 + rnd() * 1.4 });
+  }
+}
+
+// quad 1 path: from right, up the dune, jump over the sun, land, ride off left (faces left)
+function q1(t) {
+  // keyframes: x, y(ground contact), angle(deg, + = nose up)
+  if (t < 0.6) return { x: 1300, y: 712, a: 0, air: 0 };
+  if (t < 1.75) { const u = easeIO(lin(t, .6, 1.75)); const x = 1300 - (1300 - 862) * u;
+    const y = duneY(x); return { x, y, a: slope(x), air: 0 }; }
+  if (t < 2.62) { const u = lin(t, 1.75, 2.62); const x = 862 - (862 - 330) * u;
+    const y0 = 636 + (712 - 636) * u; const y = y0 - 230 * Math.sin(Math.PI * u) * (1 - .12 * u);
+    const a = 18 - 30 * u; return { x, y, a, air: 1 }; }
+  const u = lin(t, 2.62, 3.6); const x = 330 - 680 * (u * (0.6 + .4 * u)); const bob = Math.exp(-u * 8) * 14 * Math.sin(u * 30);
+  return { x, y: duneY(Math.max(0, x)) + bob, a: -6 * Math.exp(-u * 6), air: 0 };
+}
+function duneY(x) { // approximate the crest profile
+  if (x > 1000) return 690 + (x - 1000) * 0.18;
+  if (x > 850) { const u = (x - 850) / 150; return 636 + 54 * u * u; }
+  if (x > 640) { const u = (850 - x) / 210; return 636 + 54 * u * u; }
+  return 712;
+}
+function slope(x) { const d = duneY(x - 4) - duneY(x + 4); return Math.atan2(d, 8) * 180 / Math.PI; }
+
+addDust("dustBack", 60, 0.7, 1.75, "q1", false);
+addDust("dustFront", 46, 2.62, 2.75, "land", true);
+addDust("dustBack", 40, 2.62, 3.5, "q1", false);
+addDust("dustBack", 30, 10.4, 14.5, "q2", false);
+
+function q2(t) { // small distant quad crossing on the far hills
+  const u = lin(t, 10.2, 15.5); const x = -120 + 1300 * u; return { x, y: 668 + 6 * Math.sin(u * 20), s: .32 };
+}
+
+const NODES = [["n1", 4.2], ["n2", 4.8], ["n3", 5.4], ["n4", 6.0]];
+const pathLen = 770;
+
+function pop(el, t, t0, d = .45, from = .4) {
+  const u = lin(t, t0, t0 + d);
+  el.style.opacity = clamp(u * 2.2);
+  el.style.transform = `scale(${from + (1 - from) * back(u)})`;
+}
+function rise(el, t, t0, d = .55, dy = 40) {
+  const u = ease(lin(t, t0, t0 + d));
+  el.style.opacity = u; el.style.transform = `translateY(${(1 - u) * dy}px)`;
+}
+
+window.render = function (t, poster) {
+  // fade from black + end fade
+  $("fade").style.opacity = 1 - lin(t, 0, 1.0);
+  // camera shake on landing / title slam
+  const sh = Math.exp(-Math.max(0, t - 2.62) * 9) * (t > 2.62 ? 1 : 0);
+  const sx = Math.sin(t * 90) * 12 * sh, sy = Math.cos(t * 77) * 10 * sh;
+  // slow push-in
+  const z = 1.06 - 0.06 * easeIO(lin(t, 0, 4));
+  $("world").style.transform = `translate(${sx}px, ${sy}px) scale(${z})`;
+  $("world").style.transformOrigin = "50% 45%";
+  $("flash").style.opacity = .28 * Math.exp(-Math.max(0, t - 2.64) * 10) * (t > 2.64 ? 1 : 0);
+
+  // sky
+  stars.forEach(s => s.c.setAttribute("opacity", s.a * (0.6 + 0.4 * Math.sin(s.ph + t * s.sp))));
+  const sunY = 660 - 22 * easeIO(lin(t, 0, 3));
+  $("sunDisc").setAttribute("cy", sunY); $("sunGlow").setAttribute("cy", sunY);
+  $("sunGlow").setAttribute("r", 430 + 25 * Math.sin(t * 1.3));
+  $("farHills").setAttribute("transform", `translate(${-8 * t}, 0)`);
+  $("midHills").setAttribute("transform", `translate(${-14 * t}, 0)`);
+
+  // quad 1
+  const q = poster ? { x: 565, y: 612, a: 10, air: 1 } : q1(t);
+  const s1 = poster ? .9 : 1.0;
+  $("quad1").setAttribute("transform", `translate(${q.x}, ${q.y}) scale(${-s1}, ${s1}) rotate(${-q.a})`);
+  document.querySelectorAll("#quad1wrap").forEach(() => {});
+  // wheel spin
+  const spin = t * 900;
+  document.querySelectorAll("#quad .wheel").forEach(w => {
+    w.setAttribute("transform", `rotate(${spin} ${w.dataset.cx} ${w.dataset.cy})`);
+  });
+  // headlight beam (only while visible)
+  $("beamG").setAttribute("opacity", 0);
+
+  // quad 2
+  const p2 = q2(t);
+  $("quad2wrap").setAttribute("opacity", poster ? 0 : t > 10.2 ? .85 * lin(t, 10.2, 10.8) : 0);
+  $("quad2").setAttribute("transform", `translate(${p2.x}, ${p2.y}) scale(${p2.s}, ${p2.s})`);
+
+  // dust
+  DUST.forEach(d => {
+    const age = t - d.t;
+    if (age < 0 || age > d.life) { d.c.setAttribute("r", 0); return; }
+    let ox, oy;
+    if (d.spot === "land") { ox = 330; oy = 712; }
+    else if (d.spot === "q2") { const p = q2(d.t); ox = p.x - 30; oy = p.y - 4; }
+    else { const p = q1(d.t); if (p.air) { d.c.setAttribute("r", 0); return; } ox = p.x + 70; oy = p.y - 6; }
+    const k = d.spot === "q2" ? .35 : 1;
+    const u = age / d.life;
+    d.c.setAttribute("cx", ox + d.vx * age * k * (d.spot === "q2" ? -1 : 1));
+    d.c.setAttribute("cy", oy + d.vy * age * k * (1 - u * .5));
+    d.c.setAttribute("r", (d.r0 + 70 * u) * k * (d.burst ? 1.3 : 1));
+    d.c.setAttribute("opacity", (1 - u) * (u < .1 ? u * 10 : 1) * .9);
+  });
+
+  // ---------- typography ----------
+  // title slam at 2.64
+  const tu = lin(t, 2.62, 2.95);
+  $("title").style.opacity = clamp(tu * 3);
+  $("title").style.transform = `scale(${1 + 1.2 * Math.pow(1 - ease(tu), 2)})`;
+  $("shine").style.backgroundPosition = `${150 - 300 * lin(t, 3.3, 4.3)}% 0`;
+  $("shine").style.opacity = t > 3.3 && t < 4.4 ? 1 : 0;
+  const ul = ease(lin(t, 2.95, 3.5));
+  $("uline").style.transform = `scaleX(${ul})`; $("uline").style.opacity = ul > 0 ? 1 : 0;
+  rise($("kicker"), t, 3.1, .5, -24);
+  rise($("sub"), t, 3.35, .55, 26);
+  pop($("badge"), t, 3.7);
+  $("mark").style.opacity = lin(t, 0.4, 1.4);
+
+  // route
+  const rl = easeIO(lin(t, 4.0, 6.3));
+  $("routePath").setAttribute("stroke-dashoffset", 0);
+  $("routePath").style.clipPath = `inset(0 0 0 ${100 - rl * 100}%)`;
+  NODES.forEach(([id, t0]) => pop($(id), t, t0, .5, .3));
+
+  rise($("food"), t, 6.6, .6, 60);
+  pop($("pc1"), t, 7.8, .5, .6);
+  pop($("pc2"), t, 8.4, .5, .6);
+  $("v1").textContent = Math.round(280 * ease(lin(t, 7.85, 8.6)));
+  $("v2").textContent = Math.round(205 * ease(lin(t, 8.45, 9.2)));
+  const ru = lin(t, 9.4, 9.75);
+  $("ribbon").style.opacity = clamp(ru * 3);
+  $("ribbon").style.transform = `rotate(${-8 + 0 * ru}deg) scale(${1 + 1.6 * Math.pow(1 - ease(ru), 2)})`;
+  pop($("cta"), t, 10.2, .55, .5);
+  const pulse = t > 10.8 ? 1 + .045 * Math.max(0, Math.sin((t - 10.8) * 5.2)) : 1;
+  $("btn").style.transform = `scale(${pulse})`;
+  rise($("foot"), t, 10.6, .5, 10);
+};
+render(0);
+</script>
+</body>
+</html>
