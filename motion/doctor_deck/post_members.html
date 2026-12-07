@@ -20,7 +20,7 @@ body { width: 1080px; height: 1350px; font-family: "Tajawal"; color: #f4f6f5; }
 .wm { position: absolute; width: 560px; opacity: .04; right: -120px; top: 240px; }
 .mark { position: absolute; top: 52px; left: 60px; width: 88px; }
 .kicker { position: absolute; top: 70px; right: 64px; font-size: 26px; font-weight: 500; color: var(--gold); }
-.hero { position: absolute; top: 140px; right: 64px; left: 64px; display: flex; align-items: center; gap: 30px; }
+.hero { position: absolute; top: 120px; right: 64px; left: 64px; display: flex; align-items: center; gap: 30px; }
 .hero img { width: 300px; flex: none; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%); }
 .hero .t { flex: 1; }
 .hero .small { font-size: 30px; font-weight: 300; color: #e8edeb; letter-spacing: 1px; }
@@ -31,16 +31,16 @@ body { width: 1080px; height: 1350px; font-family: "Tajawal"; color: #f4f6f5; }
 .box { position: absolute; right: 64px; left: 64px; border-radius: 28px; background: rgba(255,255,255,.045); border: 1.5px solid var(--line); padding: 26px 34px; }
 .box h3 { font-size: 30px; font-weight: 800; display: flex; align-items: center; gap: 14px; }
 .box h3::before { content: ""; width: 8px; height: 30px; border-radius: 4px; background: var(--gold); }
-.idea { top: 540px; }
+.idea { top: 508px; }
 .idea p { margin-top: 10px; font-size: 25px; line-height: 1.6; color: #d6dfdc; }
 .chips { display: flex; gap: 14px; margin-top: 16px; }
 .chips span { flex: 1; text-align: center; font-size: 24px; font-weight: 700; padding: 12px 6px; border-radius: 40px; border: 1.5px solid rgba(242,179,61,.5); color: var(--gold); }
-.how { top: 774px; }
+.how { top: 742px; }
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 18px; }
 .step { text-align: center; }
 .step .n { width: 54px; height: 54px; margin: 0 auto; border-radius: 50%; border: 3px solid var(--gold); color: var(--gold); font-size: 27px; font-weight: 800; display: grid; place-items: center; }
 .step p { margin-top: 10px; font-size: 21px; line-height: 1.45; color: #d6dfdc; }
-.role { top: 1031px; background: linear-gradient(180deg, rgba(30,132,196,.18), rgba(30,132,196,.06)); border-color: rgba(30,132,196,.45); }
+.role { top: 999px; background: linear-gradient(180deg, rgba(30,132,196,.18), rgba(30,132,196,.06)); border-color: rgba(30,132,196,.45); }
 .role h3::before { background: var(--blue); }
 .role ul { list-style: none; margin-top: 10px; }
 .role li { font-size: 24px; line-height: 1.5; padding: 4px 0; display: flex; gap: 12px; align-items: center; }
@@ -50,6 +50,9 @@ body { width: 1080px; height: 1350px; font-family: "Tajawal"; color: #f4f6f5; }
 .foot::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--blue) 0 50%, var(--gold) 50% 100%); }
 .foot img { height: 46px; }
 .foot .ltr { direction: ltr; unicode-bidi: isolate; }
+.more { position: absolute; right: 64px; left: 64px; top: 1244px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 24px; font-weight: 700; color: var(--gold); }
+.more svg { width: 28px; height: 28px; }
+.more span.m { color: #d6dfdc; font-weight: 500; }
 </style>
 </head>
 <body>
@@ -60,7 +63,7 @@ body { width: 1080px; height: 1350px; font-family: "Tajawal"; color: #f4f6f5; }
 
   <div class="hero">
     <div class="t">
-      <div class="small">مبادرتنا الجديدة</div>
+      <div class="small">فكرة جديدة</div>
       <div class="big">طبيب الأمل</div>
       <div class="slogan">شوية منك… شوية منّا…<br>ونفرّجو كربة مريض</div>
     </div>
@@ -92,6 +95,8 @@ body { width: 1080px; height: 1350px; font-family: "Tajawal"; color: #f4f6f5; }
     </ul>
   </div>
 
+  <div class="more"><svg viewBox="0 0 24 24" fill="none" stroke="#f2b33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+    التفاصيل كاملة في العرض (PDF) <span class="m">— لي بغا يشوفو، كاين مرفق مع المنشور</span></div>
   <div class="foot">
     <img src="assets/logo.png" alt="">
     <span class="ltr">+212 605 295 050</span>
