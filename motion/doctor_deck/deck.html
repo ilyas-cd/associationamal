@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>طبيب الأمل — جمعية صناع الأمل</title>
+<style>
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-w300.ttf"); font-weight: 300; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-w500.ttf"); font-weight: 500; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-ExtraBold.ttf"); font-weight: 800; }
+@font-face { font-family: "Amiri"; src: url("../../brand/fonts/Amiri-w400.ttf"); font-weight: 400; }
+@font-face { font-family: "Amiri"; src: url("../../brand/fonts/Amiri-w700.ttf"); font-weight: 700; }
+
+@page { size: 297mm 210mm; margin: 0; }
+:root {
+  --bg1: #0c1716; --bg2: #16221f; --ink: #f4f6f5; --mute: #a9b8b4;
+  --gold: #f2b33d; --gold2: #d9951c; --blue: #1e84c4; --card: rgba(255,255,255,0.045);
+  --line: rgba(255,255,255,0.09);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #0c1716; }
+body { font-family: "Tajawal", sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.page {
+  width: 297mm; height: 210mm; position: relative; overflow: hidden; page-break-after: always;
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 38%, rgba(70, 92, 86, 0.35), transparent 70%),
+    linear-gradient(180deg, var(--bg2), var(--bg1));
+}
+.page:last-child { page-break-after: auto; }
+/* faint stars, like the posts */
+.page::before {
+  content: ""; position: absolute; inset: 0; opacity: .55; pointer-events: none;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 18%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 8%, #fff6 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 44% 22%, #fff5 50%, transparent 51%),
+    radial-gradient(1px 1px at 63% 12%, #fff7 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 78% 26%, #fff5 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 9%, #fff6 50%, transparent 51%),
+    radial-gradient(1px 1px at 8% 44%, #fff4 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 94% 48%, #fff4 50%, transparent 51%),
+    radial-gradient(1px 1px at 55% 40%, #fff3 50%, transparent 51%);
+}
+/* big faint mark watermark */
+.wm { position: absolute; width: 120mm; opacity: .045; left: -18mm; top: 22mm; pointer-events: none; }
+
+.mark { position: absolute; top: 12mm; right: 16mm; width: 15mm; }
+.pnum { position: absolute; top: 15mm; left: 16mm; font-size: 9pt; color: var(--mute); letter-spacing: .5px; }
+.kicker { font-size: 12pt; font-weight: 500; color: var(--gold); letter-spacing: .3px; }
+.title { font-weight: 800; font-size: 30pt; line-height: 1.25; }
+.uline { display: inline-block; position: relative; padding-bottom: 4mm; }
+.uline::after { content: ""; position: absolute; right: 8%; left: 8%; bottom: 0; height: 2.2mm; border-radius: 2mm; background: var(--blue); }
+.gold { background: linear-gradient(180deg, #fcd064, #cc8c14); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mute { color: var(--mute); }
+.content { position: absolute; top: 30mm; right: 20mm; left: 20mm; bottom: 30mm; }
+
+/* footer */
+.footer {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 19mm; background: #fbfaf6;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 14mm; color: #1d2b29;
+}
+.footer::before { content: ""; position: absolute; top: 0; right: 0; left: 0; height: 1.1mm;
+  background: linear-gradient(90deg, var(--blue) 0 50%, var(--gold) 50% 100%); }
+.footer .logo { height: 13mm; }
+.footer .contacts { display: flex; gap: 7mm; font-size: 9pt; font-weight: 500; align-items: center; }
+.footer .contacts span { display: flex; align-items: center; gap: 1.6mm; white-space: nowrap; }
+.footer .contacts svg { width: 3.6mm; height: 3.6mm; flex: none; }
+.footer .ltr { direction: ltr; unicode-bidi: isolate; }
+.footer .slogan { font-size: 8.5pt; color: #5b6b68; }
+
+/* ---------- cover ---------- */
+.cover .heart { position: absolute; left: 22mm; top: 18mm; width: 118mm;
+  -webkit-mask-image: radial-gradient(ellipse 52% 50% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 52% 50% at 50% 50%, #000 62%, transparent 100%); }
+.cover .text { position: absolute; right: 22mm; top: 36mm; width: 140mm; text-align: center; }
+.cover .text .kicker { font-size: 15pt; letter-spacing: 3px; font-weight: 300; color: #e9eeec; }
+.cover .text .big { font-size: 54pt; font-weight: 800; line-height: 1.15; margin-top: 3mm; }
+.cover .text .slogan { margin-top: 10mm; font-size: 17pt; font-weight: 700; }
+.cover .text .sub { margin-top: 3mm; font-size: 11.5pt; color: var(--mute); }
+.cover .pill { display: inline-block; margin-top: 9mm; padding: 3mm 9mm; border-radius: 20mm; background: var(--gold); color: #1a1a1a; font-weight: 800; font-size: 13pt; box-shadow: 0 2mm 6mm rgba(242,179,61,.25); }
+
+/* ---------- quote page ---------- */
+.quote { position: absolute; inset: 0 0 19mm 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.quote .q1 { font-size: 34pt; font-weight: 800; line-height: 1.35; }
+.quote .q2 { font-size: 34pt; font-weight: 800; line-height: 1.35; margin-top: 2mm; }
+.quote .note { margin-top: 10mm; font-size: 13pt; color: var(--mute); max-width: 190mm; line-height: 1.8; }
+.quote .qmark { font-family: "Amiri"; font-size: 90pt; color: var(--gold); opacity: .35; line-height: .6; height: 18mm; }
+
+/* ---------- cards ---------- */
+.head { text-align: center; }
+.head .title { margin-top: 2mm; }
+.head .lead { margin-top: 4mm; font-size: 12.5pt; color: var(--mute); }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8mm; margin-top: 11mm; }
+.card { background: var(--card); border: 0.3mm solid var(--line); border-radius: 6mm; padding: 8mm 7mm 7mm; text-align: center; position: relative; }
+.card .ic { width: 20mm; height: 20mm; margin: 0 auto 4mm; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 35%, rgba(242,179,61,.22), rgba(242,179,61,.05)); border: .35mm solid rgba(242,179,61,.45); }
+.card .ic svg { width: 10mm; height: 10mm; }
+.card h3 { font-size: 15pt; font-weight: 800; }
+.card p { margin-top: 3mm; font-size: 10.5pt; line-height: 1.75; color: #cfd9d6; }
+.card .who { margin-top: 4mm; display: inline-block; font-size: 9pt; color: var(--gold); border: .3mm solid rgba(242,179,61,.4); padding: 1mm 4mm; border-radius: 10mm; }
+
+/* ---------- steps ---------- */
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6mm; margin-top: 26mm; position: relative; }
+.steps::before { content: ""; position: absolute; top: 9mm; right: 12%; left: 12%; height: .5mm; background: linear-gradient(90deg, var(--gold), var(--blue)); opacity: .7; }
+.step { text-align: center; position: relative; }
+.step .n { width: 18mm; height: 18mm; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 18pt;
+  background: #0f1c1a; border: .7mm solid var(--gold); color: var(--gold); position: relative; z-index: 1; box-shadow: 0 0 0 2.5mm #13201d; }
+.step h3 { margin-top: 7mm; font-size: 15pt; font-weight: 800; }
+.step p { margin-top: 3mm; font-size: 11.5pt; line-height: 1.75; color: #cfd9d6; padding: 0 2mm; }
+
+/* ---------- split ---------- */
+.split { display: grid; grid-template-columns: 1fr 26mm 1fr; align-items: stretch; margin-top: 12mm; }
+.side { background: var(--card); border: .3mm solid var(--line); border-radius: 6mm; padding: 8mm 9mm; }
+.side h3 { font-size: 17pt; font-weight: 800; display: flex; align-items: center; gap: 3mm; }
+.side h3 .tag { font-size: 9pt; font-weight: 500; padding: 1mm 3.5mm; border-radius: 10mm; }
+.side ul { list-style: none; margin-top: 5mm; }
+.side li { font-size: 11.5pt; line-height: 1.6; padding: 2.4mm 0; border-bottom: .3mm dashed var(--line); display: flex; gap: 3mm; align-items: center; }
+.side li:last-child { border-bottom: 0; }
+.side li .dot { width: 2.4mm; height: 2.4mm; border-radius: 50%; flex: none; }
+.side.doc h3 .tag { background: rgba(30,132,196,.18); color: #7cc3ee; }
+.side.doc li .dot { background: var(--blue); }
+.side.us h3 .tag { background: rgba(242,179,61,.16); color: var(--gold); }
+.side.us li .dot { background: var(--gold); }
+.plus { display: grid; place-items: center; }
+.plus div { width: 16mm; height: 16mm; border-radius: 50%; background: linear-gradient(180deg, #fcd064, #cc8c14); color: #1a1a1a; font-size: 22pt; font-weight: 800; display: grid; place-items: center; }
+.result { margin-top: 8mm; text-align: center; font-size: 15pt; font-weight: 700; }
+.result b { color: var(--gold); }
+
+/* ---------- why doctors ---------- */
+.why { display: grid; grid-template-columns: 1.05fr 1fr; gap: 12mm; margin-top: 6mm; align-items: center; }
+.hadith { background: linear-gradient(180deg, rgba(242,179,61,.10), rgba(242,179,61,.02)); border: .3mm solid rgba(242,179,61,.35); border-radius: 6mm; padding: 8mm 9mm; text-align: center; }
+.hadith .ar { font-family: "Amiri"; font-weight: 700; font-size: 19pt; line-height: 1.9; }
+.hadith .src { margin-top: 2mm; font-size: 10pt; color: var(--gold); }
+.perks { list-style: none; margin-top: 7mm; }
+.perks li { display: flex; gap: 4mm; align-items: flex-start; padding: 3mm 0; font-size: 11.5pt; line-height: 1.6; }
+.perks li svg { width: 7mm; height: 7mm; flex: none; margin-top: .5mm; }
+.badge { width: 100%; max-width: 112mm; margin: 0 auto; display: block; }
+.badge-cap { text-align: center; margin-top: 3mm; font-size: 10.5pt; color: var(--mute); }
+
+/* ---------- chair / emotion ---------- */
+.emo .chair { position: absolute; left: 22mm; top: 24mm; width: 86mm;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%); }
+.emo .text { position: absolute; right: 22mm; top: 44mm; width: 168mm; }
+.emo .text .big { font-size: 31pt; font-weight: 800; line-height: 1.45; white-space: nowrap; }
+.gold { padding-top: .15em; }
+.emo .text p { margin-top: 7mm; font-size: 13pt; line-height: 1.9; color: #d4dedb; }
+
+/* ---------- CTA ---------- */
+.cta .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin-top: 10mm; }
+.qrbox { background: var(--card); border: .3mm solid var(--line); border-radius: 6mm; padding: 7mm; display: flex; gap: 7mm; align-items: center; }
+.qrbox img { width: 36mm; height: 36mm; border-radius: 3mm; background: #fff; padding: 1.5mm; flex: none; }
+.qrbox h3 { font-size: 15pt; font-weight: 800; }
+.qrbox p { margin-top: 2mm; font-size: 10.5pt; color: #cfd9d6; line-height: 1.7; }
+.qrbox .scan { margin-top: 3mm; font-size: 9.5pt; color: var(--gold); font-weight: 700; }
+.addr { margin-top: 9mm; text-align: center; font-size: 11pt; color: var(--mute); line-height: 1.8; }
+.addr b { color: var(--ink); }
+.closing { margin-top: 6mm; text-align: center; font-size: 13pt; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ============ 1. COVER ============ -->
+<section class="page cover">
+  <img class="wm" src="assets/mark_white_clean.png" alt="">
+  <img class="mark" src="assets/mark_white_clean.png" alt="">
+  <img class="heart" src="assets/heart.png" alt="">
+  <div class="text">
+    <div class="kicker">مبـادرة جديـدة من جمعية صناع الأمل</div>
+    <div class="big"><span class="uline"><span class="gold">طبيب الأمل</span></span></div>
+    <div class="slogan">شوية منك… شوية منّا… ونفرّجو كربة مريض</div>
+    <div class="sub">فحص · تحليل · أشعة · عملية — نداء لكل طبيب يحب يدير الخير</div>
+    <div class="pill">كن «طبيب الأمل»</div>
+  </div>
+  FOOTER
+</section>
+
+<!-- ============ 2. WHY ============ -->
+<section class="page">
+  <img class="mark" src="assets/mark_white_clean.png" alt=""><div class="pnum">02</div>
+  <div class="quote">
+    <div class="qmark">”</div>
+    <div class="q1">القافلة لا تكون يومًا واحدًا…</div>
+    <div class="q2"><span class="uline"><span class="gold">المرض لا ينتظر القافلة</span></span></div>
+    <div class="note">القوافل الطبية تصنع يومًا جميلًا، لكن المريض يحتاج إلى طبيب طوال السنة.
+      «طبيب الأمل» يجعل الخير مستمرًا: كل طبيب، في عيادته، وفي الوقت الذي يناسبه.</div>
+  </div>
+  FOOTER
+</section>
+
+<!-- ============ 3. THE IDEA ============ -->
+<section class="page">
+  <img class="wm" src="assets/mark_white_clean.png" alt="">
+  <img class="mark" src="assets/mark_white_clean.png" alt=""><div class="pnum">03</div>
+  <div class="content">
+    <div class="head">
+      <div class="kicker">الفكرة</div>
+      <div class="title"><span class="uline">أي طبيب، بأي تخصص… يساهم بما يقدر</span></div>
+      <div class="lead">لا نطلب الكثير. كل مساهمة، صغيرة أو كبيرة، تفرّج كربة مريض.</div>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#f2b33d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/><path d="M5 3h2M13 3h2"/></svg></div>
+        <h3>فحص طبي</h3>
+        <p>فحص مجاني أو بثمن رمزي في عيادة الطبيب، للحالات التي توجّهها الجمعية.</p>
+        <span class="who">الأطباء — جميع التخصصات</span>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#f2b33d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 18a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 14h9"/></svg></div>
+        <h3>تحليل أو أشعة</h3>
+        <p>تحاليل وصور إشعاعية مجانية أو بتخفيض، تساعد على التشخيص في الوقت المناسب.</p>
+        <span class="who">المختبرات ومراكز الأشعة</span>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#f2b33d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9-9.5C1.6 7.8 4 4 7.5 4c2 0 3.5 1.2 4.5 2.6C13 5.2 14.5 4 16.5 4 20 4 22.4 7.8 21 11.5c-2 5-9 9.5-9 9.5z"/><path d="M12 9v6M9 12h6"/></svg></div>
+        <h3>عملية جراحية</h3>
+        <p>يتنازل الطبيب عن أتعابه أو عن جزء منها، والجمعية تتكفل بالباقي من التبرعات.</p>
+        <span class="who">الجرّاحون والمصحات</span>
+      </div>
+    </div>
+  </div>
+  FOOTER
+</section>
+
+<!-- ============ 4. HOW IT WORKS ============ -->
+<section class="page">
+  <img class="mark" src="assets/mark_white_clean.png" alt=""><div class="pnum">04</div>
+  <div class="content">
+    <div class="head">
+      <div class="kicker">كيف تشتغل المبادرة</div>
+      <div class="title"><span class="uline">أربع خطوات… من الطلب إلى الشفاء</span></div>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>طلب المساعدة</h3>
+        <p>المريض يقدّم طلبه عبر منصة الجمعية، من خانة «طلب المساعدة».</p></div>
+      <div class="step"><div class="n">2</div><h3>التحقق والتوجيه</h3>
+        <p>الجمعية تتأكد من الحالة، وتوجّهها لأقرب «طبيب الأمل» في التخصص المطلوب.</p></div>
+      <div class="step"><div class="n">3</div><h3>شوية منك، شوية منّا</h3>
+        <p>الطبيب يقدّم وقته وخبرته، والجمعية تكمل المصاريف: المصحة، الأدوية، التنقل.</p></div>
+      <div class="step"><div class="n">4</div><h3>القصة والشكر</h3>
+        <p>بعد العلاج، ننشر قصة الحالة (بموافقة المريض) ونشكر الطبيب علنًا.</p></div>
+    </div>
+  </div>
+  FOOTER
+</section>
+
+<!-- ============ 5. SHARING ============ -->
+<section class="page">
+  <img class="wm" src="assets/mark_white_clean.png" alt="">
+  <img class="mark" src="assets/mark_white_clean.png" alt=""><div class="pnum">05</div>
+  <div class="content">
+    <div class="head">
+      <div class="kicker">الشعار</div>
+      <div class="title"><span class="uline"><span class="gold">شوية منك… شوية منّا… ونفرّجو كربة مريض</span></span></div>
+    </div>
+    <div class="split">
+      <div class="side doc">
+        <h3>شوية منك <span class="tag">الطبيب</span></h3>
+        <ul>
+          <li><span class="dot"></span>وقتك وخبرتك</li>
+          <li><span class="dot"></span>فحص مجاني أو بثمن رمزي</li>
+          <li><span class="dot"></span>التنازل عن الأتعاب أو جزء منها</li>
+          <li><span class="dot"></span>بالقدر الذي يناسبك، وفي الوقت الذي يناسبك</li>
+        </ul>
+      </div>
+      <div class="plus"><div>+</div></div>
+      <div class="side us">
+        <h3>شوية منّا <span class="tag">الجمعية</span></h3>
+        <ul>
+          <li><span class="dot"></span>استقبال الطلبات والتحقق من الحالات</li>
+          <li><span class="dot"></span>مصاريف المصحة والأدوية</li>
+          <li><span class="dot"></span>التنقل ومرافقة المريض</li>
+          <li><span class="dot"></span>التنسيق الكامل مع الطبيب</li>
+        </ul>
+      </div>
+    </div>
+    <div class="result">= مريض يُعالج في وقته… و<b>كربة تُفرَّج</b></div>
+  </div>
+  FOOTER
+</section>
+
+<!-- ============ 6. WHY DOCTORS ============ -->
+<section class="page">
+  <img class="mark" src="assets/mark_white_clean.png" alt=""><div class="pnum">06</div>
+  <div class="content" style="top: 26mm;">
+    <div class="head">
+      <div class="kicker">ما يناله «طبيب الأمل»</div>
+      <div class="title"><span class="uline">أجرٌ عند الله… وأثرٌ يبقى</span></div>
+    </div>
+    <div class="why">
+      <div>
+        <div class="hadith">
+          <div class="ar">«مَنْ نَفَّسَ عَنْ مُؤْمِنٍ كُرْبَةً مِنْ كُرَبِ الدُّنْيَا، نَفَّسَ اللَّهُ عَنْهُ كُرْبَةً مِنْ كُرَبِ يَوْمِ الْقِيَامَةِ»</div>
+          <div class="src">رواه مسلم</div>
+        </div>
+        <ul class="perks">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#f2b33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>
+            <span><b>شارة وشهادة «طبيب الأمل»</b> يعلّقها الطبيب في عيادته.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#f2b33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
+            <span><b>ذكر اسمه في منشورات الشكر</b> على صفحات الجمعية.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#f2b33d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9-9.5C1.6 7.8 4 4 7.5 4c2 0 3.5 1.2 4.5 2.6C13 5.2 14.5 4 16.5 4 20 4 22.4 7.8 21 11.5c-2 5-9 9.5-9 9.5z"/></svg>
+            <span><b>دعوة صادقة</b> من مريض فرّجت عنه كربته.</span></li>
+        </ul>
+      </div>
+      <div>
+        <svg class="badge" viewBox="0 0 400 400">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd064"/><stop offset="1" stop-color="#c98a12"/></linearGradient>
+            <radialGradient id="in" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#1f3330"/><stop offset="1" stop-color="#0d1816"/></radialGradient>
+            <path id="arcTop" d="M 70 200 A 130 130 0 0 1 330 200"/>
+            <path id="arcBot" d="M 62 200 A 138 138 0 0 0 338 200"/>
+          </defs>
+          <g>
+            <!-- scalloped seal -->
+            <circle cx="200" cy="200" r="182" fill="url(#g)"/>
+            <g fill="url(#g)">
+              <!-- teeth generated below by script -->
+              TEETH
+            </g>
+            <circle cx="200" cy="200" r="166" fill="url(#in)"/>
+            <circle cx="200" cy="200" r="158" fill="none" stroke="url(#g)" stroke-width="2.5"/>
+            <circle cx="200" cy="200" r="104" fill="none" stroke="url(#g)" stroke-width="1.5" stroke-dasharray="3 6"/>
+            <text font-family="Tajawal" font-weight="700" font-size="25" fill="#f2b33d" letter-spacing="1"><textPath href="#arcTop" startOffset="50%" text-anchor="middle">جمعية صناع الأمل</textPath></text>
+            <text font-family="Tajawal" font-weight="500" font-size="17" fill="#d9c08a" letter-spacing="2"><textPath href="#arcBot" startOffset="50%" text-anchor="middle" dominant-baseline="hanging">ASSOCIATION CRÉATEURS D'ESPOIR</textPath></text>
+            <image href="assets/mark_gold.png" x="168" y="112" width="64" height="85"/>
+            <text x="200" y="250" text-anchor="middle" font-family="Tajawal" font-weight="800" font-size="40" fill="#ffffff">طبيب الأمل</text>
+            <rect x="140" y="264" width="120" height="5" rx="2.5" fill="#1e84c4"/>
+            <circle cx="62" cy="200" r="4" fill="#f2b33d"/><circle cx="338" cy="200" r="4" fill="#f2b33d"/>
+          </g>
+        </svg>
+        <div class="badge-cap">الشارة التي يحصل عليها كل طبيب منخرط</div>
+      </div>
+    </div>
+  </div>
+  FOOTER
+</section>
+
+<!-- ============ 7. EMOTION ============ -->
+<section class="page emo">
+  <img class="mark" src="assets/mark_white_clean.png" alt=""><div class="pnum">07</div>
+  <img class="chair" src="assets/chair.png" alt="">
+  <div class="text">
+    <div class="kicker">طبيب الأمل</div>
+    <div class="big">يداوي في الخفاء…<br><span class="uline"><span class="gold">لا نعرف اسمه، ونعرف أثره</span></span></div>
+    <p>مريضٌ ينتظر يدك، ودعوةٌ صادقة تنتظر أن تُرفع لك.<br>
+      قد تكون ساعة من وقتك هي الفرق بين الألم والأمل.</p>
+  </div>
+  FOOTER
+</section>
+
+<!-- ============ 8. JOIN ============ -->
+<section class="page cta">
+  <img class="wm" src="assets/mark_white_clean.png" alt="">
+  <img class="mark" src="assets/mark_white_clean.png" alt=""><div class="pnum">08</div>
+  <div class="content" style="top: 26mm;">
+    <div class="head">
+      <div class="kicker">انضم إلينا</div>
+      <div class="title"><span class="uline">كن <span class="gold">«طبيب الأمل»</span></span></div>
+    </div>
+    <div class="grid">
+      <div class="qrbox">
+        <img src="assets/qr_whatsapp.png" alt="">
+        <div>
+          <h3>أنت طبيب؟</h3>
+          <p>سجّل كـ«طبيب الأمل» وأخبرنا بتخصصك وبما يمكنك تقديمه.</p>
+          <div class="scan">امسح الرمز للتواصل عبر واتساب</div>
+        </div>
+      </div>
+      <div class="qrbox">
+        <img src="assets/qr_site.png" alt="">
+        <div>
+          <h3>تعرف مريضًا محتاجًا؟</h3>
+          <p>قدّم طلب المساعدة عبر منصة الجمعية، ونتكفل بالباقي.</p>
+          <div class="scan">امسح الرمز لطلب المساعدة</div>
+        </div>
+      </div>
+    </div>
+    <div class="addr"><b>جمعية صناع الأمل — الناظور</b><br>عمارة سباعي — عمارة التواصل 2، الطابق الخامس، بجوار مسجد باسو</div>
+    <div class="closing">جمعية صناع الأمل… لأن الخير حين يُزرع في القلوب، يُزهر حياة.</div>
+  </div>
+  FOOTER
+</section>
+
+</body>
+</html>
