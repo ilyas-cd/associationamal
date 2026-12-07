@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-w300.ttf"); font-weight: 300; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-w500.ttf"); font-weight: 500; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-ExtraBold.ttf"); font-weight: 800; }
+:root { --gold: #f2b33d; --blue: #1e84c4; --ink: #0b0f14; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--ink); }
+body { font-family: "Tajawal"; color: #fff; }
+.post { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: var(--ink); }
+.hero { position: absolute; left: 0; right: 0; top: 0; height: 1080px; background: url("assets/hero.jpg") center top / 1080px 1080px no-repeat;
+  filter: saturate(1.12) contrast(1.06); }
+.hero::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(20,10,0,.40) 0%, rgba(20,10,0,0) 30%, rgba(11,15,20,0) 62%, rgba(11,15,20,.88) 76%, #0b0f14 82%); }
+.grain { position: absolute; inset: 0; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>"); }
+.mark { position: absolute; left: 48px; top: 40px; width: 70px; filter: drop-shadow(0 3px 10px rgba(0,0,0,.45)); }
+.excl { position: absolute; right: 46px; top: 48px; padding: 9px 22px; border-radius: 40px; font-size: 23px; font-weight: 800;
+  background: rgba(11,15,20,.72); color: var(--gold); border: 2px solid var(--gold); backdrop-filter: blur(6px); }
+.kick { position: absolute; right: 0; left: 0; top: 94px; text-align: center; font-size: 32px; font-weight: 500; letter-spacing: .5px;
+  text-shadow: 0 2px 16px rgba(60,20,0,.55); }
+.title { position: absolute; right: 0; left: 0; top: 112px; text-align: center; font-size: 128px; font-weight: 800; line-height: 1.25;
+  text-shadow: 0 6px 30px rgba(60,20,0,.55), 0 2px 0 rgba(0,0,0,.15); }
+.title .g { color: #fff; }
+.uline { position: absolute; left: 50%; top: 272px; width: 460px; margin-left: -230px; height: 13px; border-radius: 8px; background: var(--blue); box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+.sub { position: absolute; right: 0; left: 0; top: 292px; text-align: center; font-size: 29px; font-weight: 700; text-shadow: 0 2px 14px rgba(60,20,0,.6); }
+
+.sec { position: absolute; right: 48px; left: 48px; top: 806px; display: flex; align-items: center; justify-content: space-between; }
+.sec h3 { font-size: 34px; font-weight: 800; }
+.sec h3 span { color: var(--gold); }
+.sec .chip { font-size: 21px; font-weight: 700; padding: 6px 16px; border-radius: 30px; background: rgba(255,255,255,.1); border: 1.5px solid rgba(255,255,255,.2); }
+.food { position: absolute; right: 48px; left: 48px; top: 864px; height: 222px; display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 16px; }
+.tile { position: relative; border-radius: 22px; overflow: hidden; box-shadow: 0 14px 30px rgba(0,0,0,.5); border: 2px solid rgba(255,255,255,.12); }
+.tile img { width: 100%; height: 100%; object-fit: cover; }
+.tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,.82)); }
+.tile b { position: absolute; right: 14px; left: 14px; bottom: 12px; z-index: 1; font-size: 24px; font-weight: 800; text-align: right; line-height: 1.2; }
+.tile b small { display: block; font-size: 17px; font-weight: 500; color: #ffd98a; }
+
+.prog { position: absolute; right: 48px; left: 48px; top: 1100px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 22px; font-weight: 700; color: #e9eef3; padding: 12px 22px; border-radius: 18px; background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.1); }
+.prog i { font-style: normal; color: var(--gold); font-weight: 800; }
+
+.prices { position: absolute; right: 48px; left: 48px; top: 1178px; height: 104px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pr { border-radius: 20px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.14); position: relative; }
+.pr .l { font-size: 22px; font-weight: 700; line-height: 1.35; }
+.pr .l small { display: block; font-size: 16.5px; font-weight: 500; color: #b9c4cf; }
+.pr .v { font-size: 64px; font-weight: 800; line-height: 1; }
+.pr .v small { font-size: 22px; margin-right: 4px; }
+.pr.duo { background: linear-gradient(135deg, #f6c351, #d98d10); border: 0; color: #1a1205; box-shadow: 0 10px 30px rgba(242,179,61,.35); }
+.pr.duo .l small { color: #3c2a06; }
+.tag { position: absolute; top: -16px; left: 18px; background: #0b0f14; color: var(--gold); font-weight: 800; font-size: 18px; padding: 4px 14px; border-radius: 20px; border: 2px solid var(--gold); }
+
+.cta { position: absolute; right: 0; left: 0; bottom: 0; height: 46px; display: flex; align-items: center; justify-content: center; gap: 18px;
+  background: var(--blue); font-size: 22px; font-weight: 800; }
+.cta .ltr { direction: ltr; unicode-bidi: isolate; }
+.cta .sep { opacity: .6; }
+</style>
+</head>
+<body>
+<div class="post" id="post">
+  <div class="hero"></div>
+  <div class="grain"></div>
+  <img class="mark" src="assets/mark_white_clean.png" alt="">
+  <div class="excl">حصريًا لأعضاء الجمعية</div>
+  <div class="kick">خرجة جماعية بالكواد 🔥</div>
+  <div class="title"><span class="g">مغامرة الكواد</span></div>
+  <div class="uline"></div>
+  <div class="sub">جولة · أكل · لعب · ضحك… ونهار ما يتنساش</div>
+
+  <div class="sec"><h3>الغداء في <span>«مزرعة السعادة»</span></h3><div class="chip">+ مشروب 🥤</div></div>
+  <div class="food">
+    <div class="tile"><img src="assets/tajine.jpg" style="object-position: 50% 62%"><b>طاجين لحم بالخضر<small>طايب على المهل</small></b></div>
+    <div class="tile"><img src="assets/skewers.jpg" style="object-position: 50% 45%"><b>ديك رومي<small>بيبي مشوي</small></b></div>
+    <div class="tile"><img src="assets/salad.jpg" style="object-position: 50% 50%"><b>سلطة<small>طرية و ملونة</small></b></div>
+  </div>
+
+  <div class="prog"><span>🏍️ جولة بالكواد</span><i>←</i><span>🍲 الغداء</span><i>←</i><span>🎲 أونو · شطرنج · ألعاب</span><i>←</i><span>🏁 العودة</span></div>
+
+  <div class="prices">
+    <div class="pr"><div class="l">للشخص<small>200 كواد + 80 أكل</small></div><div class="v">280<small>درهم</small></div></div>
+    <div class="pr duo"><span class="tag">الأوفر</span><div class="l">عرض الثنائي<small>250 كواد + 160 أكل</small></div><div class="v">205<small>درهم/للشخص</small></div></div>
+  </div>
+
+  <div class="cta">سجّل مكانك الآن<span class="sep">|</span><span class="ltr">+212 605 295 050</span><span class="sep">|</span>جمعية صناع الأمل</div>
+</div>
+</body>
+</html>

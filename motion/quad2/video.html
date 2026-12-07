@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-w300.ttf"); font-weight: 300; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-w500.ttf"); font-weight: 500; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-ExtraBold.ttf"); font-weight: 800; }
+:root { --gold: #f2b33d; --blue: #1e84c4; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1350px; overflow: hidden; background: #000; font-family: "Tajawal"; color: #fff; }
+#cam { position: absolute; inset: 0; overflow: hidden; }
+.sc { position: absolute; inset: 0; overflow: hidden; opacity: 0; }
+.ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.shade { position: absolute; inset: 0; }
+.vig { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(0,0,0,.55)); pointer-events: none; }
+.big { position: absolute; right: 0; left: 0; text-align: center; font-weight: 800; text-shadow: 0 6px 30px rgba(0,0,0,.55); }
+.lbl { position: absolute; right: 60px; left: 60px; bottom: 150px; text-align: right; }
+.lbl .k { display: inline-block; font-size: 30px; font-weight: 800; color: #1a1205; background: var(--gold); padding: 6px 20px; border-radius: 30px; }
+.lbl .t { font-size: 92px; font-weight: 800; line-height: 1.2; margin-top: 12px; text-shadow: 0 6px 28px rgba(0,0,0,.6); }
+.lbl .bar { width: 220px; height: 11px; border-radius: 6px; background: var(--blue); margin-top: 10px; margin-right: 0; }
+.dust { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255,210,150,.55), rgba(255,190,120,0) 70%); }
+#flash { position: absolute; inset: 0; background: #fff6e0; opacity: 0; }
+.mark { position: absolute; left: 46px; top: 40px; width: 66px; filter: drop-shadow(0 3px 10px rgba(0,0,0,.45)); }
+
+/* farm card */
+.farmcard { position: absolute; left: 70px; right: 70px; top: 360px; height: 400px; border-radius: 28px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.6); border: 3px solid rgba(255,255,255,.18); }
+.farmcard img { width: 100%; height: 100%; object-fit: cover; }
+/* grid */
+.grid3 { position: absolute; left: 50px; right: 50px; top: 300px; height: 560px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid3 div { border-radius: 24px; overflow: hidden; border: 2px solid rgba(255,255,255,.15); }
+.grid3 img { width: 100%; height: 100%; object-fit: cover; }
+/* games */
+.emo { position: absolute; font-size: 170px; filter: drop-shadow(0 14px 26px rgba(0,0,0,.5)); }
+/* prices */
+.pcard { position: absolute; left: 80px; right: 80px; height: 250px; border-radius: 30px; display: flex; align-items: center; justify-content: space-between; padding: 0 48px; }
+.pcard .l { font-size: 40px; font-weight: 800; line-height: 1.3; }
+.pcard .l small { display: block; font-size: 27px; font-weight: 500; opacity: .85; }
+.pcard .v { font-size: 130px; font-weight: 800; line-height: 1; direction: rtl; }
+.pcard .v small { font-size: 36px; margin-right: 8px; }
+#p1 { top: 380px; background: rgba(12,16,22,.78); border: 2px solid rgba(255,255,255,.2); backdrop-filter: blur(6px); }
+#p2 { top: 680px; background: linear-gradient(135deg, #f6c351, #d98d10); color: #1a1205; box-shadow: 0 20px 50px rgba(242,179,61,.4); }
+#p2 .tag { position: absolute; top: -24px; left: 40px; background: #0b0f14; color: var(--gold); border: 3px solid var(--gold); font-size: 28px; font-weight: 800; padding: 4px 20px; border-radius: 30px; }
+</style>
+</head>
+<body>
+<div id="cam">
+  <!-- S1 POV -->
+  <div class="sc" id="s1">
+    <img class="ph" id="pov" src="assets/pov.jpg" style="object-position: 50% 60%">
+    <div class="shade" style="background: linear-gradient(180deg, rgba(0,0,0,.35), transparent 40%, transparent 70%, rgba(0,0,0,.5))"></div>
+    <div class="big" id="ready" style="top: 250px; font-size: 104px;">جاهز للمغامرة؟</div>
+    <div class="vig"></div>
+  </div>
+  <!-- S2 hero -->
+  <div class="sc" id="s2">
+    <img class="ph" id="hero" src="assets/hero.jpg" style="object-position: 46% 50%">
+    <div class="shade" style="background: linear-gradient(180deg, rgba(30,12,0,.45), rgba(30,12,0,0) 38%, rgba(0,0,0,0) 70%, rgba(0,0,0,.55))"></div>
+    <div id="dustL"></div>
+    <div class="big" id="kick2" style="top: 120px; font-size: 40px; font-weight: 500;">خرجة جماعية بالكواد 🔥</div>
+    <div class="big" id="title2" style="top: 160px; font-size: 156px;">مغامرة الكواد</div>
+    <div style="position:absolute; left:50%; top: 372px; width: 540px; margin-left: -270px; height: 14px; border-radius: 8px; background: var(--blue);" id="ul2"></div>
+    <div class="big" id="sub2" style="top: 400px; font-size: 38px; font-weight: 700;">جولة · أكل · لعب · ضحك</div>
+    <div class="big" id="excl2" style="bottom: 120px; font-size: 40px;"><span style="background: rgba(11,15,20,.75); color: var(--gold); border: 3px solid var(--gold); padding: 10px 34px; border-radius: 50px;">حصريًا لأعضاء الجمعية</span></div>
+    <div class="vig"></div>
+  </div>
+  <!-- S3 farm -->
+  <div class="sc" id="s3">
+    <img class="ph" src="assets/farm.jpg" style="filter: blur(26px) brightness(.55) saturate(1.2); transform: scale(1.2)">
+    <div class="farmcard" id="farmcard"><img id="farmimg" src="assets/farm.jpg"></div>
+    <div class="big" id="farmk" style="top: 160px; font-size: 40px; font-weight: 500;">وقفة في</div>
+    <div class="big" id="farmt" style="top: 205px; font-size: 104px;">«مزرعة السعادة» 🌿</div>
+    <div class="big" id="farms" style="top: 820px; font-size: 40px; font-weight: 700; color: #ffe2a3;">طبيعة · راحة · غداء جماعي</div>
+  </div>
+  <!-- S4 food -->
+  <div class="sc" id="s4a"><img class="ph" id="taj" src="assets/tajine.jpg" style="object-position: 50% 55%">
+    <div class="shade" style="background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,.75))"></div>
+    <div class="lbl" id="l4a"><span class="k">الغداء</span><div class="t">طاجين لحم بالخضر</div><div class="bar"></div></div></div>
+  <div class="sc" id="s4b"><img class="ph" id="ske" src="assets/skewers.jpg" style="object-position: 50% 45%">
+    <div class="shade" style="background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,.75))"></div>
+    <div class="lbl" id="l4b"><span class="k">و زيد</span><div class="t">ديك رومي (بيبي)</div><div class="bar"></div></div></div>
+  <div class="sc" id="s4c"><img class="ph" id="sal" src="assets/salad.jpg" style="object-position: 50% 50%">
+    <div class="shade" style="background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,.75))"></div>
+    <div class="lbl" id="l4c"><span class="k">طرية</span><div class="t">سلطة ملونة</div><div class="bar"></div></div></div>
+  <div class="sc" id="s4d" style="background: #0b0f14;">
+    <img class="ph" src="assets/tajine.jpg" style="filter: blur(30px) brightness(.4); transform: scale(1.2)">
+    <div class="big" style="top: 150px; font-size: 76px;">الغداء كامل 😋</div>
+    <div class="grid3" id="grid"><div><img src="assets/tajine.jpg" style="object-position: 50% 60%"></div><div><img src="assets/skewers.jpg"></div><div><img src="assets/salad.jpg"></div></div>
+    <div class="big" id="drink" style="top: 920px; font-size: 64px; color: var(--gold);">+ مشروب 🥤</div>
+  </div>
+  <!-- S5 games -->
+  <div class="sc" id="s5">
+    <img class="ph" src="assets/farm.jpg" style="filter: blur(24px) brightness(.4) saturate(1.3); transform: scale(1.25)">
+    <div class="big" id="g0" style="top: 230px; font-size: 52px; font-weight: 500;">و من بعد الغداء…</div>
+    <div class="emo" id="e1" style="right: 130px; top: 420px;">🃏</div>
+    <div class="emo" id="e2" style="right: 455px; top: 380px;">♟️</div>
+    <div class="emo" id="e3" style="right: 770px; top: 430px;">🎲</div>
+    <div class="big" id="g1" style="top: 700px; font-size: 96px;">أونو · شطرنج · ألعاب</div>
+    <div class="big" id="g2" style="top: 840px; font-size: 52px; font-weight: 700; color: var(--gold);">ضحك بلا حدود… و من بعد العودة 🏁</div>
+  </div>
+  <!-- S6 prices -->
+  <div class="sc" id="s6">
+    <img class="ph" src="assets/hero.jpg" style="filter: blur(18px) brightness(.45); transform: scale(1.2)">
+    <div class="big" id="pt" style="top: 180px; font-size: 86px;">الثمن؟ 💸</div>
+    <div class="pcard" id="p1"><div class="l">للشخص<small>200 كواد + 80 أكل</small></div><div class="v"><span id="v1">280</span><small>درهم</small></div></div>
+    <div class="pcard" id="p2"><span class="tag">الأوفر 🔥</span><div class="l">عرض الثنائي<small>250 كواد + 160 أكل</small></div><div class="v"><span id="v2">205</span><small>درهم/للشخص</small></div></div>
+  </div>
+  <!-- S7 final post -->
+  <div class="sc" id="s7"><img class="ph" id="final" src="post_render.png"></div>
+  <img class="mark" id="mark" src="assets/mark_white_clean.png">
+</div>
+<div id="flash"></div>
+<script>
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const ease = x => 1 - Math.pow(1 - x, 3);
+const easeIn = x => x * x * x;
+const back = x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const $ = id => document.getElementById(id);
+const DROP = 2.62, B = 60 / 128;
+const C = k => DROP + k * B;
+// scene windows [id, start, end]
+const S = [["s1", 0, DROP], ["s2", DROP, C(8)], ["s3", C(8), C(12)], ["s4a", C(12), C(15)], ["s4b", C(15), C(18)], ["s4c", C(18), C(20)],
+           ["s4d", C(20), C(24)], ["s5", C(24), C(28)], ["s6", C(28), C(34)], ["s7", C(34), 99]];
+window.CUTS = S.map(s => s[1]).slice(1);
+// dust blobs
+let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const D = []; for (let i = 0; i < 26; i++) { const d = document.createElement("div"); d.className = "dust"; $("dustL").appendChild(d);
+  D.push({ d, x: rnd() * 1080, y: 1000 + rnd() * 400, r: 60 + rnd() * 160, v: 20 + rnd() * 60, ph: rnd() * 6 }); }
+
+function pop(el, t, t0, d = .4, from = .4) { const u = lin(t, t0, t0 + d); el.style.opacity = clamp(u * 2.5); el.style.transform = `scale(${from + (1 - from) * back(u)})`; }
+function rise(el, t, t0, d = .45, dy = 40) { const u = ease(lin(t, t0, t0 + d)); el.style.opacity = u; el.style.transform = `translateY(${(1 - u) * dy}px)`; }
+function slam(el, t, t0) { const u = lin(t, t0, t0 + .28); el.style.opacity = clamp(u * 3); el.style.transform = `scale(${1 + 1.3 * Math.pow(1 - ease(u), 2)})`; }
+
+window.render = function (t) {
+  // scene visibility with short crossfades (whip feel handled by zoom)
+  S.forEach(([id, a, b]) => { const el = $(id); const v = t >= a - 0.08 && t < b + 0.0 ? clamp((t - (a - 0.08)) / 0.08) : 0; el.style.opacity = v; el.style.zIndex = a < t ? 1 : 0; });
+  // flash on every cut
+  let fl = 0; window.CUTS.forEach(c => { if (t >= c) fl = Math.max(fl, Math.exp(-(t - c) * 14) * .35); });
+  fl = Math.max(fl, t >= DROP ? Math.exp(-(t - DROP) * 7) * .7 : 0);
+  $("flash").style.opacity = fl;
+  // camera shake after the drop and lightly on cuts
+  let sh = t >= DROP ? Math.exp(-(t - DROP) * 6) : 0;
+  window.CUTS.forEach(c => { if (t >= c) sh = Math.max(sh, Math.exp(-(t - c) * 14) * .35); });
+  $("cam").style.transform = `translate(${Math.sin(t * 83) * 14 * sh}px, ${Math.cos(t * 71) * 12 * sh}px)`;
+  $("mark").style.opacity = t < C(34) ? lin(t, .3, 1) : 0;
+
+  // S1: rushing forward on the quad
+  const u1 = lin(t, 0, DROP);
+  $("pov").style.transform = `scale(${1.02 + .32 * easeIn(u1)}) translateY(${Math.sin(t * 40) * 2.5 * u1}px)`;
+  $("pov").style.filter = `blur(${2.5 * easeIn(u1)}px) saturate(1.15)`;
+  pop($("ready"), t, .55, .5, .5);
+  // S2: hero
+  const u2 = lin(t, DROP, C(8));
+  $("hero").style.transform = `scale(${1.16 - .1 * ease(u2)}) translateX(${-18 * u2}px)`;
+  D.forEach(o => { const x = o.x - o.v * (t - DROP) * 2, y = o.y - 10 * Math.sin(t + o.ph);
+    o.d.style.left = (x - o.r) + "px"; o.d.style.top = (y - o.r) + "px"; o.d.style.width = o.d.style.height = (o.r * 2) + "px"; o.d.style.opacity = .28 + .12 * Math.sin(t * 1.5 + o.ph); });
+  slam($("title2"), t, DROP);
+  rise($("kick2"), t, DROP + .3, .4, -20);
+  const ul = ease(lin(t, DROP + .3, DROP + .7)); $("ul2").style.transform = `scaleX(${ul})`;
+  rise($("sub2"), t, DROP + .55);
+  pop($("excl2"), t, C(4), .45, .5);
+  // S3: farm
+  const u3 = lin(t, C(8), C(12));
+  $("farmimg").style.transform = `scale(${1.15 - .12 * u3})`;
+  rise($("farmcard"), t, C(8), .45, 80);
+  rise($("farmk"), t, C(8) + .1, .4, -20); pop($("farmt"), t, C(8) + .25, .45, .6); rise($("farms"), t, C(10), .45);
+  // S4: food close-ups (slow push-ins)
+  [["taj", 12, 15], ["ske", 15, 18], ["sal", 18, 20]].forEach(([id, a, b]) => { const u = lin(t, C(a), C(b)); $(id).style.transform = `scale(${1.04 + .14 * u}) translateY(${-14 * u}px)`; });
+  rise($("l4a"), t, C(12) + .1, .4, 60); rise($("l4b"), t, C(15) + .1, .4, 60); rise($("l4c"), t, C(18) + .1, .4, 60);
+  rise($("grid"), t, C(20), .45, 60); pop($("drink"), t, C(22), .45, .4);
+  // S5: games
+  rise($("g0"), t, C(24), .4, -20);
+  pop($("e1"), t, C(24) + .25, .4, .2); pop($("e2"), t, C(24) + .25 + B, .4, .2); pop($("e3"), t, C(24) + .25 + 2 * B, .4, .2);
+  ["e1", "e2", "e3"].forEach((id, i) => { const el = $(id); el.style.transform += ` rotate(${Math.sin(t * 3 + i) * 8}deg)`; });
+  pop($("g1"), t, C(26), .4, .6); rise($("g2"), t, C(27), .4);
+  // S6: prices
+  pop($("pt"), t, C(28), .4, .5);
+  pop($("p1"), t, C(29), .45, .6); pop($("p2"), t, C(31), .45, .6);
+  $("v1").textContent = Math.round(280 * ease(lin(t, C(29), C(29) + .7)));
+  $("v2").textContent = Math.round(205 * ease(lin(t, C(31), C(31) + .7)));
+  // S7: final poster
+  const u7 = lin(t, C(34), C(34) + 4);
+  $("final").style.transform = `scale(${1.06 - .06 * ease(u7)})`;
+};
+render(0);
+</script>
+</body>
+</html>
