@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-w300.ttf"); font-weight: 300; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-w500.ttf"); font-weight: 500; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "Tajawal"; src: url("../../brand/fonts/Tajawal-ExtraBold.ttf"); font-weight: 800; }
+:root { --gold: #f2b33d; --blue: #1e84c4; --mute: #a9b8b4; --line: rgba(255,255,255,.09); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1080px; height: 1350px; font-family: "Tajawal"; color: #f4f6f5; }
+.post { width: 1080px; height: 1350px; position: relative; overflow: hidden;
+  background: radial-gradient(ellipse 70% 45% at 50% 30%, rgba(70,92,86,.38), transparent 70%), linear-gradient(180deg, #16221f, #0c1716); }
+.post::before { content: ""; position: absolute; inset: 0; opacity: .5;
+  background-image: radial-gradient(1.6px 1.6px at 14% 12%, #fff8 50%, transparent 51%), radial-gradient(1.3px 1.3px at 34% 6%, #fff6 50%, transparent 51%),
+  radial-gradient(1.6px 1.6px at 66% 9%, #fff6 50%, transparent 51%), radial-gradient(1.3px 1.3px at 86% 18%, #fff7 50%, transparent 51%),
+  radial-gradient(1.3px 1.3px at 50% 20%, #fff4 50%, transparent 51%), radial-gradient(1.3px 1.3px at 8% 30%, #fff4 50%, transparent 51%); }
+.wm { position: absolute; width: 560px; opacity: .04; right: -120px; top: 240px; }
+.mark { position: absolute; top: 52px; left: 60px; width: 88px; }
+.kicker { position: absolute; top: 70px; right: 64px; font-size: 26px; font-weight: 500; color: var(--gold); }
+.hero { position: absolute; top: 140px; right: 64px; left: 64px; display: flex; align-items: center; gap: 30px; }
+.hero img { width: 300px; flex: none; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%); }
+.hero .t { flex: 1; }
+.hero .small { font-size: 30px; font-weight: 300; color: #e8edeb; letter-spacing: 1px; }
+.hero .big { font-size: 92px; font-weight: 800; line-height: 1.15; margin-top: 6px; display: inline-block; position: relative; padding-bottom: 18px;
+  background: linear-gradient(180deg, #fcd064, #cc8c14); -webkit-background-clip: text; color: transparent; padding-top: 10px; }
+.hero .big::after { content: ""; position: absolute; right: 6%; left: 6%; bottom: 0; height: 10px; border-radius: 6px; background: var(--blue); }
+.hero .slogan { margin-top: 22px; font-size: 31px; font-weight: 700; line-height: 1.5; }
+.box { position: absolute; right: 64px; left: 64px; border-radius: 28px; background: rgba(255,255,255,.045); border: 1.5px solid var(--line); padding: 26px 34px; }
+.box h3 { font-size: 30px; font-weight: 800; display: flex; align-items: center; gap: 14px; }
+.box h3::before { content: ""; width: 8px; height: 30px; border-radius: 4px; background: var(--gold); }
+.idea { top: 540px; }
+.idea p { margin-top: 10px; font-size: 25px; line-height: 1.6; color: #d6dfdc; }
+.chips { display: flex; gap: 14px; margin-top: 16px; }
+.chips span { flex: 1; text-align: center; font-size: 24px; font-weight: 700; padding: 12px 6px; border-radius: 40px; border: 1.5px solid rgba(242,179,61,.5); color: var(--gold); }
+.how { top: 774px; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 18px; }
+.step { text-align: center; }
+.step .n { width: 54px; height: 54px; margin: 0 auto; border-radius: 50%; border: 3px solid var(--gold); color: var(--gold); font-size: 27px; font-weight: 800; display: grid; place-items: center; }
+.step p { margin-top: 10px; font-size: 21px; line-height: 1.45; color: #d6dfdc; }
+.role { top: 1031px; background: linear-gradient(180deg, rgba(30,132,196,.18), rgba(30,132,196,.06)); border-color: rgba(30,132,196,.45); }
+.role h3::before { background: var(--blue); }
+.role ul { list-style: none; margin-top: 10px; }
+.role li { font-size: 24px; line-height: 1.5; padding: 4px 0; display: flex; gap: 12px; align-items: center; }
+.role li b { color: var(--gold); }
+.role li::before { content: "✓"; color: var(--gold); font-weight: 800; font-size: 22px; }
+.foot { position: absolute; left: 0; right: 0; bottom: 0; height: 62px; background: #fbfaf6; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; color: #1d2b29; font-size: 19px; font-weight: 500; }
+.foot::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--blue) 0 50%, var(--gold) 50% 100%); }
+.foot img { height: 46px; }
+.foot .ltr { direction: ltr; unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+<div class="post">
+  <img class="wm" src="assets/mark_white_clean.png" alt="">
+  <img class="mark" src="assets/mark_white_clean.png" alt="">
+  <div class="kicker">إلى أعضاء جمعية صناع الأمل</div>
+
+  <div class="hero">
+    <div class="t">
+      <div class="small">مبادرتنا الجديدة</div>
+      <div class="big">طبيب الأمل</div>
+      <div class="slogan">شوية منك… شوية منّا…<br>ونفرّجو كربة مريض</div>
+    </div>
+    <img src="assets/chair.png" alt="">
+  </div>
+
+  <div class="box idea">
+    <h3>الفكرة</h3>
+    <p>أي طبيب، بأي تخصص، يساهم بما يقدر… والجمعية تكمل الباقي من التبرعات.</p>
+    <div class="chips"><span>فحص مجاني أو رمزي</span><span>تحليل أو أشعة</span><span>عملية بدون أتعاب</span></div>
+  </div>
+
+  <div class="box how">
+    <h3>كيف تشتغل؟</h3>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><p>المريض يطلب المساعدة من المنصة</p></div>
+      <div class="step"><div class="n">2</div><p>نتحقق من الحالة ونوجهها لطبيب الأمل</p></div>
+      <div class="step"><div class="n">3</div><p>الطبيب بخبرته… والجمعية بالمصاريف</p></div>
+      <div class="step"><div class="n">4</div><p>ننشر القصة ونشكر الطبيب</p></div>
+    </div>
+  </div>
+
+  <div class="box role">
+    <h3>دورك أنت كعضو</h3>
+    <ul>
+      <li><span>عرّف <b>الأطباء والمختبرات</b> اللي كتعرف بالمبادرة</span></li>
+      <li><span>وجّه <b>المرضى المحتاجين</b> لطلب المساعدة عبر المنصة</span></li>
+      <li><span>شارك منشورات <b>«طبيب الأمل»</b> باش توصل لأكبر عدد</span></li>
+    </ul>
+  </div>
+
+  <div class="foot">
+    <img src="assets/logo.png" alt="">
+    <span class="ltr">+212 605 295 050</span>
+    <span class="ltr">amalmakers.kesug.com</span>
+  </div>
+</div>
+</body>
+</html>
