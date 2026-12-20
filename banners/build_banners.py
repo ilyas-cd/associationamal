@@ -515,7 +515,7 @@ def vertical_banner():                   # 2 m x 6 m
     t, bottom = title_photo(W / 2, 1450, 1800)
     b.append(t)
     b.append(flare(W / 2, 4330, 1900))
-    b.append(crowd(230, 1770, 4320, 1350, seed=5, front=3, back=4))
+    b.append(crowd(300, 1700, 4320, 1150, seed=5, front=3, back=4, pb=.2))
     tg, tb = tagline_photo(W / 2, 4720, 200)
     b.append(tg)
     b.append(morocco_flag(1700, 60, 170))
