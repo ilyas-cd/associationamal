@@ -9,7 +9,7 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
     const wmm=m.w/m.scale, hmm=m.h/m.scale;
     const p=await b.newPage({viewport:{width:Math.round(1600*Math.min(1,m.w/m.h)),height:Math.round(1600*Math.min(1,m.h/m.w))}});
     await p.goto('file://'+path.join(dir,m.name+'.html'));
-    await p.evaluate(()=>Promise.all(['700 100px Pacifico','400 100px Lobster','900 100px Cinzel','400 100px "Grand Hotel"','700 100px Fredoka','600 100px Fredoka','700 100px "Dancing Script"','800 100px "Noto Kufi Arabic"','700 100px "Noto Kufi Arabic"'].map(f=>document.fonts.load(f,'Aaبم'))).then(()=>document.fonts.ready));
+    await p.evaluate(()=>Promise.all(['700 100px Pacifico','600 100px Fredoka','400 100px Lobster','900 100px Cinzel','400 100px "Grand Hotel"','700 100px Fredoka','600 100px Fredoka','700 100px "Dancing Script"','800 100px "Noto Kufi Arabic"','700 100px "Noto Kufi Arabic"'].map(f=>document.fonts.load(f,'Aaبم'))).then(()=>document.fonts.ready));
     await p.waitForTimeout(300);
     await p.screenshot({path:path.join(prev,m.name+'.png')});
     const suffix=m.scale>1?`_echelle_1-${m.scale}`:'';

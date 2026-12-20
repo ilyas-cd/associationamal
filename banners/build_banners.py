@@ -11,7 +11,7 @@ OUT = ROOT / "banners"
 
 # ------------------------------------------------------------------ CONFIG (edit here)
 CONFIG = {
-    "website":   "www.votre-site.ma",           # <-- votre site
+    "website":   "www.amalmakers.kesug.com",
     "instagram": "@votre_instagram",            # <-- votre compte Instagram
     "facebook":  "Association Créateurs d'espoir",
     "phone":     "06 00 00 00 00",              # <-- votre téléphone / WhatsApp
@@ -575,6 +575,175 @@ def sign(kind, ar, fr):                  # 60 x 40 cm — navy board, white fram
         b.append(person(300 + dx, 185, 135 * sc, "#ffffff", joy=(kind == "kids")))
     b.append(f'<text x="300" y="300" font-family="Noto Kufi Arabic" font-weight="800" font-size="74" fill="#ffffff" text-anchor="middle" direction="rtl">{ar}</text>')
     b.append(f'<text x="300" y="352" font-family="Fredoka" font-weight="600" font-size="30" fill="#bcd6ff" text-anchor="middle">{fr}</text>')
+    return W, H, b
+
+
+# ================================================================== v4 — same design as the association's own poster
+EVENT = {
+    "date_fr": "2 JANVIER 2027", "date_ar": "2 يناير 2027", "time": "14:30",
+    "place_ar": "المركب الثقافي بالناظور",
+    "tickets_ar": "التذاكر متوفرة هنا",
+    "price_ar": "70 DH للشخص - 200 DH لأربعة أشخاص",
+    "charity_ar": "ثمن التذاكر تبرع لعمل خيري",
+}
+CONFIG["website"] = "www.amalmakers.kesug.com"
+
+
+def _img(name):
+    p = ROOT / "assets" / name
+    from PIL import Image as _I
+    w, h = _I.open(p).size
+    return "data:image/png;base64," + base64.b64encode(p.read_bytes()).decode(), w / h
+
+
+ART, ART_AR = _img("cm_art.png")
+TTL, TTL_AR = _img("cm_title.png")
+
+DEFS_V4 = """<defs>
+<linearGradient id="pbg" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#0c1c72"/><stop offset=".35" stop-color="#1a37a6"/><stop offset=".62" stop-color="#1f42b4"/><stop offset="1" stop-color="#0d1c6e"/></linearGradient>
+<radialGradient id="teal" cx=".5" cy=".5" r=".5">
+  <stop offset="0" stop-color="#4f86ff" stop-opacity=".55"/><stop offset=".5" stop-color="#2f5ce0" stop-opacity=".22"/><stop offset="1" stop-color="#2f5ce0" stop-opacity="0"/></radialGradient>
+<radialGradient id="cyan" cx=".5" cy=".5" r=".5">
+  <stop offset="0" stop-color="#8a6bff" stop-opacity=".55"/><stop offset=".5" stop-color="#5a46d8" stop-opacity=".22"/><stop offset="1" stop-color="#5a46d8" stop-opacity="0"/></radialGradient>
+<radialGradient id="warm" cx=".5" cy=".5" r=".5">
+  <stop offset="0" stop-color="#ffcf6b" stop-opacity=".35"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient>
+<linearGradient id="pill" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#0d1f7a" stop-opacity=".9"/><stop offset="1" stop-color="#081457" stop-opacity=".94"/></linearGradient>
+<linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#ffd36b" stop-opacity="0"/><stop offset=".5" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></linearGradient>
+<linearGradient id="goldTxt" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff4c9"/><stop offset=".55" stop-color="#ffd567"/><stop offset="1" stop-color="#f0a92a"/></linearGradient>
+</defs>"""
+
+
+def bg_poster(W, H, seed=1, glows=()):
+    rnd = random.Random(seed)
+    u = min(W, H)
+    s = [DEFS_V4, f'<rect width="{W}" height="{H}" fill="url(#pbg)"/>']
+    for gx, gy, rx, ry, g in glows:
+        s.append(f'<ellipse cx="{gx:.0f}" cy="{gy:.0f}" rx="{rx:.0f}" ry="{ry:.0f}" fill="url(#{g})"/>')
+    for _ in range(int(10 * W * H / u / u)):                           # bokeh
+        s.append(f'<circle cx="{rnd.uniform(0,W):.0f}" cy="{rnd.uniform(0,H):.0f}" r="{u*rnd.uniform(.03,.09):.0f}" fill="url(#bokeh)"/>')
+    for _ in range(int(520 * W * H / u / u)):                          # gold fairy dust / fireflies
+        c = rnd.choice(["#ffd76a", "#ffe9a8", "#fff", "#ffc23d", "#9fe8ff"])
+        s.append(f'<circle cx="{rnd.uniform(0,W):.0f}" cy="{rnd.uniform(0,H):.0f}" r="{u*rnd.uniform(.0012,.0045):.1f}" fill="{c}" opacity="{rnd.uniform(.35,1):.2f}"/>')
+    for _ in range(int(14 * W * H / u / u)):
+        s.append(sparkle(round(rnd.uniform(0, W)), round(rnd.uniform(0, H)), round(u * rnd.uniform(.007, .016)),
+                         rnd.choice(["#ffffff", "#ffe08a"]), round(rnd.uniform(.6, 1), 2)))
+    return "".join(s)
+
+
+def art(cx, y, w, src=None):
+    src = src or (ART, ART_AR)
+    h = w / src[1]
+    return f'<image href="{src[0]}" x="{cx-w/2:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h:.0f}" preserveAspectRatio="none"/>'
+
+
+def T(x, y, txt, fs, fill="#ffffff", font="Noto Kufi Arabic", weight=800, anchor="middle", rtl=False, extra=""):
+    d = ' direction="rtl"' if rtl else ""
+    return (f'<text x="{x:.0f}" y="{y:.0f}" font-family="{font}" font-weight="{weight}" font-size="{fs:.0f}" fill="{fill}" '
+            f'text-anchor="{anchor}"{d} stroke="#08124f" stroke-width="{fs*.06:.1f}" paint-order="stroke" stroke-linejoin="round" {extra}>{esc(txt)}</text>')
+
+
+def sep(x, y, h, color="#ffe08a"):
+    return f'<rect x="{x-h*.02:.1f}" y="{y-h*.82:.0f}" width="{h*.04:.1f}" height="{h:.0f}" rx="{h*.02:.1f}" fill="{color}" opacity=".9"/>'
+
+
+def date_block(cx, y, fs):
+    """2 JANVIER 2027 | 2 يناير 2027   /   14:30 | المركب الثقافي بالناظور  — like the poster."""
+    g = fs * .55
+    wl = len(EVENT["date_fr"]) * fs * .74
+    wr = len(EVENT["date_ar"]) * fs * .55
+    x0 = cx - (wl + wr + g * 2) / 2
+    s = [T(x0 + wl, y, EVENT["date_fr"], fs, "#ffffff", "Cinzel", 900, "end"),
+         sep(x0 + wl + g, y, fs * 1.05),
+         T(x0 + wl + 2 * g, y, EVENT["date_ar"], fs, "#ffffff", anchor="start", rtl=False, extra='unicode-bidi="plaintext"')]
+    f2 = fs * .82
+    y2 = y + fs * 1.45
+    wt = len(EVENT["time"]) * f2 * .62
+    wp = len(EVENT["place_ar"]) * f2 * .52
+    x1 = cx - (wt + wp + g * 2) / 2
+    s += [T(x1 + wt, y2, EVENT["time"], f2, "url(#goldTxt)", "Fredoka", 700, "end"),
+          sep(x1 + wt + g, y2, f2 * 1.05),
+          T(x1 + wt + 2 * g + wp / 2, y2, EVENT["place_ar"], f2, "url(#goldTxt)", rtl=True)]
+    return "".join(s)
+
+
+def tickets(cx, y, w):
+    """Rounded glowing ticket box exactly like the poster's."""
+    h = w * .33
+    fs = w * .085
+    s = [f'<rect x="{cx-w/2-w*.01:.0f}" y="{y-w*.01:.0f}" width="{w*1.02:.0f}" height="{h+w*.02:.0f}" rx="{h/2+w*.01:.0f}" fill="none" stroke="#ffd76a" stroke-width="{w*.012:.1f}" opacity=".25"/>',
+         f'<rect x="{cx-w/2:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h:.0f}" rx="{h/2:.0f}" fill="url(#pill)" stroke="#ffd76a" stroke-width="{w*.004:.1f}"/>',
+         T(cx, y + h * .36, EVENT["tickets_ar"], fs, "url(#goldTxt)", rtl=True),
+         sparkle(round(cx - w * .36), round(y + h * .24), round(w * .018), "#ffe9a8"),
+         sparkle(round(cx + w * .36), round(y + h * .3), round(w * .014), "#ffe9a8"),
+         f'<rect x="{cx-w*.3:.0f}" y="{y+h*.47:.0f}" width="{w*.6:.0f}" height="{w*.003:.1f}" fill="url(#goldLine)"/>',
+         f'<path d="M{cx},{y+h*.445:.0f} l{w*.008:.1f},{w*.007:.1f} l-{w*.008:.1f},{w*.007:.1f} l-{w*.008:.1f},-{w*.007:.1f}Z" fill="#ffe08a"/>',
+         T(cx, y + h * .68, EVENT["price_ar"], fs * .54, "#ffffff", rtl=True),
+         T(cx, y + h * .87, "♥ " + EVENT["charity_ar"] + " ♥", fs * .42, "#ffd76a", weight=700, rtl=True)]
+    return "".join(s)
+
+
+def website(cx, y, fs):
+    return T(cx, y, CONFIG["website"], fs, "#ffffff", "Fredoka", 600, extra=f'letter-spacing="{fs*.04:.1f}"')
+
+
+def center_banner():                     # 9 m x 2 m
+    W, H = 9000, 2000
+    b = [bg_poster(W, H, 21, [(4500, 1000, 2600, 1200, "teal"), (1500, 1200, 1800, 900, "teal"),
+                              (7600, 1500, 1900, 900, "cyan"), (4500, 1500, 1600, 500, "warm")])]
+    b.append(swirl(700, 1830, 8300, 1700, 260, 9, seed=8))
+    aw = 1960 * ART_AR
+    b.append(art(W / 2, 20, aw))
+    L = (W / 2 - aw / 2) / 2                      # centre of left zone
+    R = W - L
+    b.append(logo(L, 1000 - 2400 / LOGO_AR / 2, 2400))
+    b.append(tagline_photo(R, 700, 270)[0])
+    b.append(website(R, 1640, 140))
+    return W, H, b
+
+
+def vertical_banner():                   # 2 m x 6 m
+    W, H = 2000, 6000
+    b = [bg_poster(W, H, 22, [(1000, 2300, 1500, 1500, "teal"), (1700, 5600, 1100, 900, "cyan"), (1000, 2700, 1100, 500, "warm")])]
+    b.append(logo(W / 2, 450, 1750))
+    b.append(art(W / 2, 1650, 2000))
+    b.append(swirl(-100, 3250, 2100, 3150, 140, 7, seed=4))
+    b.append(tagline_photo(W / 2, 3800, 235)[0])
+    b.append(website(W / 2, 4850, 110))
+    return W, H, b
+
+
+def poster():                            # 1 m x 1.5 m
+    W, H = 1000, 1500
+    b = [bg_poster(W, H, 23, [(500, 700, 760, 700, "teal"), (900, 1450, 600, 400, "cyan")])]
+    b.append(logo(W / 2, 50, 540))
+    b.append(art(W / 2, 340, 1000))
+    b.append(tagline_photo(W / 2, 1195, 82)[0])
+    b.append(website(W / 2, 1470, 36))
+    return W, H, b
+
+
+def pole_flag():                         # 0.8 m x 2 m
+    W, H = 800, 2000
+    b = [bg_poster(W, H, 24, [(400, 1050, 700, 700, "teal"), (650, 1900, 500, 400, "cyan")])]
+    b.append(logo(W / 2, 160, 700))
+    b.append(art(W / 2, 800, 780, (TTL, TTL_AR)))
+    b.append(tagline_photo(W / 2, 1380, 64)[0])
+    b.append(website(W / 2, 1700, 36))
+    return W, H, b
+
+
+def sign(kind, ar, fr):                  # 60 x 40 cm
+    W, H = 600, 400
+    b = [bg_poster(W, H, 25, [(300, 200, 400, 260, "teal")]),
+         f'<rect x="16" y="16" width="568" height="368" rx="22" fill="none" stroke="#ffd76a" stroke-width="7"/>']
+    for dx, _, sc, _c in SIGN_ICONS[kind]:
+        b.append(person(300 + dx, 185, 135 * sc, "#ffffff", joy=(kind == "kids")))
+    b.append(T(300, 300, ar, 74, "#ffffff", rtl=True))
+    b.append(T(300, 352, fr, 30, "url(#goldTxt)", "Fredoka", 600))
     return W, H, b
 
 
