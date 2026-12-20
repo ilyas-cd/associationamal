@@ -30,13 +30,27 @@ def cut(box, feather, out, max_w):
     l, t, r, b = feather
     xs, ys = np.arange(w) / w, np.arange(h) / h
     sm = lambda v: v * v * (3 - 2 * v)
-    ax = sm(np.clip(np.minimum(xs / l, (1 - xs) / r), 0, 1))
-    ay = sm(np.clip(np.minimum(ys / t, (1 - ys) / b), 0, 1))
+    f = lambda v, k: np.ones_like(v) if k == 0 else v / k
+    ax = sm(np.clip(np.minimum(f(xs, l), f(1 - xs, r)), 0, 1))
+    ay = sm(np.clip(np.minimum(f(ys, t), f(1 - ys, b)), 0, 1))
     alpha = (np.outer(ay, ax) * 255).astype(np.uint8)
     c.putalpha(Image.fromarray(alpha))
     c.save(A / out, optimize=True)
     print(out, c.size)
 
+
+cut((40, 626, 560, 1080), (.15, .18, .14, .05), "cm_crowd_L.png", 2400)   # characters, left half
+cut((556, 626, 1118, 1080), (.14, .18, .15, .05), "cm_crowd_R.png", 2400)  # characters, right half
+cut((40, 626, 1118, 1080), (.07, .1, .07, .09), "cm_crowd.png", 3000)     # all characters
+cut((150, 300, 1010, 668), (.13, .2, .13, .24), "cm_title_arch.png", 2400)      # arch + Child MEMORIES (centre piece)
+
+# soft, blurred, blue-shifted copy of the whole poster = magical background texture
+bg = im.resize((576, 800), Image.LANCZOS).filter(ImageFilter.GaussianBlur(9))
+hsv = np.array(bg.convert("HSV")).astype(np.int16)
+hsv[..., 0] = round(226 * 255 / 360)
+hsv[..., 1] = np.clip(hsv[..., 1] * 1.1, 0, 255)
+Image.fromarray(hsv.astype(np.uint8), "HSV").convert("RGB").save(A / "cm_bgtex.jpg", quality=88)
+print("cm_bgtex.jpg")
 
 cut((20, 272, 1132, 1092), (.12, .05, .12, .1), "cm_art.png", 3000)      # full artwork with characters
 cut((170, 318, 990, 650), (.08, .12, .08, .14), "cm_title.png", 1600)      # "Child MEMORIES" + arch top only

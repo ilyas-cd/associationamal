@@ -747,6 +747,125 @@ def sign(kind, ar, fr):                  # 60 x 40 cm
     return W, H, b
 
 
+# ================================================================== v5 — full-bleed composition like the event photo
+def _jpg(name):
+    p = ROOT / "assets" / name
+    return "data:image/jpeg;base64," + base64.b64encode(p.read_bytes()).decode()
+
+
+CROWD_L, CROWD_R, CROWD = _img("cm_crowd_L.png"), _img("cm_crowd_R.png"), _img("cm_crowd.png")
+ARCH = _img("cm_title_arch.png")
+BGTEX = _jpg("cm_bgtex.jpg")
+
+DEFS_V5 = """<defs>
+<radialGradient id="ray" cx=".5" cy=".5" r=".5">
+  <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".35" stop-color="#cfe0ff" stop-opacity=".18"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="vig" cx=".5" cy=".5" r=".72">
+  <stop offset=".55" stop-color="#050b3d" stop-opacity="0"/><stop offset="1" stop-color="#050b3d" stop-opacity=".75"/></radialGradient>
+<radialGradient id="halo" cx=".5" cy=".5" r=".5">
+  <stop offset="0" stop-color="#ffe2a0" stop-opacity=".55"/><stop offset=".35" stop-color="#c76cff" stop-opacity=".28"/><stop offset="1" stop-color="#5a46d8" stop-opacity="0"/></radialGradient>
+<linearGradient id="fadeTop" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#0c1c72" stop-opacity=".9"/><stop offset="1" stop-color="#0c1c72" stop-opacity="0"/></linearGradient>
+</defs>"""
+
+
+def scene(W, H, seed, glows):
+    """Royal-blue sky + the poster's own magic forest, softly blurred, + dust + vignette."""
+    return (bg_poster(W, H, seed, glows) + DEFS_V5
+            + f'<image href="{BGTEX}" x="0" y="0" width="{W}" height="{H}" preserveAspectRatio="xMidYMid slice" opacity=".33" style="mix-blend-mode:screen"/>')
+
+
+def rays(cx, cy, R, n=28, seed=1):
+    rnd = random.Random(seed)
+    s = [f'<g opacity=".55">']
+    for i in range(n):
+        a = 2 * math.pi * i / n + rnd.uniform(-.05, .05)
+        da = rnd.uniform(.025, .06)
+        r = R * rnd.uniform(.7, 1)
+        s.append(f'<path d="M{cx:.0f},{cy:.0f} L{cx+math.cos(a-da)*r:.0f},{cy+math.sin(a-da)*r:.0f} L{cx+math.cos(a+da)*r:.0f},{cy+math.sin(a+da)*r:.0f}Z" fill="url(#ray)"/>')
+    s.append("</g>")
+    return "".join(s)
+
+
+def floor(cx, y, w):
+    return (f'<ellipse cx="{cx:.0f}" cy="{y:.0f}" rx="{w/2:.0f}" ry="{w*.06:.0f}" fill="url(#flare)" opacity=".7"/>'
+            f'<rect x="{cx-w/2:.0f}" y="{y-w*.0025:.0f}" width="{w:.0f}" height="{w*.005:.1f}" fill="url(#flareLine)"/>')
+
+
+def pic(src, x, y, w=None, h=None):
+    if w is None:
+        w = h * src[1]
+    h = w / src[1]
+    return f'<image href="{src[0]}" x="{x:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h:.0f}" preserveAspectRatio="none"/>'
+
+
+def hero(xc, ytop, k):
+    """Arch title + all characters re-assembled at the poster's own proportions (no seam)."""
+    return (pic(ARCH, xc + (150 - 579) * k, ytop, w=860 * k)
+            + floor(xc, ytop + 770 * k, 1000 * k)
+            + pic(CROWD, xc + (40 - 579) * k, ytop + 326 * k, w=1078 * k))
+
+
+def vignette(W, H):
+    return f'<rect width="{W}" height="{H}" fill="url(#vig)"/>'
+
+
+def center_banner():                     # 9 m x 2 m — logo top-centre, title centre, characters both sides
+    W, H = 9000, 2000
+    b = [scene(W, H, 31, [(4500, 1050, 2600, 1100, "teal"), (1400, 1300, 1800, 900, "cyan"), (7600, 1300, 1800, 900, "cyan")])]
+    b.append(rays(4500, 1150, 2600, 36, 3))
+    b.append(f'<ellipse cx="4500" cy="1150" rx="1900" ry="900" fill="url(#halo)"/>')
+    hl = 1960
+    wl = hl * CROWD_L[1]; wr = hl * CROWD_R[1]
+    b.append(floor(1350, 1960, 3200)); b.append(floor(7650, 1960, 3200))
+    b.append(pic(CROWD_L, 60, H - hl, h=hl))
+    b.append(pic(CROWD_R, W - 60 - wr, H - hl, h=hl))
+    aw = 3000
+    b.append(pic(ARCH, 4500 - aw / 2, 470, w=aw))
+    b.append(logo(4500, 25, 800))
+    b.append(website(4500, 1945, 80))
+    b.append(vignette(W, H))
+    return W, H, b
+
+
+def vertical_banner():                   # 2 m x 6 m
+    W, H = 2000, 6000
+    b = [scene(W, H, 32, [(1000, 2300, 1400, 1500, "teal"), (1000, 3300, 1300, 900, "cyan")])]
+    b.append(rays(1000, 2300, 1900, 30, 4))
+    b.append(f'<ellipse cx="1000" cy="2300" rx="1100" ry="900" fill="url(#halo)"/>')
+    b.append(logo(W / 2, 350, 1700))
+    b.append(hero(1000, 1600, 2.3))
+    b.append(tagline_photo(W / 2, 3900, 240)[0])
+    b.append(website(W / 2, 4800, 105))
+    b.append(vignette(W, H))
+    return W, H, b
+
+
+def poster():                            # 1 m x 1.5 m
+    W, H = 1000, 1500
+    b = [scene(W, H, 33, [(500, 720, 700, 650, "teal"), (500, 1050, 650, 400, "cyan")])]
+    b.append(rays(500, 640, 850, 30, 6))
+    b.append(f'<ellipse cx="500" cy="640" rx="560" ry="430" fill="url(#halo)"/>')
+    b.append(logo(W / 2, 40, 520))
+    b.append(hero(500, 320, 1.05))
+    b.append(tagline_photo(W / 2, 1235, 62)[0])
+    b.append(website(W / 2, 1462, 30))
+    b.append(vignette(W, H))
+    return W, H, b
+
+
+def pole_flag():                         # 0.8 m x 2 m
+    W, H = 800, 2000
+    b = [scene(W, H, 34, [(400, 1000, 700, 700, "teal")])]
+    b.append(rays(400, 1000, 900, 26, 7))
+    b.append(logo(W / 2, 140, 700))
+    b.append(pic(ARCH, -40, 800, w=880))
+    b.append(tagline_photo(W / 2, 1460, 62)[0])
+    b.append(website(W / 2, 1790, 34))
+    b.append(vignette(W, H))
+    return W, H, b
+
+
 JOBS = [
     ("1_banniere_centrale_9x2m", center_banner, 2),
     ("2_banniere_verticale_2x6m", vertical_banner, 2),
