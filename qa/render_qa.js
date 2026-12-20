@@ -1,7 +1,7 @@
 // Renders qa/html/*.html to qa/png/*.png at exact Instagram sizes.
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 (async()=>{
-  const dir=path.join(__dirname,'html'),out=path.join(__dirname,'png');fs.mkdirSync(out,{recursive:true});
+  const base=process.argv[2]?path.join(__dirname,process.argv[2]):__dirname;const dir=path.join(base,'html'),out=path.join(base,'png');fs.mkdirSync(out,{recursive:true});
   const list=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json')));
   const b=await chromium.launch();
   for(const m of list){
