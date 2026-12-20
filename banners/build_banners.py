@@ -32,7 +32,7 @@ def esc(s):
 # ------------------------------------------------------------------ building blocks
 DEFS = """<defs>
 <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0" stop-color="#030b33"/><stop offset=".45" stop-color="#0a2a8f"/><stop offset="1" stop-color="#051444"/></linearGradient>
+  <stop offset="0" stop-color="#0a2380"/><stop offset=".5" stop-color="#1642b8"/><stop offset="1" stop-color="#0a1f6e"/></linearGradient>
 <radialGradient id="glow" cx=".5" cy=".5" r=".5">
   <stop offset="0" stop-color="#5fa8ff" stop-opacity=".55"/><stop offset=".5" stop-color="#2a5cff" stop-opacity=".18"/><stop offset="1" stop-color="#2a5cff" stop-opacity="0"/></radialGradient>
 <radialGradient id="bokeh" cx=".5" cy=".5" r=".5">
@@ -49,6 +49,18 @@ DEFS = """<defs>
   <stop offset="0" stop-color="#02092b" stop-opacity=".72"/><stop offset="1" stop-color="#02092b" stop-opacity=".88"/></linearGradient>
 <linearGradient id="flagShade" x1="0" y1="0" x2="1" y2="0">
   <stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".3" stop-color="#fff" stop-opacity=".12"/><stop offset=".6" stop-color="#000" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+<radialGradient id="haze" cx=".5" cy=".5" r=".5">
+  <stop offset="0" stop-color="#c03a9c" stop-opacity=".85"/><stop offset=".45" stop-color="#7a3cc8" stop-opacity=".45"/><stop offset="1" stop-color="#4b2fb0" stop-opacity="0"/></radialGradient>
+<radialGradient id="flare" cx=".5" cy=".5" r=".5">
+  <stop offset="0" stop-color="#fff4c4" stop-opacity="1"/><stop offset=".2" stop-color="#ffc94a" stop-opacity=".75"/><stop offset="1" stop-color="#ff9d1a" stop-opacity="0"/></radialGradient>
+<linearGradient id="flareLine" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#ffd36b" stop-opacity="0"/><stop offset=".5" stop-color="#fff6d0" stop-opacity="1"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></linearGradient>
+<linearGradient id="arc" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset=".35" stop-color="#dff0ff" stop-opacity=".95"/><stop offset=".8" stop-color="#ffe9a0" stop-opacity="1"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+<linearGradient id="memB" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#e6f4ff"/><stop offset=".35" stop-color="#7fbaff"/><stop offset=".7" stop-color="#2c6be0"/><stop offset="1" stop-color="#1a47b8"/></linearGradient>
+<linearGradient id="goldC" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff3b8"/><stop offset=".4" stop-color="#ffd24a"/><stop offset=".75" stop-color="#e89a14"/><stop offset="1" stop-color="#ffd86b"/></linearGradient>
 </defs>"""
 
 
@@ -259,76 +271,161 @@ def svg(W, H, body):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="100%" height="100%">{DEFS}{body}</svg>'
 
 
-# ------------------------------------------------------------------ layouts (mm)
+
+# ------------------------------------------------------------------ style of the event photo
+def title_photo(cx, top, width):
+    """Gold calligraphy 'Child' on a pink/violet glow + gold star, over 'MEMORIES' in bold roman blue letters."""
+    fs_c, fs_m = width * .34, width * .19
+    yc = top + fs_c * .82
+    ym = yc + fs_m * .98
+    t = [f'<ellipse cx="{cx:.0f}" cy="{yc-fs_c*.3:.0f}" rx="{width*.42:.0f}" ry="{fs_c*.62:.0f}" fill="url(#haze)"/>',
+         f'<ellipse cx="{cx:.0f}" cy="{yc-fs_c*.3:.0f}" rx="{width*.25:.0f}" ry="{fs_c*.38:.0f}" fill="url(#haze)" opacity=".7"/>']
+    t.append(f'<text x="{cx:.0f}" y="{yc+fs_c*.04:.0f}" font-family="Lobster" font-size="{fs_c:.0f}" text-anchor="middle" fill="#3a0b4a" opacity=".55">Child</text>')
+    t.append(f'<text x="{cx:.0f}" y="{yc:.0f}" font-family="Lobster" font-size="{fs_c:.0f}" text-anchor="middle" fill="url(#goldC)" '
+             f'stroke="#7a3d00" stroke-width="{fs_c*.02:.1f}" paint-order="stroke">Child</text>')
+    # gold star after the word
+    sx, sy, r = cx + width * .36, yc - fs_c * .32, fs_c * .17
+    pts = " ".join(f"{sx + (r if i % 2 == 0 else r*.45) * math.cos(math.radians(-90 + 36*i)):.0f},{sy + (r if i % 2 == 0 else r*.45) * math.sin(math.radians(-90 + 36*i)):.0f}" for i in range(10))
+    t.append(f'<circle cx="{sx:.0f}" cy="{sy:.0f}" r="{r*1.6:.0f}" fill="url(#flare)" opacity=".8"/><polygon points="{pts}" fill="url(#goldC)" stroke="#a85d00" stroke-width="{r*.06:.1f}"/>')
+    common = f'x="{cx-width/2:.0f}" font-family="Cinzel" font-weight="900" font-size="{fs_m:.0f}" textLength="{width:.0f}" lengthAdjust="spacingAndGlyphs"'
+    t.append(f'<text {common} y="{ym+fs_m*.05:.0f}" fill="#06124a" stroke="#06124a" stroke-width="{fs_m*.12:.0f}" stroke-linejoin="round" opacity=".6">MEMORIES</text>')
+    t.append(f'<text {common} y="{ym:.0f}" fill="url(#memB)" stroke="#ffffff" stroke-width="{fs_m*.045:.1f}" stroke-linejoin="round" paint-order="stroke">MEMORIES</text>')
+    return "".join(t), ym + fs_m * .12
+
+
+def magic_arc(x0, y0, x1, y1, lift, w, seed=1):
+    """Thin white-gold sparkling arc (the 'magic trail' above the title in the photo)."""
+    rnd = random.Random(seed)
+    mx, my = (x0 + x1) / 2, min(y0, y1) - lift
+    d = f"M{x0},{y0} Q{mx},{my} {x1},{y1}"
+    s = [f'<path d="{d}" fill="none" stroke="url(#arc)" stroke-width="{w*k:.1f}" stroke-linecap="round" opacity="{o}"/>' for k, o in ((4, .15), (2, .35), (.7, 1))]
+    for _ in range(70):
+        t = rnd.random()
+        bx = (1-t)**2*x0 + 2*(1-t)*t*mx + t*t*x1
+        by = (1-t)**2*y0 + 2*(1-t)*t*my + t*t*y1
+        s.append(f'<circle cx="{bx+rnd.uniform(-1,1)*w*6:.0f}" cy="{by+rnd.uniform(-1,1)*w*6:.0f}" r="{w*rnd.uniform(.2,.7):.1f}" fill="{rnd.choice(["#ffffff", "#ffe9a0"])}" opacity="{rnd.uniform(.5,1):.2f}"/>')
+    s.append(sparkle(round(x1), round(y1), round(w * 6), "#ffffff"))
+    return "".join(s)
+
+
+def flare(cx, cy, w):
+    """Golden light burst under the group, like the photo."""
+    s = [f'<ellipse cx="{cx:.0f}" cy="{cy:.0f}" rx="{w*.5:.0f}" ry="{w*.08:.0f}" fill="url(#flare)" opacity=".85"/>',
+         f'<rect x="{cx-w*.5:.0f}" y="{cy-w*.004:.0f}" width="{w:.0f}" height="{w*.008:.1f}" fill="url(#flareLine)"/>',
+         f'<ellipse cx="{cx:.0f}" cy="{cy:.0f}" rx="{w*.09:.0f}" ry="{w*.05:.0f}" fill="url(#flare)"/>']
+    for a in range(-80, 81, 20):
+        r = math.radians(a - 90)
+        s.append(f'<line x1="{cx:.0f}" y1="{cy:.0f}" x2="{cx+math.cos(r)*w*.12:.0f}" y2="{cy+math.sin(r)*w*.12:.0f}" stroke="#ffe7a0" stroke-width="{w*.003:.1f}" opacity=".7"/>')
+    return "".join(s)
+
+
+def crowd(x0, x1, ground, h, seed=3, front=5, back=6, pb=.45):
+    """Dense two-row group of children (in place of the cartoon characters)."""
+    rnd = random.Random(seed)
+    out = []
+    for row, n, sc, dy in (("b", back, .82, -h * .18), ("f", front, 1.0, 0)):
+        xs = [x0 + (x1 - x0) * (i + .5) / n for i in range(n)]
+        for i, x in enumerate(xs):
+            pose = "balloon" if rnd.random() < pb else "joy"
+            out.append(kid(x + rnd.uniform(-.15, .15) * (x1 - x0) / n, ground + dy, h * sc * rnd.uniform(.85, 1),
+                           KID_COLS[(i * 2 + (row == "b") + seed) % len(KID_COLS)], pose, rnd, 1 if rnd.random() < .5 else -1))
+    return "".join(out)
+
+
+def tagline_photo(cx, y, fs):
+    s = [f'<text x="{cx}" y="{y:.0f}" font-family="Grand Hotel" font-size="{fs:.0f}" fill="#ffffff" text-anchor="middle">Une journée pleine</text>',
+         f'<text x="{cx}" y="{y+fs*1.15:.0f}" font-family="Grand Hotel" font-size="{fs:.0f}" fill="#ffffff" text-anchor="middle">de magie et de bonheur</text>']
+    hy = y + fs * 2.05
+    s.append(heart(cx, hy, fs * .75))
+    for sgn in (-1, 1):
+        s.append(f'<path d="M{cx+sgn*fs*.55:.0f},{hy+fs*.2:.0f} Q{cx+sgn*fs*1.5:.0f},{hy+fs*.32:.0f} {cx+sgn*fs*2.6:.0f},{hy+fs*.12:.0f}" fill="none" stroke="#ffffff" stroke-width="{fs*.035:.1f}" stroke-linecap="round"/>')
+    return "".join(s), hy + fs * .5
+
+
+def socials_line(cx, y, fs, items=SOCIAL):
+    """Discreet single line of contacts (no box)."""
+    d = fs * 1.45
+    widths = [d * 1.25 + len(CONFIG[f]) * fs * .56 for _, f in items]
+    gap = fs * 1.3
+    total = sum(widths) + gap * (len(widths) - 1)
+    x = cx - total / 2
+    out = []
+    for (k, f), w in zip(items, widths):
+        out.append(social_item(x, y, fs, k, CONFIG[f]))
+        x += w + gap
+    return "".join(out)
+
+
+def bg_photo(W, H, seed):
+    u = min(W, H)
+    return (background(W, H, seed, 1.0)
+            + f'<ellipse cx="{W*.5:.0f}" cy="{H*.5:.0f}" rx="{W*.6:.0f}" ry="{H*.5:.0f}" fill="url(#glow)"/>')
+
+
+# ------------------------------------------------------------------ layouts (mm) — matching the event photo
 def center_banner():                     # 9 m x 2 m
     W, H = 9000, 2000
-    b = [background(W, H, 11), swirl(2600, 820, 6500, 620, 380, 14, 5)]
-    b.append(space([("p", 600, 380, 210, 0, True), ("p", 8450, 330, 170, 1, True), ("p", 2950, 260, 70, 2, False),
-                    ("p", 6150, 230, 90, 3, False), ("s", 1900, 200, 600), ("s", 7700, 150, 520)]))
-    b.append(logo(W / 2, 40, 700))
-    b.append(morocco_flag(4950, 80, 280))
-    t, bottom = title(W / 2, 580, 2400)
+    b = [bg_photo(W, H, 11)]
+    b.append(magic_arc(5600, 330, 8700, 1500, 500, 10, 4))
+    b.append(magic_arc(300, 1300, 2700, 250, 250, 7, 6))
+    b.append(logo(W / 2, 45, 760))
+    t, bottom = title_photo(W / 2, 520, 2500)
     b.append(t)
-    b.append(kids(250, 2700, 1950, 760, 5, seed=3))
-    b.append(kids(6300, 8750, 1950, 760, 5, seed=8))
-    b.append(socials_row(W / 2, 1800, 74))
+    b.append(flare(1550, 1850, 2600)); b.append(flare(7450, 1850, 2600))
+    b.append(crowd(200, 2900, 1880, 900, seed=3))
+    b.append(crowd(6100, 8800, 1880, 900, seed=8))
+    b.append(morocco_flag(8650, 90, 230))
+    b.append(socials_line(W / 2, 1895, 56))
     return W, H, b
 
 
 def vertical_banner():                   # 2 m x 6 m
     W, H = 2000, 6000
-    b = [background(W, H, 21), swirl(150, 1650, 1850, 1350, 300, 10, 9)]
-    b.append(space([("p", 1720, 330, 150, 0, True), ("p", 280, 3000, 130, 1, True), ("p", 1790, 3150, 70, 2, False),
-                    ("s", 1500, 2700, 450)]))
-    b.append(logo(W / 2, 330, 1250))
-    b.append(morocco_flag(160, 150, 300))
-    t, bottom = title(W / 2, 1180, 1760)
+    b = [bg_photo(W, H, 21)]
+    b.append(logo(W / 2, 200, 1500))
+    b.append(magic_arc(120, 2200, 1880, 1500, 700, 8, 3))
+    t, bottom = title_photo(W / 2, 1450, 1800)
     b.append(t)
-    b.append(kids(110, 1890, 4330, 1050, 4, seed=5))
-    tg, tb = tagline(W / 2, 4620, 190)
+    b.append(flare(W / 2, 4330, 1900))
+    b.append(crowd(260, 1740, 4300, 1000, seed=5, front=4, back=5))
+    tg, tb = tagline_photo(W / 2, 4720, 200)
     b.append(tg)
-    b.append(f'<rect x="170" y="{tb+60:.0f}" width="1660" height="{6000-tb-220:.0f}" rx="80" fill="url(#band)" stroke="{GOLD}" stroke-width="6"/>')
-    b.append(socials_col(290, tb + 190, 74, 1.72))
+    b.append(morocco_flag(1700, 60, 170))
+    b.append(socials_col(330, 5470, 62, 1.6, SOCIAL[:2]))
+    b.append(socials_col(330, 5470 + 62 * 3.2, 62, 1.6, SOCIAL[2:]))
     return W, H, b
 
 
-def poster():                            # 1 m x 1.5 m (stands on the ground)
+def poster():                            # 1 m x 1.5 m
     W, H = 1000, 1500
-    b = [background(W, H, 31), swirl(60, 520, 940, 420, 120, 4, 4)]
-    b.append(space([("p", 885, 110, 60, 0, True), ("p", 95, 760, 42, 3, True), ("p", 915, 730, 26, 2, False), ("s", 800, 650, 180)]))
-    b.append(logo(W / 2, 45, 420))
-    b.append(morocco_flag(70, 70, 130))
-    t, bottom = title(W / 2, 360, 820)
+    b = [bg_photo(W, H, 31)]
+    b.append(logo(W / 2, 40, 480))
+    b.append(magic_arc(50, 560, 950, 380, 200, 4, 3))
+    t, bottom = title_photo(W / 2, 360, 820)
     b.append(t)
-    b.append(kids(90, 910, 1055, 195, 4, seed=2))
-    tg, tb = tagline(W / 2, 1122, 54)
+    b.append(flare(W / 2, 1070, 950))
+    b.append(crowd(70, 930, 1060, 240, seed=2, front=4, back=5, pb=0))
+    tg, tb = tagline_photo(W / 2, 1150, 66)
     b.append(tg)
-    b.append(f'<rect x="50" y="{tb+12:.0f}" width="900" height="{1500-tb-50:.0f}" rx="34" fill="url(#band)" stroke="{GOLD}" stroke-width="2.5"/>')
-    fs = 25
-    b.append(socials_col(85, tb + 58, fs, 1.7, SOCIAL[:2]))
-    b.append(socials_col(525, tb + 58, fs, 1.7, SOCIAL[2:]))
+    b.append(morocco_flag(860, 30, 90))
+    b.append(socials_line(W / 2, 1440, 20, SOCIAL[:2]))
+    b.append(socials_line(W / 2, 1474, 20, SOCIAL[2:]))
     return W, H, b
 
 
-def pole_flag():                         # 0.8 m x 2 m (street lamp banner)
+def pole_flag():                         # 0.8 m x 2 m — logo only, like the photo
     W, H = 800, 2000
-    b = [background(W, H, 41)]
-    b.append(space([("p", 660, 1260, 70, 1, True), ("p", 130, 1250, 40, 0, False), ("s", 560, 560, 200)]))
-    b.append(morocco_flag(300, 70, 210))
-    b.append(logo(W / 2, 300, 600))
-    t, bottom = title(W / 2, 700, 700)
-    b.append(t)
-    b.append(swirl(40, 1150, 760, 1050, 100, 4, 2))
-    b.append(kids(80, 720, 1560, 230, 3, seed=4))
-    b.append(f'<rect x="40" y="1620" width="720" height="340" rx="40" fill="url(#band)" stroke="{GOLD}" stroke-width="3"/>')
-    b.append(socials_col(80, 1680, 40, 1.85))
+    b = [f'<rect width="{W}" height="{H}" fill="#0d2470"/>',
+         f'<ellipse cx="{W/2}" cy="{H*.42}" rx="{W*.7}" ry="{H*.35}" fill="url(#glow)" opacity=".5"/>']
+    b.append(logo(W / 2, 640, 700))
+    b.append(socials_col(110, 1640, 34, 1.7, SOCIAL[:2]))
     return W, H, b
 
 
 SIGN_ICONS = {
-    "general": [(-42, 10, .78, "#7ec3ff"), (0, 10, 1.0, "#ffffff"), (42, 10, .78, "#7ec3ff")],
-    "family":  [(-26, 10, 1.0, "#ffffff"), (30, 10, .66, GOLD)],
-    "kids":    [(0, 10, 1.0, GOLD)],
+    "general": [(-46, 10, .78, None), (0, 10, 1.0, None), (46, 10, .78, None)],
+    "family":  [(-26, 10, 1.0, None), (30, 10, .66, None)],
+    "kids":    [(0, 10, 1.0, None)],
 }
 
 
@@ -342,17 +439,14 @@ def person(x, ground, h, color, joy=False):
             f'<circle cx="0" cy="-84" r="12" fill="{color}"/></g>')
 
 
-def sign(kind, ar, fr):                  # 60 cm x 40 cm direction sign
+def sign(kind, ar, fr):                  # 60 x 40 cm — navy board, white frame, white pictogram + Arabic
     W, H = 600, 400
-    b = [background(W, H, 51, .6)]
-    b.append(f'<rect x="14" y="14" width="572" height="372" rx="30" fill="none" stroke="{GOLD}" stroke-width="5"/>')
-    b.append(planet(545, 70, 26, 0, True))
-    b.append(morocco_flag(48, 42, 78))
-    b.append(f'<circle cx="300" cy="118" r="78" fill="#ffffff" fill-opacity=".1" stroke="#ffffff" stroke-width="4"/>')
-    for dx, _, sc, c in SIGN_ICONS[kind]:
-        b.append(person(300 + dx, 178, 125 * sc, c, joy=(kind == "kids")))
-    b.append(f'<text x="300" y="282" font-family="Noto Kufi Arabic" font-weight="800" font-size="70" fill="#ffffff" text-anchor="middle" direction="rtl">{ar}</text>')
-    b.append(f'<text x="300" y="345" font-family="Fredoka" font-weight="600" font-size="34" fill="{GOLD}" text-anchor="middle">{fr}</text>')
+    b = [f'<rect width="{W}" height="{H}" fill="#0d2470"/>',
+         f'<rect x="16" y="16" width="568" height="368" rx="22" fill="none" stroke="#ffffff" stroke-width="7"/>']
+    for dx, _, sc, _c in SIGN_ICONS[kind]:
+        b.append(person(300 + dx, 185, 135 * sc, "#ffffff", joy=(kind == "kids")))
+    b.append(f'<text x="300" y="300" font-family="Noto Kufi Arabic" font-weight="800" font-size="74" fill="#ffffff" text-anchor="middle" direction="rtl">{ar}</text>')
+    b.append(f'<text x="300" y="352" font-family="Fredoka" font-weight="600" font-size="30" fill="#bcd6ff" text-anchor="middle">{fr}</text>')
     return W, H, b
 
 
@@ -366,7 +460,7 @@ JOBS = [
     ("7_panneau_enfants_60x40cm", lambda: sign("kids", "الأطفال", "Enfants"), 1),
 ]
 
-FONTS = ("https://fonts.googleapis.com/css2?family=Pacifico&family=Fredoka:wght@600;700"
+FONTS = ("https://fonts.googleapis.com/css2?family=Pacifico&family=Lobster&family=Cinzel:wght@900&family=Grand+Hotel&family=Fredoka:wght@600;700"
          "&family=Dancing+Script:wght@700&family=Noto+Kufi+Arabic:wght@700;800&display=block")
 
 if __name__ == "__main__":
