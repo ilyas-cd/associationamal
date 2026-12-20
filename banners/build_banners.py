@@ -178,29 +178,157 @@ def title(cx, top, width):
     return "".join(t), ym + fs_m * .15
 
 
-def kid(x, ground, h, color, pose, rnd, flip=1):
-    """Flat 'sticker' child: pose 'joy' (both arms up) or 'balloon' (one arm up holding strings)."""
-    s = h / 200
-    out = [f'<g transform="translate({x:.0f},{ground:.0f}) scale({s*flip:.3f},{s:.3f})">']
-    rim = 'stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"'
-    arm = f'fill="none" stroke="{color}" stroke-width="12" stroke-linecap="round"'
-    if pose == "joy":
-        out.append(f'<path d="M-20,-128 Q-44,-146 -56,-182" {arm}/><path d="M20,-128 Q44,-146 56,-182" {arm}/>')
-    else:
-        out.append(f'<path d="M20,-128 Q36,-150 40,-188" {arm}/><path d="M-20,-126 Q-36,-100 -40,-74" {arm}/>')
-    out.append(f'<rect x="-19" y="-64" width="14" height="64" rx="7" fill="{color}" {rim}/><rect x="5" y="-64" width="14" height="64" rx="7" fill="{color}" {rim}/>')
-    out.append(f'<path d="M-24,-140 Q0,-150 24,-140 L34,-58 Q0,-50 -34,-58 Z" fill="{color}" {rim}/>')
-    out.append(f'<circle cx="0" cy="-170" r="23" fill="{color}" {rim}/>')
-    out.append('<path d="M-8,-166 Q0,-158 8,-166" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>')
-    if pose != "joy":
-        hx, hy = 40, -190
-        for k in range(rnd.randint(1, 3)):
-            bx, by = hx + rnd.uniform(-45, 45), hy - rnd.uniform(95, 150)
+# ---------- original anime-style cartoon characters ----------
+OL = "#1a1240"
+SKINS = ["#ffd9b8", "#f6c49a", "#e8a87c", "#ffe1c6"]
+
+
+def _o(w=4):
+    return f'stroke="{OL}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"'
+
+
+def _eyes(y, iris, dx=19, big=1.0):
+    s = []
+    for sx in (-1, 1):
+        x = sx * dx
+        s.append(f'<ellipse cx="{x}" cy="{y}" rx="{11*big:.1f}" ry="{15*big:.1f}" fill="#fff" {_o(3)}/>')
+        s.append(f'<ellipse cx="{x}" cy="{y+2}" rx="{8.5*big:.1f}" ry="{12*big:.1f}" fill="{iris}"/>')
+        s.append(f'<ellipse cx="{x}" cy="{y+4}" rx="{4.5*big:.1f}" ry="{7*big:.1f}" fill="{OL}"/>')
+        s.append(f'<ellipse cx="{x-3*big:.1f}" cy="{y-5*big:.1f}" rx="{3.6*big:.1f}" ry="{4.6*big:.1f}" fill="#fff"/>')
+        s.append(f'<circle cx="{x+3.5*big:.1f}" cy="{y+7*big:.1f}" r="{1.8*big:.1f}" fill="#fff"/>')
+        s.append(f'<path d="M{x-12*big:.1f},{y-13*big:.1f} Q{x},{y-20*big:.1f} {x+12*big:.1f},{y-13*big:.1f}" fill="none" {_o(3.5)}/>')
+    return "".join(s)
+
+
+def _face(y, iris, mouth=True):
+    s = [_eyes(y, iris)]
+    s.append(f'<ellipse cx="-32" cy="{y+16}" rx="8" ry="4.5" fill="#ff7aa8" opacity=".65"/><ellipse cx="32" cy="{y+16}" rx="8" ry="4.5" fill="#ff7aa8" opacity=".65"/>')
+    if mouth:
+        s.append(f'<path d="M-9,{y+20} Q0,{y+34} 9,{y+20} Z" fill="#a0203a" {_o(2.5)}/><path d="M-4,{y+27} Q0,{y+31} 4,{y+27}" fill="#ff8fa3"/>')
+    return "".join(s)
+
+
+def _body(shirt, pants, shoe, skin, arms, sleeve=None):
+    sleeve = sleeve or shirt
+    s = []
+    for x in (-12, 12):   # legs + shoes
+        s.append(f'<rect x="{x-8}" y="-34" width="16" height="28" rx="6" fill="{pants}" {_o(3.5)}/>')
+        s.append(f'<ellipse cx="{x+(-3 if x < 0 else 3)}" cy="-5" rx="13" ry="7" fill="{shoe}" {_o(3.5)}/>')
+    for (sx, hx, hy) in arms:   # arms (dark outline under coloured sleeve) + hands
+        d = f'M{sx*20},-70 Q{(sx*20+hx)/2+sx*8:.0f},{(-70+hy)/2:.0f} {hx},{hy}'
+        s.append(f'<path d="{d}" fill="none" stroke="{OL}" stroke-width="19" stroke-linecap="round"/>')
+        s.append(f'<path d="{d}" fill="none" stroke="{sleeve}" stroke-width="12" stroke-linecap="round"/>')
+        s.append(f'<circle cx="{hx}" cy="{hy}" r="9" fill="{skin}" {_o(3.5)}/>')
+    s.append(f'<path d="M-24,-80 Q-32,-50 -30,-30 L30,-30 Q32,-50 24,-80 Z" fill="{shirt}" {_o(4)}/>')
+    s.append(f'<path d="M-24,-80 Q0,-70 24,-80" fill="none" stroke="#fff" stroke-width="3" opacity=".5"/>')
+    return "".join(s)
+
+
+def _head(skin, back_hair=""):
+    return (back_hair + f'<ellipse cx="-49" cy="-118" rx="7" ry="10" fill="{skin}" {_o(3.5)}/><ellipse cx="49" cy="-118" rx="7" ry="10" fill="{skin}" {_o(3.5)}/>'
+            f'<ellipse cx="0" cy="-122" rx="50" ry="48" fill="{skin}" {_o(4)}/>')
+
+
+def _spikes(color, n=9, r0=54, r1=92, cy=-128):
+    pts = []
+    for i in range(2 * n + 1):
+        a = math.radians(190 + 160 * i / (2 * n))
+        r = r1 if i % 2 else r0
+        pts.append(f"{math.cos(a)*r:.0f},{cy+math.sin(a)*r*.95:.0f}")
+    bang = "L46,-140 L34,-128 L24,-150 L10,-132 L-2,-152 L-16,-132 L-28,-150 L-40,-130 L-50,-140"
+    return f'<path d="M{pts[0]} L{" L".join(pts[1:])} {bang} Z" fill="{color}" {_o(4)}/>'
+
+
+def _bangs(color, top=-186):
+    return (f'<path d="M-56,-112 Q-62,{top} 0,{top} Q62,{top} 56,-112 L48,-138 L36,-126 L26,-148 L12,-132 '
+            f'L0,-150 L-14,-132 L-26,-148 L-38,-126 L-48,-138 Z" fill="{color}" {_o(4)}/>'
+            f'<path d="M-28,{top+12} Q-10,{top+4} 10,{top+10}" fill="none" stroke="#fff" stroke-width="5" opacity=".45" stroke-linecap="round"/>')
+
+
+def _star(cx, cy, r, fill=GOLD):
+    p = []
+    for i in range(10):
+        a = math.radians(-90 + 36 * i)
+        rr = r if i % 2 == 0 else r * .45
+        p.append(f"{cx+math.cos(a)*rr:.1f},{cy+math.sin(a)*rr:.1f}")
+    return f'<polygon points="{" ".join(p)}" fill="{fill}" {_o(3)}/>'
+
+
+UP = [(-1, -54, -118), (1, 54, -118)]           # both arms up (joy)
+WAVE = [(-1, -40, -40), (1, 56, -112)]          # one arm waving
+PEACE = [(-1, -38, -42), (1, 50, -96)]
+
+
+def char_hero(skin, rnd):      # spiky-haired hero, headband
+    hair = rnd.choice(["#ff4d3d", "#2a2a66", "#ffb31a"])
+    return (_body("#2f6bff", "#1d2b6b", "#ff4d3d", skin, UP, "#2f6bff") + _head(skin) + _spikes(hair)
+            + '<path d="M-50,-146 Q0,-160 50,-146 L50,-136 Q0,-150 -50,-136 Z" fill="#e8f0ff" ' + _o(3) + '/>'
+            + '<circle cx="0" cy="-148" r="7" fill="' + GOLD + '" ' + _o(2.5) + '/>' + _face(-114, "#2f6bff"))
+
+
+def char_twin(skin, rnd):      # twin-tails magical girl
+    hair = rnd.choice(["#ff6fb5", "#8f6bff", "#22c7c7"])
+    tails = "".join(f'<path d="M{sx*44},-160 Q{sx*104},-150 {sx*92},-70 Q{sx*86},-40 {sx*70},-50 Q{sx*80},-100 {sx*44},-140 Z" fill="{hair}" {_o(4)}/>' for sx in (-1, 1))
+    bows = "".join(f'<path d="M{sx*44},-160 l{sx*16},-16 l{sx*4},22 Z M{sx*44},-160 l{sx*-4},-22 l{sx*18},6 Z" fill="#fff" {_o(3)}/>' for sx in (-1, 1))
+    return (_body("#b05cff", "#ffffff", "#ff6fb5", skin, WAVE, "#b05cff") + tails + _head(skin) + _bangs(hair) + bows
+            + _star(30, -170, 11) + _face(-114, "#c0186b"))
+
+
+def char_cap(skin, rnd):       # boy with cap
+    cap = rnd.choice(["#ff4d3d", "#14b85a", "#ff9f1a"])
+    return (_body("#14b85a", "#2f3a8f", "#fff", skin, PEACE, "#14b85a") + _head(skin)
+            + '<path d="M-46,-136 L-56,-120 L-40,-128 L-30,-112 L-24,-130 Z" fill="#3b2a1a" ' + _o(3) + '/>'
+            + f'<path d="M-54,-140 Q-54,-196 0,-196 Q54,-196 54,-140 Z" fill="{cap}" {_o(4)}/>'
+            + f'<path d="M-6,-142 Q40,-150 84,-134 Q50,-128 -6,-136 Z" fill="{cap}" {_o(4)}/>'
+            + '<path d="M-20,-176 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0" fill="#fff" ' + _o(3) + '/>' + _face(-114, "#7a4a1a"))
+
+
+def char_bob(skin, rnd):       # short-hair girl with magic wand
+    hair = rnd.choice(["#3b2a7a", "#ffcf3a", "#ff7a3d"])
+    back = f'<path d="M-60,-120 Q-66,-190 0,-192 Q66,-190 60,-120 L62,-80 L-62,-80 Z" fill="{hair}" {_o(4)}/>'
+    arms = [(-1, -40, -40), (1, 56, -100)]
+    wand = f'<line x1="56" y1="-100" x2="78" y2="-150" stroke="{OL}" stroke-width="5"/>' + _star(80, -156, 16, "#ffe86b")
+    return (_body("#ff6f91", "#ff6f91", "#3b2a7a", skin, arms, "#ffb3c6") + wand + _head(skin, back) + _bangs(hair, -190)
+            + '<circle cx="-40" cy="-162" r="9" fill="#ff3d6e" ' + _o(3) + '/>' + _face(-114, "#2f9e6b"))
+
+
+def char_dragon(skin, rnd):    # little round dragon mascot
+    g = rnd.choice(["#3ccf6e", "#ff8a3d", "#5ab0ff"])
+    return (f'<path d="M30,-40 Q90,-30 92,-80 Q96,-60 80,-36 Q60,-14 20,-24 Z" fill="{g}" {_o(4)}/>'
+            + f'<path d="M-40,-100 Q-96,-140 -84,-70 Q-70,-90 -40,-80 Z M40,-100 Q96,-140 84,-70 Q70,-90 40,-80 Z" fill="#b38bff" {_o(4)}/>'
+            + "".join(f'<ellipse cx="{x}" cy="-8" rx="16" ry="9" fill="{g}" {_o(3.5)}/>' for x in (-20, 20))
+            + f'<ellipse cx="0" cy="-58" rx="46" ry="52" fill="{g}" {_o(4)}/><ellipse cx="0" cy="-50" rx="28" ry="36" fill="#fff3b0" {_o(3)}/>'
+            + "".join(f'<path d="M{sx*20},-80 L{sx*52},-112" stroke="{OL}" stroke-width="18" stroke-linecap="round"/><path d="M{sx*20},-80 L{sx*52},-112" stroke="{g}" stroke-width="11" stroke-linecap="round"/>' for sx in (-1, 1))
+            + "".join(f'<path d="M{sx*24},-160 L{sx*34},-194 L{sx*42},-156 Z" fill="{GOLD}" {_o(3.5)}/>' for sx in (-1, 1))
+            + f'<ellipse cx="0" cy="-126" rx="54" ry="46" fill="{g}" {_o(4)}/>' + _face(-126, "#ff6f00"))
+
+
+def char_bunny(skin, rnd):     # star-bunny mascot
+    c = rnd.choice(["#ffffff", "#ffe3f1", "#e3f0ff"])
+    ears = "".join(f'<ellipse cx="{sx*24}" cy="-196" rx="15" ry="42" transform="rotate({sx*14} {sx*24} -170)" fill="{c}" {_o(4)}/>'
+                   f'<ellipse cx="{sx*24}" cy="-194" rx="7" ry="28" transform="rotate({sx*14} {sx*24} -170)" fill="#ff9ec4"/>' for sx in (-1, 1))
+    return (ears + "".join(f'<ellipse cx="{x}" cy="-8" rx="15" ry="9" fill="{c}" {_o(3.5)}/>' for x in (-18, 18))
+            + f'<ellipse cx="0" cy="-52" rx="40" ry="44" fill="{c}" {_o(4)}/>'
+            + "".join(f'<path d="M{sx*22},-74 L{sx*50},-108" stroke="{OL}" stroke-width="18" stroke-linecap="round"/><path d="M{sx*22},-74 L{sx*50},-108" stroke="{c}" stroke-width="11" stroke-linecap="round"/>' for sx in (-1, 1))
+            + f'<ellipse cx="0" cy="-122" rx="52" ry="46" fill="{c}" {_o(4)}/>' + _star(0, -158, 12) + _face(-120, "#7b3cff"))
+
+
+CHARS = [char_hero, char_twin, char_dragon, char_cap, char_bob, char_bunny]
+
+
+def kid(x, ground, h, color, pose, rnd, flip=1, kind=None):
+    s = h / 210
+    f = (kind or rnd.choice(CHARS))(rnd.choice(SKINS), rnd)
+    out = [f'<g transform="translate({x:.0f},{ground:.0f}) scale({s*flip:.3f},{s:.3f})">',
+           f'<ellipse cx="0" cy="0" rx="46" ry="8" fill="#000" opacity=".25"/>', f]
+    if pose == "balloon":
+        hx, hy = 54, -118
+        for k in range(rnd.randint(1, 2)):
+            bx, by = hx + rnd.uniform(-30, 40), hy - rnd.uniform(110, 160)
             c = rnd.choice(BALLOONS)
             out.append(f'<path d="M{hx},{hy} Q{(hx+bx)/2+12:.0f},{(hy+by)/2:.0f} {bx:.0f},{by+44:.0f}" fill="none" stroke="#ffffff" stroke-width="2.4" opacity=".85"/>')
             out.append(f'<ellipse cx="{bx:.0f}" cy="{by:.0f}" rx="34" ry="42" fill="{c}" stroke="#ffffff" stroke-width="3"/>')
             out.append(f'<ellipse cx="{bx-11:.0f}" cy="{by-15:.0f}" rx="8" ry="13" fill="#ffffff" opacity=".45"/>')
-            out.append(f'<path d="M{bx-6:.0f},{by+48:.0f} L{bx+6:.0f},{by+48:.0f} L{bx:.0f},{by+40:.0f}Z" fill="{c}" stroke="#ffffff" stroke-width="2"/>')
     out.append("</g>")
     return "".join(out)
 
@@ -327,8 +455,8 @@ def crowd(x0, x1, ground, h, seed=3, front=5, back=6, pb=.45):
         xs = [x0 + (x1 - x0) * (i + .5) / n for i in range(n)]
         for i, x in enumerate(xs):
             pose = "balloon" if rnd.random() < pb else "joy"
-            out.append(kid(x + rnd.uniform(-.15, .15) * (x1 - x0) / n, ground + dy, h * sc * rnd.uniform(.85, 1),
-                           KID_COLS[(i * 2 + (row == "b") + seed) % len(KID_COLS)], pose, rnd, 1 if rnd.random() < .5 else -1))
+            out.append(kid(x + rnd.uniform(-.12, .12) * (x1 - x0) / n, ground + dy, h * sc * rnd.uniform(.88, 1),
+                           None, pose, rnd, 1 if rnd.random() < .5 else -1, CHARS[(i * 2 + (row == "b") * 3 + seed) % len(CHARS)]))
     return "".join(out)
 
 
@@ -387,7 +515,7 @@ def vertical_banner():                   # 2 m x 6 m
     t, bottom = title_photo(W / 2, 1450, 1800)
     b.append(t)
     b.append(flare(W / 2, 4330, 1900))
-    b.append(crowd(260, 1740, 4300, 1000, seed=5, front=4, back=5))
+    b.append(crowd(230, 1770, 4320, 1350, seed=5, front=3, back=4))
     tg, tb = tagline_photo(W / 2, 4720, 200)
     b.append(tg)
     b.append(morocco_flag(1700, 60, 170))
