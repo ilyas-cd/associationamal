@@ -156,6 +156,10 @@ if __name__ == "__main__":
             ("00_modele_question_story", question(3, "اكتب سؤالك هنا", 0, 1080, 1920, QF=90, **ST), 1080, 1920),
             ("00_modele_reponse_story", answer(4, "السؤال هنا", "اكتب الجواب هنا…", 0, 1080, 1920, AF=54, SF=46, **ST), 1080, 1920),
             ("00_story_demandez-nous", ask_story(), 1080, 1920)]
+    # blank backgrounds: only the theme, the logo and the footer
+    jobs += [("00_vide_story_1080x1920", page(1080, 1920, "", 99, O, LW=520, LT=150, FB=120), 1080, 1920),
+             ("00_vide_post_1080x1350", page(1080, 1350, "", 98, O), 1080, 1350),
+             ("00_vide_carre_1080x1080", page(1080, 1080, "", 97, O, LW=340, LT=50, FB=40), 1080, 1080)]
     for i, (q, a) in enumerate(FAQ, 1):
         jobs += [(f"feed_{i:02d}a_question", question(i, q, n), 1080, 1350),
                  (f"feed_{i:02d}b_reponse", answer(i, q, a, n), 1080, 1350),
