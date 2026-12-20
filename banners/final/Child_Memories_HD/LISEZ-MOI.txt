@@ -1,0 +1,11 @@
+Child Memories - fichiers d'impression HD (Association Createurs d'espoir)
+
+Designs gardes exactement comme fournis : seul le logo a ete remplace par le logo officiel.
+Images agrandies x4 par IA pour une impression nette.
+
+1_banniere_centrale_8x2m      8000 x 2000 px - format 4:1 (8 m x 2 m). PDF a l'echelle 1:2 -> imprimer a 200 %.
+                              Pour une toile de 9 m x 2 m, l'imprimeur peut etirer legerement en largeur.
+2_banniere_verticale_2x6m     2668 x 8000 px - 2 m x 6 m. PDF a l'echelle 1:2 -> imprimer a 200 %. (x2)
+3_affiche_1x1.5m              4608 x 6912 px - 1 m x 1,5 m. PDF 1:1.
+
+JPG = qualite maximale (95 %, sans sous-echantillonnage). PDF = meme image a la bonne taille physique.
