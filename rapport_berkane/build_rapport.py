@@ -107,14 +107,14 @@ tbody td:first-child{font-weight:700;color:var(--green-dark)}
 tr{break-inside:avoid}
 td.dash{color:#94A3B8;text-align:center}
 .p1end{break-after:page}
-.closing{break-inside:avoid}
+.closing .card-head{break-after:avoid}
 .letter .card-body p:first-child{background:var(--mint);border-radius:12px;padding:3mm 4mm}
-.sign{display:flex;gap:6mm;margin-top:6mm;break-inside:avoid}
-.sign div{flex:1;border:1.5px dashed #B7D3C8;border-radius:16px;padding:4mm;text-align:center;min-height:26mm;display:flex;flex-direction:column;gap:1mm}
+.sign{display:flex;gap:6mm;margin-top:0;break-inside:avoid}
+.sign div{flex:1;border:none;padding:0 4mm;text-align:center;display:flex;flex-direction:column;gap:0;line-height:1.5}
 .sign b{color:var(--green);font-size:11pt}
 .sign span{font-weight:700;font-size:12pt}
 .sign i{margin-top:auto;color:#94A3B8;font-style:normal;font-size:9pt}
-.sign .sigimg{max-height:34mm;max-width:100%;margin:1mm auto 0;object-fit:contain}
+.sign .sigimg{display:block;height:19mm;max-width:95%;margin:0 auto;object-fit:contain}
 .sign .nameonly{border:none}
 """
 
