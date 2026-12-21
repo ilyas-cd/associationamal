@@ -99,6 +99,8 @@ tbody tr:nth-child(even) td{background:var(--mint)}
 tbody td:first-child{font-weight:700;color:var(--green-dark)}
 tr{break-inside:avoid}
 td.dash{color:#94A3B8;text-align:center}
+.letter{break-after:page}
+.closing{break-inside:avoid}
 .letter .card-body p:first-child{background:var(--mint);border-radius:12px;padding:3mm 4mm}
 .sign{display:flex;gap:6mm;margin-top:6mm;break-inside:avoid}
 .sign div{flex:1;border:1.5px dashed #B7D3C8;border-radius:16px;padding:4mm;text-align:center;min-height:30mm;display:flex;flex-direction:column;gap:1mm}
