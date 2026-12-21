@@ -32,10 +32,17 @@ while i < len(parts):
 
 # signature table → styled signature boxes
 body = "\n".join(cards).replace("<td>—</td>", '<td class="dash">—</td>')
+# president: signature + stamp image if provided (assets/signature_cachet_president.png)
+sig_file = ROOT / "assets/signature_cachet_president.png"
+if sig_file.exists():
+    sig = base64.b64encode(sig_file.read_bytes()).decode()
+    pres = f'<img class="sigimg" src="data:image/png;base64,{sig}">'
+else:
+    pres = '<i>التوقيع والختم</i>'
 body = re.sub(
     r"<table>\s*<thead>\s*<tr>\s*<th>رئيس الجمعية</th>.*?</table>",
-    '<div class="sign"><div><b>رئيس الجمعية</b><span>إلياس الكنافي</span><i>التوقيع والختم</i></div>'
-    '<div><b>الكاتبة العامة</b><span>إيمان عالوش</span><i>التوقيع</i></div></div>',
+    f'<div class="sign"><div><b>رئيس الجمعية</b><span>إلياس الكنافي</span>{pres}</div>'
+    '<div class="nameonly"><b>الكاتبة العامة</b><span>إيمان عالوش</span></div></div>',
     body, flags=re.S)
 
 logo = base64.b64encode((ROOT / "assets/logo.png").read_bytes()).decode()
@@ -107,6 +114,8 @@ td.dash{color:#94A3B8;text-align:center}
 .sign b{color:var(--green);font-size:11pt}
 .sign span{font-weight:700;font-size:12pt}
 .sign i{margin-top:auto;color:#94A3B8;font-style:normal;font-size:9pt}
+.sign .sigimg{max-height:34mm;max-width:100%;margin:1mm auto 0;object-fit:contain}
+.sign .nameonly{border:none}
 """
 
 STRIPE = '<div class="stripe"><i style="background:#0f6b22"></i><i style="background:#a5000f"></i><i style="background:#0b309c"></i><i style="background:#f39220"></i></div>'
