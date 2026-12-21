@@ -1,10 +1,11 @@
 """Build the Berkane caravan report as an HTML page styled like amalmakers.kesug.com.
 Then render it to PDF: node rapport_berkane/render_pdf.js"""
-import base64, re, pathlib, markdown
+import base64, re, pathlib, sys, markdown
+FR = len(sys.argv) > 1 and sys.argv[1] == "fr"
 
 HERE = pathlib.Path(__file__).parent
 ROOT = HERE.parent
-md = (HERE / "rapport.md").read_text(encoding="utf-8")
+md = (HERE / ("rapport_fr.md" if FR else "rapport.md")).read_text(encoding="utf-8")
 
 # drop title + byline (cover page carries them)
 lines = md.splitlines()
@@ -22,7 +23,7 @@ while i < len(parts):
     h = re.sub(r"</?h2>", "", parts[i])
     content = parts[i + 1] if i + 1 < len(parts) else ""
     cls = "card letter" if num == 1 else ("card p1end" if num == 2 else "card")
-    if "خاتمة" in h:
+    if "خاتمة" in h or "Conclusion" in h:
         cls += " closing"
     cards.append(
         f'<section class="{cls}"><div class="card-head"><span class="badge">{ICON_DOC}</span>'
@@ -39,6 +40,12 @@ if sig_file.exists():
     pres = f'<img class="sigimg" src="data:image/png;base64,{sig}">'
 else:
     pres = '<i>التوقيع والختم</i>'
+if FR:
+    body = re.sub(
+        r"<table>\s*<thead>\s*<tr>\s*<th>Président</th>.*?</table>",
+        f'<div class="sign"><div><b>Président</b><span>Ilyas El Kennafi</span>{pres}</div>'
+        '<div class="nameonly"><b>Secrétaire générale</b><span>Imane Allouch</span></div></div>',
+        body, flags=re.S)
 body = re.sub(
     r"<table>\s*<thead>\s*<tr>\s*<th>رئيس الجمعية</th>.*?</table>",
     f'<div class="sign"><div><b>رئيس الجمعية</b><span>إلياس الكنافي</span>{pres}</div>'
@@ -144,6 +151,42 @@ page = f"""<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 </main>
 </body></html>"""
 
-(HERE / "rapport_berkane.html").write_text(page, encoding="utf-8")
+
+if FR:
+    CSS += """
+body{direction:ltr;font-family:'Tajawal',sans-serif}
+h3{padding-right:0;border-right:none;padding-left:10px;border-left:4px solid var(--orange)}
+ul,ol{padding-right:0;padding-left:7mm}
+thead th{text-align:left}
+.cover h1{font-size:25pt}
+body{font-size:10pt;line-height:1.58}
+.card{padding:4.5mm 6.5mm 2.5mm;margin-bottom:4.5mm}
+.card:not(.letter){break-inside:avoid}
+"""
+    page = f"""<!DOCTYPE html><html lang="fr" dir="ltr"><head><meta charset="utf-8">
+<title>Rapport caravane médicale – Berkane</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>{CSS}</style></head><body>
+<div class="cover">
+  <img class="logo" src="data:image/png;base64,{logo}">
+  <span class="pill">Rapport de projet · à l'attention de la Délégation provinciale de la santé</span>
+  <h1>Caravane médicale pluridisciplinaire<br>province de Berkane</h1>
+  <div class="bar"></div>
+  <div class="sub">Consultations médicales gratuites et opérations de la cataracte au profit des personnes en situation de vulnérabilité</div>
+  <div class="chips">
+    <span class="chip">{ICON['pin']} Province de Berkane</span>
+    <span class="chip">{ICON['eye']} 35 – 40 opérations</span>
+    <span class="chip">{ICON['steth']} Caravane pluridisciplinaire</span>
+    <span class="chip">{ICON['cal']} Proposition : 15 – 30 janvier 2027</span>
+  </div>
+  <div class="to"><small>À l'attention de</small><b>Monsieur le Délégué Provincial du Ministère de la Santé et de la Protection Sociale – Berkane</b><small style="margin-top:2mm">Pour discussion lors de la réunion de coordination</small></div>
+  <div class="foot"><b>Association Créateurs d'espoir · جمعية صناع الأمل</b>amalmakers.kesug.com · @createurs_despoir{STRIPE}</div>
+</div>
+<main>
+{body}
+</main>
+</body></html>"""
+
+(HERE / ("rapport_berkane_fr.html" if FR else "rapport_berkane.html")).write_text(page, encoding="utf-8")
 (HERE / "logo_b64.txt").write_text(logo)
 print("ok", len(cards), "sections")
