@@ -31,7 +31,7 @@ while i < len(parts):
     i += 2
 
 # signature table → styled signature boxes
-body = "\n".join(cards)
+body = "\n".join(cards).replace("<td>—</td>", '<td class="dash">—</td>')
 body = re.sub(
     r"<table>\s*<thead>\s*<tr>\s*<th>رئيس الجمعية</th>.*?</table>",
     '<div class="sign"><div><b>رئيس الجمعية</b><span>إلياس الكنافي</span><i>التوقيع والختم</i></div>'
@@ -98,6 +98,7 @@ tbody td{padding:2.6mm 3.5mm;border-top:1px solid #E5EEEA;vertical-align:top;col
 tbody tr:nth-child(even) td{background:var(--mint)}
 tbody td:first-child{font-weight:700;color:var(--green-dark)}
 tr{break-inside:avoid}
+td.dash{color:#94A3B8;text-align:center}
 .letter .card-body p:first-child{background:var(--mint);border-radius:12px;padding:3mm 4mm}
 .sign{display:flex;gap:6mm;margin-top:6mm;break-inside:avoid}
 .sign div{flex:1;border:1.5px dashed #B7D3C8;border-radius:16px;padding:4mm;text-align:center;min-height:38mm;display:flex;flex-direction:column;gap:1mm}
@@ -121,10 +122,10 @@ page = f"""<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
   <div class="chips">
     <span class="chip">{ICON['pin']} إقليم بركان</span>
     <span class="chip">{ICON['eye']} 35 – 40 عملية جراحية</span>
-    <span class="chip">{ICON['steth']} قافلة متعددة التخصصات</span>
+    <span class="chip">{ICON['steth']} تسجيل وتوجيه بنظام QR</span>
     <span class="chip">{ICON['cal']} مقترح: 15 – 30 يناير 2027</span>
   </div>
-  <div class="to"><small>إلى</small><b>السيد المندوب الإقليمي لوزارة الصحة والحماية الاجتماعية بإقليم بركان</b><small style="margin-top:2mm">تصور أولي للنقاش خلال الاجتماع التنسيقي</small></div>
+  <div class="to"><small>إلى</small><b>السيد المندوب الإقليمي لوزارة الصحة والحماية الاجتماعية بإقليم بركان</b><small style="margin-top:2mm">للنقاش خلال الاجتماع التنسيقي</small></div>
   <div class="foot"><b>جمعية صناع الأمل · Association Créateurs d'espoir</b>amalmakers.kesug.com · @createurs_despoir{STRIPE}</div>
 </div>
 <main>
