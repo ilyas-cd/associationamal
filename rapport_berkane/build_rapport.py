@@ -21,7 +21,7 @@ while i < len(parts):
     num += 1
     h = re.sub(r"</?h2>", "", parts[i])
     content = parts[i + 1] if i + 1 < len(parts) else ""
-    cls = "card letter" if num == 1 else "card"
+    cls = "card letter" if num == 1 else ("card p1end" if num == 2 else "card")
     if "خاتمة" in h:
         cls += " closing"
     cards.append(
@@ -52,7 +52,7 @@ CSS = """
 :root{--green:#2A7F62;--green-dark:#1E6B4F;--orange:#F8B400;--mint:#EEF6F3;--ink:#1E293B;--gray:#475569;--bg:#F8FAFC;}
 *{box-sizing:border-box}
 html,body{margin:0;font-family:'Tajawal',sans-serif;color:var(--ink);background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{direction:rtl;font-size:11pt;line-height:1.7}
+body{direction:rtl;font-size:10.6pt;line-height:1.65}
 /* cover */
 .cover{height:297mm;width:210mm;position:relative;overflow:hidden;background:var(--bg);page-break-after:always;display:flex;flex-direction:column;align-items:center;padding:26mm 20mm 0}
 .cover:before{content:"";position:absolute;inset:auto -30mm -60mm -30mm;height:120mm;background:var(--green);border-radius:50% 50% 0 0}
@@ -93,17 +93,17 @@ li{margin-bottom:1.2mm;color:#334155}
 ol li::marker{color:var(--green);font-weight:800}
 ul li::marker{color:var(--orange)}
 table{width:100%;border-collapse:separate;border-spacing:0;margin:3mm 0 4mm;border:1px solid #DDE7E2;border-radius:14px;overflow:hidden;font-size:10.2pt;break-inside:auto}
-thead th{background:var(--green);color:#fff;font-weight:700;padding:3mm 3.5mm;text-align:right}
-tbody td{padding:2.6mm 3.5mm;border-top:1px solid #E5EEEA;vertical-align:top;color:#334155}
+thead th{background:var(--green);color:#fff;font-weight:700;padding:2.4mm 3.5mm;text-align:right}
+tbody td{padding:1.8mm 3.5mm;border-top:1px solid #E5EEEA;vertical-align:top;color:#334155}
 tbody tr:nth-child(even) td{background:var(--mint)}
 tbody td:first-child{font-weight:700;color:var(--green-dark)}
 tr{break-inside:avoid}
 td.dash{color:#94A3B8;text-align:center}
-.letter{break-after:page}
+.p1end{break-after:page}
 .closing{break-inside:avoid}
 .letter .card-body p:first-child{background:var(--mint);border-radius:12px;padding:3mm 4mm}
 .sign{display:flex;gap:6mm;margin-top:6mm;break-inside:avoid}
-.sign div{flex:1;border:1.5px dashed #B7D3C8;border-radius:16px;padding:4mm;text-align:center;min-height:30mm;display:flex;flex-direction:column;gap:1mm}
+.sign div{flex:1;border:1.5px dashed #B7D3C8;border-radius:16px;padding:4mm;text-align:center;min-height:26mm;display:flex;flex-direction:column;gap:1mm}
 .sign b{color:var(--green);font-size:11pt}
 .sign span{font-weight:700;font-size:12pt}
 .sign i{margin-top:auto;color:#94A3B8;font-style:normal;font-size:9pt}
