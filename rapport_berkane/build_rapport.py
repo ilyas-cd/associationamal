@@ -133,7 +133,7 @@ page = f"""<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
   <div class="chips">
     <span class="chip">{ICON['pin']} إقليم بركان</span>
     <span class="chip">{ICON['eye']} 35 – 40 عملية جراحية</span>
-    <span class="chip">{ICON['steth']} تسجيل وتوجيه بنظام QR</span>
+    <span class="chip">{ICON['steth']} قافلة متعددة التخصصات</span>
     <span class="chip">{ICON['cal']} مقترح: 15 – 30 يناير 2027</span>
   </div>
   <div class="to"><small>إلى</small><b>السيد المندوب الإقليمي لوزارة الصحة والحماية الاجتماعية بإقليم بركان</b><small style="margin-top:2mm">للنقاش خلال الاجتماع التنسيقي</small></div>
