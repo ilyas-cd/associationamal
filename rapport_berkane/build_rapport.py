@@ -52,7 +52,7 @@ CSS = """
 :root{--green:#2A7F62;--green-dark:#1E6B4F;--orange:#F8B400;--mint:#EEF6F3;--ink:#1E293B;--gray:#475569;--bg:#F8FAFC;}
 *{box-sizing:border-box}
 html,body{margin:0;font-family:'Tajawal',sans-serif;color:var(--ink);background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{direction:rtl;font-size:11.2pt;line-height:1.85}
+body{direction:rtl;font-size:11pt;line-height:1.7}
 /* cover */
 .cover{height:297mm;width:210mm;position:relative;overflow:hidden;background:var(--bg);page-break-after:always;display:flex;flex-direction:column;align-items:center;padding:26mm 20mm 0}
 .cover:before{content:"";position:absolute;inset:auto -30mm -60mm -30mm;height:120mm;background:var(--green);border-radius:50% 50% 0 0}
@@ -79,7 +79,7 @@ body{direction:rtl;font-size:11.2pt;line-height:1.85}
 .runfoot{position:fixed;bottom:-13mm;left:0;right:0;text-align:center;font-size:8.5pt;color:var(--gray)}
 .runfoot span{color:var(--green);font-weight:700}
 /* cards */
-.card{background:#fff;border:1px solid #E5EAF0;border-radius:22px;padding:6mm 7mm 4mm;margin:0 0 6mm;box-shadow:0 6px 22px rgba(15,23,42,.05)}
+.card{background:#fff;border:1px solid #E5EAF0;border-radius:22px;padding:5mm 7mm 3mm;margin:0 0 5mm;box-shadow:0 6px 22px rgba(15,23,42,.05)}
 .card-head{display:flex;align-items:center;gap:10px;margin-bottom:3mm;break-after:avoid}
 .badge{width:34px;height:34px;border-radius:11px;background:var(--green);display:flex;align-items:center;justify-content:center;flex:none}
 .badge svg{width:19px;height:19px}
@@ -101,7 +101,7 @@ tr{break-inside:avoid}
 td.dash{color:#94A3B8;text-align:center}
 .letter .card-body p:first-child{background:var(--mint);border-radius:12px;padding:3mm 4mm}
 .sign{display:flex;gap:6mm;margin-top:6mm;break-inside:avoid}
-.sign div{flex:1;border:1.5px dashed #B7D3C8;border-radius:16px;padding:4mm;text-align:center;min-height:38mm;display:flex;flex-direction:column;gap:1mm}
+.sign div{flex:1;border:1.5px dashed #B7D3C8;border-radius:16px;padding:4mm;text-align:center;min-height:30mm;display:flex;flex-direction:column;gap:1mm}
 .sign b{color:var(--green);font-size:11pt}
 .sign span{font-weight:700;font-size:12pt}
 .sign i{margin-top:auto;color:#94A3B8;font-style:normal;font-size:9pt}
