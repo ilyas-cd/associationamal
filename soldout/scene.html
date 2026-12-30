@@ -14,26 +14,26 @@ canvas{left:0;top:0}
 </style></head><body><div id="cam">
 <canvas id="bg" width="1080" height="1920"></canvas>
 <div id="hA" class="c white" style="top:330px;font-size:150px;line-height:130px" dir="rtl">التذاكر</div>
-<div id="hA2" class="c gold" style="top:475px;font-size:96px">TICKETS</div>
+<div id="hA2" class="c gold" style="top:475px;font-size:84px" dir="rtl">الأماكن تمتلئ</div>
 <svg id="ticket" viewBox="0 0 900 430"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".45" stop-color="#ffc928"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs>
 <path d="M36 0H620a26 26 0 0 0 52 0H864a36 36 0 0 1 36 36V170a45 45 0 0 0 0 90V394a36 36 0 0 1-36 36H672a26 26 0 0 0-52 0H36a36 36 0 0 1-36-36V260a45 45 0 0 0 0-90V36A36 36 0 0 1 36 0Z" fill="url(#g)"/>
 <path d="M646 46V384" stroke="#8a3b00" stroke-width="7" stroke-dasharray="4 20" stroke-linecap="round"/>
 <rect x="66" y="34" width="530" height="362" rx="24" fill="none" stroke="#8a3b00" stroke-width="5" opacity=".55"/>
-<g fill="#0c2a9c" text-anchor="middle" font-family="L"><text x="331" y="185" font-size="150">CHILD</text><text x="331" y="292" font-size="112">MEMORIES</text><text x="331" y="368" font-size="58" fill="#8a3b00" direction="rtl">تذكرة دخول</text></g>
+<g fill="#0c2a9c" text-anchor="middle" font-family="L"><text x="331" y="175" font-size="140" direction="rtl">ذكريات</text><text x="331" y="292" font-size="130" direction="rtl">الطفولة</text><text x="331" y="368" font-size="58" fill="#8a3b00" direction="rtl">تذكرة دخول</text></g>
 <path id="star" d="M775 60l31 66 72 9-53 50 14 71-64-35-64 35 14-71-53-50 72-9z" fill="#ff2338" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
 <g id="bars" fill="#0c2a9c"></g></svg>
 <div id="meter"><div id="fill"></div></div><div id="pct" class="c white" style="top:1290px;font-size:190px;line-height:190px"></div>
 <div id="stamp">SOLD OUT</div>
 <div id="a1" class="c white" style="top:480px;font-size:430px;line-height:400px" dir="rtl">نفدت</div>
 <div id="a2" class="c gold" style="top:880px;font-size:370px;line-height:360px" dir="rtl">التذاكر</div>
-<div id="a3" class="c" style="top:1290px"><span style="display:inline-block;background:#fff;color:#e8112d;font-size:130px;line-height:150px;padding:14px 56px 0;border-radius:36px">SOLD OUT</span></div>
+<div id="a3" class="c" dir="rtl" style="top:1290px"><span style="display:inline-block;background:#fff;color:#e8112d;font-size:130px;line-height:150px;padding:14px 70px 0;border-radius:36px">بالكامل!</span></div>
 <svg id="rocket" viewBox="-150 -260 300 620" style="left:0;top:0;width:420px;height:868px"><path id="fl" d="M-46 190Q0 430 46 190Z" fill="#ffcf3a"/><path id="fl2" d="M-24 190Q0 330 24 190Z" fill="#fff"/><path d="M-70 60L-140 190L-60 170ZM70 60L140 190L60 170Z" fill="#ff2338"/><path d="M0-250C90-150 90 60 60 190H-60C-90 60-90-150 0-250Z" fill="#fff"/><path d="M0-250C46-200 66-140 73-85H-73C-66-140-46-200 0-250Z" fill="#ff2338"/><circle cy="-10" r="42" fill="#1a6dff" stroke="#ffcf3a" stroke-width="14"/><path d="M-22-22a26 26 0 0 1 24-14" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/></svg>
 <div id="t1" class="c gold" style="top:560px;font-size:310px;line-height:300px" dir="rtl">شكراً لكم</div>
-<div id="t2" class="c white" style="top:910px;font-size:196px;line-height:220px;white-space:nowrap">THANK YOU!</div>
+<div id="t2" class="c white" dir="rtl" style="top:910px;font-size:196px;line-height:220px;white-space:nowrap">على ثقتكم</div>
 <img id="logo" src="logo.png" style="left:290px;top:235px;width:500px">
 <img id="title" src="title.png" style="left:10px;top:530px;width:1060px">
 <div id="badge"><div style="font-size:150px;line-height:150px;padding-top:12px">SOLD OUT</div><div dir="rtl" style="font-size:100px;line-height:105px;color:#ffe27a">نفدت التذاكر</div></div>
-<div id="e1" class="c white" style="top:1385px;font-size:76px">SEE YOU THERE!</div>
+<div id="e1" class="c white" style="top:1385px;font-size:76px"><span dir="rtl">نلتقي هناك!</span></div>
 <div id="e2" class="c gold" style="top:1490px;font-size:58px;letter-spacing:1px">@createurs_despoir</div>
 <canvas id="fg" width="1080" height="1920"></canvas><div id="flash"></div></div>
 <script>
@@ -45,7 +45,9 @@ const slam=(t,a)=>{let p=P(t,a,.13);return p<1?3.6-2.6*p*p:1+.07*Math.exp(-(t-a-
 const pop=(t,a,d=.28)=>Math.max(.001,back(P(t,a,d)));
 const HIT=[[2.53,34],[4.13,28],[4.53,22],[5.73,12],[7.73,20]];
 function mini(g,x,y,s,r,c){g.save();g.translate(x,y);g.rotate(r);g.scale(s,s);g.fillStyle=c;g.beginPath();g.roundRect(-60,-30,120,60,9);g.fill();g.fillStyle='#0c2a9c';g.fillRect(-42,-12,56,8);g.fillRect(-42,5,40,8);g.fillStyle='#ff2338';g.fillRect(28,-18,18,36);g.restore()}
-function render(t){
+// real time T -> scene time t: slow motion while the giant voice echoes
+const BIG=[2.55,8.55];
+function render(T){const t=T<2.9?T:T<4.7?2.9+(T-2.9)/1.8:T-.8;
  const g=$('bg').getContext('2d'),f=$('fg').getContext('2d'),red=t>=4&&t<5.6;
  let G=g.createRadialGradient(540,850,60,540,900,1250);
  (red?['#ff7a1a','#e8112d','#6d0030']:(t>=7.2?['#0c2f9c','#051c70','#020b3c']:['#2a5cff','#0b2aa8','#020b3c'])).forEach((c,i)=>G.addColorStop([0,.42,1][i],c));g.fillStyle=G;g.fillRect(0,0,1080,1920);
@@ -62,7 +64,7 @@ function render(t){
  set('hA',A,`translateY(${-700*(1-out(P(t,.12,.3)))}px)`);set('hA2',A,`scale(${pop(t,.32)})`);
  let gone=P(t,3.78,.2);
  set('ticket',A,`translate(${(1-inA)*-1250}px,${gone*-200}px) rotate(${-5+(1-inA)*50+Math.sin(t*9)*1.6}deg) scale(${pulse*(t>2.53?.96:1)})`);
- set('meter',A,`scale(${pop(t,.55)})`);$('fill').style.width=pc+'%';set('pct',A,`scale(${pop(t,.6)*(pc==100?1.08:1)})`);$('pct').textContent=pc+'%';$('pct').style.color=pc==100?'#ff5a66':'#fff';
+ set('meter',A,`scale(${pop(t,.55)})`);$('fill').style.width=pc+'%';set('pct',A,`scale(${pop(t,.6)*(pc==100?1.08:1)})`);$('pct').textContent=pc+'%';$('hA2').textContent=t>2.5?'اكتمل العدد!':'الأماكن تمتلئ';$('pct').style.color=pc==100?'#ff5a66':'#fff';
  set('stamp',t>=2.4&&A,`rotate(-11deg) scale(${slam(t,2.4)})`,P(t,2.4,.06));
  // C arabic
  let xo=P(t,5.4,.2),X=`translateY(${-xo*xo*1700}px)`;
@@ -77,6 +79,8 @@ function render(t){
  for(const [t0,n,cy] of [[2.53,150,840],[4.13,90,800],[7.73,150,1150]]){let u=t-t0;if(u>0&&u<2.1)for(let i=0;i<n;i++){let a=R(i+t0)*6.283,v=700+R(i*3+t0)*1700,k=(1-Math.exp(-3*u))/3,x=540+Math.cos(a)*v*k,y=cy+Math.sin(a)*v*k+620*u*u-200*k;f.save();f.translate(x,y);f.rotate(a+u*9*(R(i)-.5));f.scale(1,Math.cos(u*12+i));f.globalAlpha=cl((2.1-u)*3);f.fillStyle=C[i%6];f.fillRect(-13,-8,26,16+8*(i%2));f.restore()}}
  if(rp>0&&rp<1.0)for(let i=0;i<46;i++){let q=rp-i*.012;if(q>0){let x=-50+q*1250-i*2.4,y=2530-q*2700-Math.sin(q*3.14)*120;f.fillStyle=`rgba(255,${225-i*3},${150-i*2},${.75*(1-i/46)})`;f.beginPath();f.arc(x+(R(i)-.5)*i*3,y+140,14+i*1.7,0,7);f.fill()}}
  let fl=0,sx=0,sy=0,z=1;for(const [h,amp] of HIT){let u=t-h;if(u>=0&&u<.5){let e=Math.exp(-u*11);sx+=Math.sin(u*95)*amp*e;sy+=Math.cos(u*80)*amp*e;z+=.035*e;fl=Math.max(fl,.75*Math.exp(-u*18)*(amp/34))}}
+ for(const h of BIG){let u=T-h;if(u>=0&&u<2.3){let q=(u%.4),e=(.35+.65*Math.exp(-q*7))*Math.exp(-u*.95)*(h<5?1:.7);sx+=Math.sin(T*151)*30*e;sy+=Math.cos(T*127)*30*e;z+=.03*e;
+  for(let k=0;k<5;k++){let v=u-k*.4;if(v>0&&v<.75){let p=v/.75;f.save();f.translate(540,h<5?835:1195);f.rotate(h<5?-.19:-.087);f.scale(1+p*1.5,1+p*1.5);f.globalAlpha=(1-p)*.75*Math.pow(.72,k);f.font=(h<5?204:150)+'px L';f.textAlign='center';f.textBaseline='middle';f.lineWidth=7;f.strokeStyle=k%2?'#fff':'#ffcf3a';f.strokeText('SOLD OUT',0,h<5?0:-45);f.restore()}}}}
  set('flash',true,'',Math.max(fl,.0));$('cam').style.transform=`translate(${sx}px,${sy}px) scale(${z})`;
 }
 </script></body></html>
