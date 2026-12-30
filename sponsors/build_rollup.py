@@ -1,26 +1,7 @@
-"""85 x 200 cm roll-up (1440 x 3388 css px), no white cards: logos sit directly on the blue."""
+"""85 x 200 cm roll-up (1440 x 3388 css px), ten equal white cards, original logo colours."""
 import re,numpy as np,cv2
 from PIL import Image
 Image.MAX_IMAGE_PIXELS=None
-# ---- logos for a dark background
-def L(n): return np.asarray(Image.open(f'logos/{n}.png').convert('RGB'),'f4')
-def save(n,rgb,a): Image.fromarray(np.dstack([rgb.clip(0,255),a.clip(0,1)*255]).astype('u1')).save(f'logos/dark/{n}.png')
-def ink(c,r=60): # white paper -> transparent, colours kept
-    a=np.clip((255-c.min(2))/r,0,1)[...,None];return np.where(a>.02,(c-(1-a)*255)/np.maximum(a,.02),c),a[...,0]
-W=np.array([255,255,255],'f4')
-for n in('dar','hb'): # keep the metallic shading, but in light golds that read on navy
-    c=L(n);a=np.clip((248-c.min(2))/95,0,1);t=cv2.GaussianBlur(np.clip((c.mean(2)-95)/110,0,1),(0,0),2)[...,None]
-    save(n,np.array([222,164,62],'f4')*(1-t)+np.array([255,231,158],'f4')*t,a)
-c=L('wr');save('wr',c*0+W,1-c.mean(2)/255)
-c=L('orthoptie');save('orthoptie',c*0+W,(255-c[...,0])/225)
-c=L('lk');f,a=ink(c);gold=np.clip((c[...,0]-c[...,2]-18)/20,0,1);gold=cv2.dilate(gold,np.ones((3,3)))[...,None];an=1-c.mean(2)/255;save('lk',f*1.08*gold+W*(1-gold),np.where(gold[...,0]>.5,a,an))
-c=L('printica');f,a=ink(c,90);org=np.clip((c[...,0]-c[...,2]-20)/20,0,1)[...,None];lt=((c[...,1]>58)&(c[...,2]>150)&(c[...,0]<60))[...,None];h,w=a.shape;lt[:,int(w*.2):]=False
-save('printica',f*org+(1-org)*np.where(lt,np.array([176,205,255],'f4'),W),np.where(org[...,0]>.5,a,np.clip((255-c[...,0])/235,0,1)))
-c=L('c3s');blue=((c[...,1]>70)&(c[...,2]>130)&(c[...,2]-c[...,0]>70))[...,None];blue[:,int(c.shape[1]*.43):]=False;bl=cv2.dilate(blue.astype('u1'),np.ones((9,9)))[...,None];bl[:,int(c.shape[1]*.145):int(c.shape[1]*.275)]=0
-save('c3s',np.where(bl>0,np.array([86,172,255],'f4'),W),np.clip((255-c[...,0])/225,0,1))
-for n,col in(('ousayd',(226,186,84)),('hajar',(232,184,82))):
-    i=np.asarray(Image.open(f'logos/{n}.png'));save(n,np.zeros(i.shape[:2]+(3,),'f4')+np.array(col,'f4'),i[...,3]/255)
-Image.open('logos/perfect.png').save('logos/dark/perfect.png')
 # ---- background: header art on top, characters at the bottom, new sky and ribbons between
 k=4900/1440;H=3388;src=cv2.imread('bg_nocards.jpg')[...,::-1].astype('f4');gh,gw=round(H*k),src.shape[1];R=lambda v:round(v*k)
 rng=np.random.default_rng(11)
@@ -53,6 +34,7 @@ def fade(x0,x1,y0,y1): # dissolve cut clouds into the sky; x1 = cloud side
     e=R(x0)-(R(8) if x1>x0 else -R(8));c=cv2.GaussianBlur(src[R(y0):R(y1),e-3:e+3].mean(1,keepdims=True),(0,0),25)
     m=np.minimum(1,np.minimum(np.arange(p.shape[0]),np.arange(p.shape[0])[::-1])/60)[:,None,None];src[R(y0):R(y1),a:b]=p*(1-m)+m*(p*t+c*(1-t))
 fade(1334,1412,1040,1602);fade(109,58,1040,1500);fade(109,86,1480,1604)
+smooth(1575,1632,96,300,10);smooth(1575,1632,1150,1205,10);smooth(1868,1912,300,1150,9)
 side=np.clip((np.abs(x-720)-505)/110,0,1)[None,:,None].astype('f4')
 h=R(960);put(0,960,0,ramp(h,0,240))
 h=R(930)-R(505);put(505,930,1370,ramp(h,150,150)*side,True)
@@ -62,15 +44,20 @@ z=cv2.resize(cv2.GaussianBlur(src[-R(14):],(0,0),190).mean(0,keepdims=True),(gw,
 Image.fromarray(out.clip(0,255).astype('u1')).save('bg_rollup.jpg',quality=95,subsampling=0)
 # ---- page
 s=open('build.py').read();Q=eval(re.search(r'^Q=(.*)$',s,re.M).group(1))
-def card(l,u,i): return f'<div class="card"><div class="lg"><img class="{l}" src="logos/dark/{l}.png"></div><div class="q"><img src="logos/qr_{l}.svg"></div><b>@{u}</b></div>'
+IG='<svg class="ig" viewBox="0 0 100 100"><rect width="100" height="100" rx="26" fill="url(#ig)"/><rect x="21" y="21" width="58" height="58" rx="18" fill="none" stroke="#fff" stroke-width="7.5"/><circle cx="50" cy="50" r="14.5" fill="none" stroke="#fff" stroke-width="7.5"/><circle cx="67" cy="33" r="4.6" fill="#fff"/></svg>'
+def card(l,u,i): return f'<div class="card {"" if i%2 else "rev"}"><div class="lg"><img class="{l}" src="logos/{l}.png"></div><div class="q"><span>{IG}Instagram</span><img src="logos/qr_{l}.svg"><b>@{u.replace("orthoptie_","orthoptie<br>_")}</b></div></div>'
 c=[card(l,u,i) for i,(l,u) in enumerate(Q)]
-open('rollup.html','w').write('''<!DOCTYPE html><meta charset="utf-8"><style>*{box-sizing:border-box;margin:0}
+open('rollup.html','w').write('''<!DOCTYPE html><meta charset="utf-8"><style>*{box-sizing:border-box;margin:0}@font-face{font-family:Lz;src:url(../soldout/Lalezar.ttf)}
 body{width:1440px;height:3388px;position:relative;overflow:hidden;font-family:"Poppins",sans-serif}.a{position:absolute}
-.g{display:grid;gap:20px}.card{border:3px solid #e9bd62;border-radius:34px;background:linear-gradient(165deg,rgba(26,72,190,.50),rgba(5,20,80,.72) 60%,rgba(3,12,56,.80));box-shadow:0 0 0 6px rgba(5,18,72,.6),0 0 30px rgba(255,205,100,.28),inset 0 0 50px rgba(90,150,255,.16);display:flex;flex-direction:column;align-items:center;padding:20px 22px 14px;min-width:0;min-height:0}
-.lg{flex:1;width:100%;min-height:0;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 5px 9px rgba(0,0,20,.55))}.lg img{max-width:88%;max-height:96%;width:88%;height:96%;object-fit:contain}
-.lg .c3s{width:98%;max-width:98%}.q{background:#fff;border-radius:16px;padding:13px;margin-top:14px;line-height:0;box-shadow:0 5px 16px rgba(0,0,20,.5)}.q img{width:138px;height:138px}
-.card b{margin-top:9px;font-size:20px;font-weight:600;color:#ffe3a3;white-space:nowrap}
-</style><img class="a" src="bg_rollup.jpg" style="left:0;top:0;width:1440px;height:3388px">
+.g{display:grid;gap:20px}.card{border:3px solid #e6b95c;border-radius:32px;background:linear-gradient(160deg,#fff,#fbf8f1);box-shadow:0 0 0 6px rgba(5,18,72,.65),0 0 30px rgba(255,205,100,.35);display:flex;align-items:center;padding:16px 14px 16px 12px;min-width:0;min-height:0}
+.rev{flex-direction:row-reverse;padding:16px 12px 16px 14px}
+.lg{flex:1;height:100%;min-width:0;display:flex;align-items:center;justify-content:center}.lg img{width:93%;height:88%;object-fit:contain;mix-blend-mode:multiply}.lg .perfect,.lg .hajar,.lg .ousayd{mix-blend-mode:normal}.lg .hajar,.lg .perfect{height:78%}
+.q{flex:none;width:210px;height:100%;border-left:2.5px solid #ecd39a;padding-left:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px}.rev .q{border-left:0;border-right:2.5px solid #ecd39a;padding:0 12px 0 0}
+.q span{display:flex;align-items:center;gap:9px;font-size:25px;font-weight:600;color:#c4246f}.ig{width:42px;height:42px}.q img{width:172px;height:172px}.q b{font-size:18.5px;line-height:1.2;font-weight:600;color:#0a1f5c;text-align:center;white-space:nowrap}
+.cta{left:270px;top:2866px;width:902px;height:292px;border:3px solid #e9bd62;border-radius:34px;background:radial-gradient(110% 120% at 50% 0,#17409f,#081f66 65%,#05154a);box-shadow:0 0 0 6px #06154a,0 0 26px rgba(255,207,106,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}.cta .ig{width:84px;height:84px;filter:drop-shadow(0 6px 14px #0008)}
+.cta p{white-space:nowrap;font:60px/74px Lz;color:#fff;text-shadow:0 4px 12px #000a;margin-top:8px}.cta p i{font-style:normal;color:#ffd46b}.cta em{font-style:normal;font-weight:600;font-size:29px;color:#ffe3a3}
+</style><svg width="0" height="0" style="position:absolute"><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffc83d"/><stop offset=".35" stop-color="#f5442f"/><stop offset=".65" stop-color="#d32a86"/><stop offset="1" stop-color="#6a3fd8"/></linearGradient></svg>
+<img class="a" src="bg_rollup.jpg" style="left:0;top:0;width:1440px;height:3388px">
 <img class="a" src="logos/amal.png" style="left:530px;top:2px;width:384px;height:216px;object-fit:contain;mix-blend-mode:multiply">
-<div class="a g" style="left:96px;top:745px;width:1248px;height:1912px;grid-template:repeat(4,1fr)/1fr 1fr">'''+''.join(c[:8])+'''</div>
-<div class="a g" style="left:278px;top:2677px;width:884px;height:463px;grid-template:1fr/1fr 1fr">'''+''.join(c[8:])+'''</div>''')
+<div class="a g" style="left:96px;top:745px;width:1248px;height:2045px;grid-template:repeat(5,1fr)/1fr 1fr">'''+''.join(c)+'''</div>
+<div class="a cta">'''+IG+'''<p dir="rtl">امسح الرمز وتابع <i>شركاءنا</i> على إنستغرام</p><em>Scannez et suivez nos sponsors sur Instagram</em></div>''')
