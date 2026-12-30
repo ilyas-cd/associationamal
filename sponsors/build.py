@@ -1,7 +1,7 @@
 import segno,numpy as np,base64
 from PIL import Image,ImageFilter
 Image.MAX_IMAGE_PIXELS=None
-Q=[('dar','dar.l3tar_'),('perfect','buffetperfect'),('hajar','optique.hajar'),('orthoptie','cabinet_orthoptie_imane'),('hb','hbevents6'),('wr','weddingrifzaio'),('lk','_lk_management'),('printica','printica.ma'),('c3s','c3s.nador'),('ousayd','ousaydboutique')]
+Q=[('dar','dar.l3tar'),('perfect','buffetperfect'),('hajar','optique.hajar'),('orthoptie','cabinet_orthoptie_imane'),('hb','hbevents6'),('wr','weddingrifzaio'),('lk','_lk_management'),('printica','printica.ma'),('c3s','c3s.nador'),('ousayd','ousaydboutique')]
 for l,u in Q:
     if u: segno.make('https://www.instagram.com/'+u+('/?utm_source=qr' if u.endswith('_') else ''),error='q').save(f'logos/qr_{l}.svg',border=0,dark='#0a1f5c',scale=10)
 # Goku's hair overlapped the old card: cut it out so it stays in front of the new one
