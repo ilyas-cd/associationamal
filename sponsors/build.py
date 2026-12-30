@@ -1,7 +1,7 @@
 import segno,numpy as np,base64
 from PIL import Image,ImageFilter
 Image.MAX_IMAGE_PIXELS=None
-Q=[('dar','dar.l3tar_'),('perfect','buffetperfect'),('hb','hbevents6'),('wr','weddingrifzaio'),('ousayd','ousaydboutique'),('lk','_lk_management'),('printica','printica.ma'),('orthoptie',None),('c3s',None),('hajar','optique.hajar')]
+Q=[('dar','dar.l3tar_'),('perfect','buffetperfect'),('hajar','optique.hajar'),('orthoptie',None),('hb','hbevents6'),('wr','weddingrifzaio'),('lk','_lk_management'),('printica','printica.ma'),('c3s','centre.c3s.de.formation'),('ousayd','ousaydboutique')]
 for l,u in Q:
     if u: segno.make('https://www.instagram.com/'+u,error='q').save(f'logos/qr_{l}.svg',border=0,dark='#0a1f5c',scale=10)
 # Goku's hair overlapped the old card: cut it out so it stays in front of the new one
@@ -21,8 +21,8 @@ gy,gx=np.mgrid[:h,:w]*4/k;mk[((gx+532<566)&(gy>192))|((gx+532>884)&(gy>207))]=0 
 fx=cv2.GaussianBlur(cv2.inpaint(sm,mk,9,cv2.INPAINT_TELEA),(0,0),3);A=cv2.GaussianBlur(cv2.resize(mk.astype('f4'),(t.shape[1],t.shape[0])),(0,0),3)[...,None];A[mk.shape[0]*4:]=0
 t=(t*(1-A)+cv2.resize(fx,(t.shape[1],t.shape[0]),interpolation=cv2.INTER_CUBIC)*A).astype('u1');b.paste(Image.fromarray(t),(X0,Y0));b.save('bg_clean.jpg',quality=94,subsampling=0)
 def card(l,u,i):
-    qr=f'<div class="q"><img src="logos/qr_{l}.svg"><b>@{u}</b></div>' if u else ''
-    return f'<div class="card {"" if u else "solo"}"><div class="lg"><img class="{l}" src="logos/{l}.png"></div>{qr}</div>'
+    qr=f'<div class="q"><img src="logos/qr_{l}.svg"><b>@{u.replace('c3s.de','c3s<br>.de')}</b></div>' if u else ''
+    return f'<div class="card {"" if u else "solo"} {"rev" if i%2 else ""}"><div class="lg"><img class="{l}" src="logos/{l}.png"></div>{qr}</div>'
 c=[card(l,u,i) for i,(l,u) in enumerate(Q)]
 open('poster.html','w').write('''<!DOCTYPE html><meta charset="utf-8"><style>*{box-sizing:border-box;margin:0}
 body{width:1440px;height:2000px;position:relative;overflow:hidden;font-family:"Poppins",sans-serif}
@@ -32,9 +32,10 @@ body{width:1440px;height:2000px;position:relative;overflow:hidden;font-family:"P
 .lg img.perfect,.lg img.hajar,.lg img.ousayd{mix-blend-mode:normal;max-height:99%}
 .q{width:158px;height:100%;border-left:2px solid #ecd39a;padding-left:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;flex:none}
 .q img{width:134px;height:134px}.q b{font-size:14.6px;font-weight:600;color:#0a1f5c;letter-spacing:-.2px;white-space:nowrap}
+.rev{flex-direction:row-reverse;padding:12px 14px 12px 16px}.rev .q{border-left:0;border-right:2px solid #ecd39a;padding:0 14px 0 0}.q b{text-align:center;line-height:1.2}
 .solo{padding:14px 22px}.top{left:515px;top:0;width:412px;height:219px;background:#fdfbf6}
 </style><img class="a" src="bg_clean.jpg" style="left:0;top:0;width:1440px;height:2000px">
 <img class="a" src="logos/amal.png" style="left:530px;top:2px;width:384px;height:216px;object-fit:contain;mix-blend-mode:multiply">
 <div class="a panel" style="left:99px;top:699px;width:1244px;height:902px;grid-template:repeat(4,1fr)/1fr 1fr">'''+''.join(c[:8])+'''</div>
-<div class="a panel" style="left:272px;top:1609px;width:898px;height:279px;grid-template:1fr/1fr 1fr">'''+''.join(c[8:])+'''</div>
+<div class="a panel" style="left:272px;top:1609px;width:898px;height:279px;grid-template:1fr/1.25fr 1fr">'''+''.join(c[8:])+'''</div>
 <img class="a" src="logos/_hair.png" style="left:%.3fpx;top:%.3fpx;width:%.3fpx">'''%(box[0]/k,box[1]/k,(box[2]-box[0])/k))
