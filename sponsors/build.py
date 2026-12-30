@@ -3,7 +3,8 @@ from PIL import Image,ImageFilter
 Image.MAX_IMAGE_PIXELS=None
 Q=[('dar','dar.l3tar_'),('perfect','buffetperfect'),('hajar','optique.hajar'),('orthoptie','cabinet_orthoptie_imane'),('hb','hbevents6'),('wr','weddingrifzaio'),('lk','_lk_management'),('printica','printica.ma'),('c3s','c3s.nador'),('ousayd','ousaydboutique')]
 for l,u in Q:
-    if u: segno.make('https://www.instagram.com/'+u,error='q').save(f'logos/qr_{l}.svg',border=0,dark='#0a1f5c',scale=10)
+    if u: segno.make('https://www.instagram.com/'+u+('/?utm_source=qr' if u.endswith('_') else ''),error='q')  # phones drop a trailing _\
+        .save(f'logos/qr_{l}.svg',border=0,dark='#0a1f5c',scale=10)
 # Goku's hair overlapped the old card: cut it out so it stays in front of the new one
 b=Image.open('bg.jpg');k=4900/1440;box=[round(v*k) for v in(1160,1520,1332,1634)];a=np.asarray(b.crop(box),'f4')
 lum=a.max(2);al=np.clip((185-lum)/70,0,1);H=al.shape[0];yy=np.arange(H)[:,None]/k+1520
