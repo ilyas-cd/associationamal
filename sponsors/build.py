@@ -34,6 +34,7 @@ for _ in range(260):
     x,y,q=rng.integers(0,gw),rng.integers(0,gh),rng.random();cv2.circle(fill,(int(x),int(y)),int(2+q*5),(255,225,150) if q>.5 else (170,195,255),-1,cv2.LINE_AA)
 M=cv2.GaussianBlur(M,(0,0),9)[...,None];im=im*(1-M)+fill*M
 hr=np.asarray(Image.fromarray(o),'f4');hy,hx=box[1],box[0];ha=hr[...,3:]/255;im[hy:hy+hr.shape[0],hx:hx+hr.shape[1]]=im[hy:hy+hr.shape[0],hx:hx+hr.shape[1]]*(1-ha)+hr[...,:3]*ha
+Image.fromarray(im.clip(0,255).astype('u1')).save('bg_nocards.jpg',quality=96,subsampling=0)
 E=160;ya,yb=704,928;yo=np.arange(round(2160*k))/k
 src=np.interp(yo,[0,ya,yb+E,2160],[0,ya,yb,2000])*k
 mx,my=np.meshgrid(np.arange(gw,dtype='f4'),src.astype('f4'));big=cv2.remap(im,mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
