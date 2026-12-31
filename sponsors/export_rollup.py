@@ -6,5 +6,5 @@ import zxingcpp
 k=i.width/1440;w=Image.open('Rollup_Sponsors_apercu.jpg')
 for n,im,z in(('print',i,k),('preview',w,1)):
     got=set()
-    for r in range(6): got|={b.text for b in zxingcpp.read_barcodes(im.crop([int(v*z) for v in(0,733+r*347,1440,1080+r*347)]).resize((2880,694)))}
+    for r in range(7): got|={b.text for b in zxingcpp.read_barcodes(im.crop([int(v*z) for v in(0,733+r*347,1440,1080+r*347)]).resize((2880,694)))}
     print(n,len(got),*sorted(got),sep='\n ')
