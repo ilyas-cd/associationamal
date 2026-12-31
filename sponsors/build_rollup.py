@@ -1,4 +1,4 @@
-"""85 x 200 cm roll-up (1440 x 3388 css px), ten equal white cards, original logo colours."""
+"""85 x 200 cm roll-up (1440 x 3388 css px), eleven equal white cards, original logo colours."""
 import re,numpy as np,cv2
 from PIL import Image
 Image.MAX_IMAGE_PIXELS=None
@@ -43,21 +43,24 @@ tail=out[R(3288)-60:R(3288)-4].mean(0,keepdims=True) if 0 else src[-30:];n=gh-R(
 z=cv2.resize(cv2.GaussianBlur(src[-R(14):],(0,0),190).mean(0,keepdims=True),(gw,gh-R(3288)+R(26)))*np.linspace(1,.62,gh-R(3288)+R(26),dtype='f4')[:,None,None];m=ramp(z.shape[0],26,0);out[-z.shape[0]:]=out[-z.shape[0]:]*(1-m)+z*m
 Image.fromarray(out.clip(0,255).astype('u1')).save('bg_rollup.jpg',quality=95,subsampling=0)
 # ---- page
-s=open('build.py').read();Q=eval(re.search(r'^Q=(.*)$',s,re.M).group(1))
+s=open('build.py').read();Q=eval(re.search(r'^Q=(.*)$',s,re.M).group(1))+[('taiba','taiba_patisserie_boulangerie')]
+import segno;segno.make('https://www.instagram.com/'+Q[-1][1],error='q').save('logos/qr_taiba.svg',border=0,dark='#0a1f5c',scale=10)
 IG='<svg class="ig" viewBox="0 0 100 100"><rect width="100" height="100" rx="26" fill="url(#ig)"/><rect x="21" y="21" width="58" height="58" rx="18" fill="none" stroke="#fff" stroke-width="7.5"/><circle cx="50" cy="50" r="14.5" fill="none" stroke="#fff" stroke-width="7.5"/><circle cx="67" cy="33" r="4.6" fill="#fff"/></svg>'
-def card(l,u,i): return f'<div class="card {"" if i%2 else "rev"}"><div class="lg"><img class="{l}" src="logos/{l}.png"></div><div class="q"><span>{IG}Instagram</span><img src="logos/qr_{l}.svg"><b>@{u.replace("orthoptie_","orthoptie<br>_")}</b></div></div>'
+def card(l,u,i): return f'<div class="card {"" if i%2 else "rev"}"><div class="lg"><img class="{l}" src="logos/{l}.png"></div><div class="q"><span>{IG}Instagram</span><img src="logos/qr_{l}.svg"><b>@{u.replace("orthoptie_","orthoptie<br>_").replace("sserie_","sserie<br>_")}</b></div></div>'
 c=[card(l,u,i) for i,(l,u) in enumerate(Q)]
 open('rollup.html','w').write('''<!DOCTYPE html><meta charset="utf-8"><style>*{box-sizing:border-box;margin:0}@font-face{font-family:Lz;src:url(../soldout/Lalezar.ttf)}
 body{width:1440px;height:3388px;position:relative;overflow:hidden;font-family:"Poppins",sans-serif}.a{position:absolute}
 .g{display:grid;gap:20px}.card{border:3px solid #e6b95c;border-radius:32px;background:linear-gradient(160deg,#fff,#fbf8f1);box-shadow:0 0 0 6px rgba(5,18,72,.65),0 0 30px rgba(255,205,100,.35);display:flex;align-items:center;padding:16px 14px 16px 12px;min-width:0;min-height:0}
+
+.card:last-child{grid-column:1/3;width:614px;justify-self:center}
 .rev{flex-direction:row-reverse;padding:16px 12px 16px 14px}
 .lg{flex:1;height:100%;min-width:0;display:flex;align-items:center;justify-content:center}.lg img{width:93%;height:88%;object-fit:contain;mix-blend-mode:multiply}.lg .perfect,.lg .hajar,.lg .ousayd{mix-blend-mode:normal}.lg .hajar,.lg .perfect{height:78%}
 .q{flex:none;width:210px;height:100%;border-left:2.5px solid #ecd39a;padding-left:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px}.rev .q{border-left:0;border-right:2.5px solid #ecd39a;padding:0 12px 0 0}
 .q span{display:flex;align-items:center;gap:9px;font-size:25px;font-weight:600;color:#c4246f}.ig{width:42px;height:42px}.q img{width:172px;height:172px}.q b{font-size:18.5px;line-height:1.2;font-weight:600;color:#0a1f5c;text-align:center;white-space:nowrap}
-.cta{left:270px;top:2866px;width:902px;height:292px;border:3px solid #e9bd62;border-radius:34px;background:radial-gradient(110% 120% at 50% 0,#17409f,#081f66 65%,#05154a);box-shadow:0 0 0 6px #06154a,0 0 26px rgba(255,207,106,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}.cta .ig{width:84px;height:84px;filter:drop-shadow(0 6px 14px #0008)}
-.cta p{white-space:nowrap;font:60px/74px Lz;color:#fff;text-shadow:0 4px 12px #000a;margin-top:8px}.cta p i{font-style:normal;color:#ffd46b}.cta em{font-style:normal;font-weight:600;font-size:29px;color:#ffe3a3}
+.base{left:266px;top:2872px;width:910px;height:302px;border:3px solid #e9bd62;border-radius:34px;background:radial-gradient(110% 130% at 50% 0,#17409f,#081f66 65%,#05154a);box-shadow:0 0 0 6px #06154a,0 0 26px rgba(255,207,106,.4)}
+.base svg{position:absolute;filter:drop-shadow(0 0 9px rgba(255,210,110,.8))}
 </style><svg width="0" height="0" style="position:absolute"><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffc83d"/><stop offset=".35" stop-color="#f5442f"/><stop offset=".65" stop-color="#d32a86"/><stop offset="1" stop-color="#6a3fd8"/></linearGradient></svg>
 <img class="a" src="bg_rollup.jpg" style="left:0;top:0;width:1440px;height:3388px">
 <img class="a" src="logos/amal.png" style="left:530px;top:2px;width:384px;height:216px;object-fit:contain;mix-blend-mode:multiply">
-<div class="a g" style="left:96px;top:745px;width:1248px;height:2045px;grid-template:repeat(5,1fr)/1fr 1fr">'''+''.join(c)+'''</div>
-<div class="a cta">'''+IG+'''<p dir="rtl">امسح الرمز وتابع <i>شركاءنا</i> على إنستغرام</p><em>Scannez et suivez nos sponsors sur Instagram</em></div>''')
+<div class="a base"><svg viewBox="-50 -50 100 100" style="left:42px;top:112px;width:62px"><path d="M0-47L13-16 46-14 21 7 29 39 0 22-29 39-21 7-46-14-13-16Z" fill="#ffd36a" stroke="#ffeebc" stroke-width="4" stroke-linejoin="round"/></svg><svg viewBox="-50 -50 100 100" style="left:90px;top:66px;width:28px"><path d="M0-47L13-16 46-14 21 7 29 39 0 22-29 39-21 7-46-14-13-16Z" fill="#ffd36a" stroke="#ffeebc" stroke-width="4" stroke-linejoin="round"/></svg><svg viewBox="-50 -50 100 100" style="left:28px;top:205px;width:26px"><path d="M0-47L13-16 46-14 21 7 29 39 0 22-29 39-21 7-46-14-13-16Z" fill="#ffd36a" stroke="#ffeebc" stroke-width="4" stroke-linejoin="round"/></svg><svg viewBox="-50 -50 100 100" style="right:42px;top:112px;width:62px"><path d="M0-47L13-16 46-14 21 7 29 39 0 22-29 39-21 7-46-14-13-16Z" fill="#ffd36a" stroke="#ffeebc" stroke-width="4" stroke-linejoin="round"/></svg><svg viewBox="-50 -50 100 100" style="right:90px;top:66px;width:28px"><path d="M0-47L13-16 46-14 21 7 29 39 0 22-29 39-21 7-46-14-13-16Z" fill="#ffd36a" stroke="#ffeebc" stroke-width="4" stroke-linejoin="round"/></svg><svg viewBox="-50 -50 100 100" style="right:28px;top:205px;width:26px"><path d="M0-47L13-16 46-14 21 7 29 39 0 22-29 39-21 7-46-14-13-16Z" fill="#ffd36a" stroke="#ffeebc" stroke-width="4" stroke-linejoin="round"/></svg></div>
+<div class="a g" style="left:96px;top:745px;width:1248px;height:2416px;grid-template:repeat(6,1fr)/1fr 1fr">'''+''.join(c)+'''</div>''')
